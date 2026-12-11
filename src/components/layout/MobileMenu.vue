@@ -100,7 +100,7 @@ const isContactActive = computed(() => route.path === "/contact");
         <font-awesome-icon icon="fa-solid fa-envelope" />
         marwanelgammal0@gmail.com
       </a>
-      <p class="text-[12px] text-ink/60 m-0">Cairo, Egypt · Open to relocate</p>
+      <p class="text-[12px] text-ink/60 m-0">Ismailia, Egypt · Open to relocate</p>
     </div>
   </div>
   </Teleport>
