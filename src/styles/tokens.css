@@ -1,0 +1,68 @@
+/* Design tokens: one scale, one accent, four durations. Everything else derives from these. */
+:root {
+  /* Ground and ink */
+  --paper: #F7F7F4;
+  --ink: #101010;
+  --ink-muted: #5A5A54;
+  --ink-quiet: #6E6E67;
+  --accent: #7d2028;
+  --hairline: #10101014;
+  --hairline-strong: #10101024;
+
+  /* Type scale: 12 14 16 20 28 40 64 96 */
+  --fs-label: 12px;
+  --fs-small: 14px;
+  --fs-body: 17px;
+  --fs-lead: 20px;
+  --fs-h3: 28px;
+  --fs-h2: 40px;
+  --fs-h1: 64px;
+  --fs-display: 96px;
+
+  /* Spacing: 4 8 12 16 24 32 48 64 96 128 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --s-32: 128px;
+
+  /* Radii: 0 and 4 only */
+  --r-0: 0px;
+  --r-1: 4px;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --dur-4: 320ms;
+  --ease-out: cubic-bezier(.2, .75, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+
+  /* Layout */
+  --shell: 1328px;
+  --gutter: 24px;
+  --header-h: 68px;
+  --case-nav-h: 48px;
+  --sticky-stack: calc(var(--header-h) + var(--case-nav-h));
+
+  --focus-ring: var(--accent);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-h: 60px;
+    --case-nav-h: 44px;
+    --gutter: 16px;
+    --fs-h1: 40px;
+    --fs-h2: 28px;
+    --fs-h3: 22px;
+    --fs-display: 52px;
+    --s-24: 56px;
+    --s-32: 72px;
+  }
+}

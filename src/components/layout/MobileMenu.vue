@@ -1,109 +1,56 @@
 <script setup>
-import { computed, ref, watch } from "vue";
-import { RouterLink, useRoute } from "vue-router";
-import { useModalDialog } from "@/composables/useModalDialog.js";
-const props = defineProps({ isOpen: { type: Boolean, default: false } });
-const emit = defineEmits(["close"]);
-const route = useRoute();
-const dialog = ref(null);
-function handleNavClick() { emit("close"); }
-useModalDialog(() => props.isOpen, dialog, handleNavClick);
-watch(() => route.fullPath, handleNavClick);
-// Active Route Logic (matches desktop)
-const isHomeActive = computed(() => route.path === "/");
-const isWorkActive = computed(() => route.path === "/projects" || route.path === "/work" || route.path.startsWith("/projects/"));
-const isContactActive = computed(() => route.path === "/contact");
+import { ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useModalDialog } from '@/composables/useModalDialog.js';
 
+const props = defineProps({ isOpen: { type: Boolean, default: false } });
+const emit = defineEmits(['close']);
+const dialog = ref(null);
+useModalDialog(() => props.isOpen, dialog, () => emit('close'));
 </script>
 
 <template>
   <Teleport to="body">
-  <div
-    v-if="isOpen"
-    ref="dialog"
-    tabindex="-1"
-    id="mobile-navigation-menu"
-    class="fixed inset-0 bg-paper z-50 p-6 flex flex-col overflow-y-auto border-t border-ink font-sans text-ink"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Mobile Navigation Menu"
-  >
-    <div class="flex items-center justify-between border-b border-ink/20 pb-3 mb-4">
-      <h2 class="font-bold text-lg m-0">Navigation</h2>
-      <button type="button" class="min-w-[44px] min-h-[44px] text-2xl" aria-label="Close navigation menu" @click="handleNavClick">×</button>
-    </div>
-    <nav aria-label="Mobile navigation" class="flex flex-col gap-2 pt-2">
-
-      
-      <RouterLink
-        to="/"
-        :class="[
-          'min-h-[48px] flex items-center text-[24px] font-extrabold text-ink hover:underline underline-offset-4 transition-all',
-          isHomeActive ? 'underline decoration-2' : ''
-        ]"
-        @click="handleNavClick"
-      >
-        <span>Home</span>
-        <span v-if="isHomeActive" class="ml-2 text-[12px] font-extrabold text-[#4fbf5d]">●</span>
-      </RouterLink>
-
-      <RouterLink
-        to="/projects"
-        :class="[
-          'min-h-[48px] flex items-center text-[24px] font-extrabold text-ink hover:underline underline-offset-4 transition-all',
-          isWorkActive ? 'underline decoration-2' : ''
-        ]"
-        @click="handleNavClick"
-      >
-        <span>Work</span>
-        <span v-if="isWorkActive" class="ml-2 text-[12px] font-extrabold text-[#4fbf5d]">●</span>
-      </RouterLink>
-
-      <RouterLink
-        to="/contact"
-        :class="[
-          'min-h-[48px] flex items-center text-[24px] font-extrabold text-ink hover:underline underline-offset-4 transition-all',
-          isContactActive ? 'underline decoration-2' : ''
-        ]"
-        @click="handleNavClick"
-      >
-        <span>Contact</span>
-        <span v-if="isContactActive" class="ml-2 text-[12px] font-extrabold text-[#4fbf5d]">●</span>
-      </RouterLink>
-
-      <div class="pt-4">
-        <a
-          href="/Marwan_Elgammal_CV.pdf"
-          download="Marwan_Elgammal_CV.pdf"
-          class="min-h-[48px] px-5 bg-ink text-paper rounded-full font-bold flex items-center justify-between text-[14px] hover:bg-ink/85 transition-colors focus-visible:ring-2 focus-visible:ring-ink"
-          @click="handleNavClick"
-        >
-          <span>Download CV / Résumé</span>
-          <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.85em]" />
-        </a>
+    <div
+      v-if="isOpen"
+      id="mobile-navigation-menu"
+      ref="dialog"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      class="mobile-menu"
+    >
+      <div class="mobile-menu__top">
+        <span class="t-label">Menu</span>
+        <button type="button" class="mobile-menu__close" aria-label="Close menu" @click="emit('close')">Close</button>
       </div>
-    </nav>
-
-    <!-- Mobile Menu Bottom Meta Bar -->
-    <div class="mt-auto pt-6 border-t border-line text-[13px] font-semibold text-ink/80 flex flex-col gap-3 font-sans">
-      <div class="flex items-center gap-5">
-        <a href="https://www.linkedin.com/in/marwan-ashraf-ibrahim/" target="_blank" rel="noopener" class="hover:underline font-bold text-ink inline-flex items-center gap-1">
-          <span>LinkedIn</span>
-          <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.8em]" />
-        </a>
-        <a href="https://github.com/marwann022" target="_blank" rel="noopener" class="hover:underline font-bold text-ink inline-flex items-center gap-1">
-          <span>GitHub</span>
-          <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.8em]" />
-        </a>
-      </div>
-      <a href="mailto:marwanelgammal0@gmail.com" class="hover:underline flex items-center gap-2 text-ink/90 font-bold">
-        <font-awesome-icon icon="fa-solid fa-envelope" />
-        marwanelgammal0@gmail.com
-      </a>
-      <p class="text-[12px] text-ink/60 m-0">Ismailia, Egypt · Open to relocate</p>
+      <nav aria-label="Mobile">
+        <RouterLink to="/work" @click="emit('close')">Work</RouterLink>
+        <RouterLink to="/archive" @click="emit('close')">Archive</RouterLink>
+        <RouterLink to="/contact" @click="emit('close')">Contact</RouterLink>
+        <a href="/Marwan_Elgammal_CV.pdf" download="Marwan_Elgammal_CV.pdf" @click="emit('close')">CV (PDF)</a>
+      </nav>
+      <p class="mobile-menu__foot">Open to product design and front-end roles, remote or Cairo.</p>
     </div>
-  </div>
   </Teleport>
 </template>
 
-
+<style scoped>
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.mobile-menu__top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--hairline-strong); padding-bottom: 12px; }
+.mobile-menu__close { min-height: 44px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+nav { display: grid; padding-top: 12px; }
+nav a { display: flex; align-items: center; min-height: 56px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hairline); }
+.mobile-menu__foot { margin-top: auto; padding-top: 24px; font-size: var(--fs-small); color: var(--ink-muted); }
+</style>

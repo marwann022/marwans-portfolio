@@ -92,7 +92,7 @@ export const projects = {
           "rationale": "Provides transparent citations back to original timestamps so users can verify AI context."
         }
       ],
-      "outputRationale": "Why separate Summary, Decisions, Action Items, and Transcript? Combining everything into one generated block creates cognitive overwhelm. Structuring output into distinct cards allows users to jump directly to their specific need—whether reviewing a decision or auditing a task."
+      "outputRationale": "Why separate Summary, Decisions, Action Items, and Transcript? Combining everything into one generated block creates cognitive overwhelm. Structuring output into distinct cards allows users to jump directly to their specific need, whether reviewing a decision or auditing a task."
     },
     "devImplementation": {
       "title": "Design-to-Development: Vue 3 Execution",

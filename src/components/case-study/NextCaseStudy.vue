@@ -1,14 +1,31 @@
 <script setup>
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
-import { useProjectNavigation } from '@/composables/useProjectNavigation.js';
-import { getPresentation } from '@/data/projectPresentation.js';
-import ProjectArtwork from '@/components/shared/ProjectArtwork.vue';
-const props = defineProps({ currentId: { type: String, required: true } });
-const { getNextProject } = useProjectNavigation();
-const nextProject = computed(() => getNextProject(props.currentId));
-const look = computed(() => getPresentation(nextProject.value.id));
+import { useRouter } from 'vue-router';
+import { nextStudy } from '@/data/caseStudies.js';
+import { pushWithTransition } from '@/lib/navigate.js';
+import Shot from '@/components/shared/Shot.vue';
+
+const props = defineProps({ study: { type: Object, required: true } });
+const router = useRouter();
+const next = computed(() => nextStudy(props.study.id));
+
+async function go(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  await pushWithTransition(router, `/work/${next.value.id}`);
+}
 </script>
+
 <template>
-  <section class="next-case page-shell" data-reveal><RouterLink :to="`/projects/${nextProject.id}`" :aria-label="`Next project: ${nextProject.name}`"><div><p class="section-eyebrow">Keep exploring</p><h2>{{ nextProject.name }} <font-awesome-icon icon="fa-solid fa-arrow-right" /></h2><span>{{ look.type }} · {{ look.role }}</span></div><ProjectArtwork :project="nextProject" /></RouterLink></section>
+  <a class="next-project shell" :href="`/work/${next.id}`" @click="go">
+    <div class="next-project__thumb">
+      <Shot :image="next.cover" :alt="`${next.name} interface`" sizes="200px" />
+    </div>
+    <div>
+      <span class="next-project__label">Next</span>
+      <h2 class="next-project__name">{{ next.name }}</h2>
+      <p class="next-project__why">{{ next.nextWhy }}</p>
+    </div>
+    <div class="next-project__hint"><kbd>→</kbd> <span>{{ next.type }}</span></div>
+  </a>
 </template>
