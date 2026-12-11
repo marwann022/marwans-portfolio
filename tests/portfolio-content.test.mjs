@@ -37,9 +37,20 @@ test('SmartMeet cover and workflow images use the corresponding design screens',
 });
 
 test('downloadable CV in the build matches the revised source asset', async () => {
-  const original = await readFile('public/Marwan-Ashraf-uiux design-CV.pdf');
-  const deployed = await readFile('dist/Marwan-Ashraf-uiux design-CV.pdf');
+  const original = await readFile('public/Marwan_Elgammal_CV.pdf');
+  const deployed = await readFile('dist/Marwan_Elgammal_CV.pdf');
   assert.deepEqual(deployed, original);
+});
+
+test('the superseded October CV is no longer linked from the interface', async () => {
+  const sources = await Promise.all([
+    'src/views/ContactView.vue',
+    'src/components/layout/AppHeader.vue',
+    'src/components/layout/AppFooter.vue',
+    'src/components/layout/MobileMenu.vue',
+    'src/components/home/AboutPreview.vue'
+  ].map(file => readFile(file, 'utf8')));
+  for (const source of sources) assert.ok(!source.includes('Marwan-Ashraf-uiux'), 'old CV link still referenced');
 });
 
 test('the latest live project has distinct, locally served screen assets', async () => {
