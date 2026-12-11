@@ -2,7 +2,9 @@ import { projects, projectKeys } from '../data/projects.js';
 import { archiveProjects, archiveKeys } from '../data/gallery.js';
 
 export const defaultSiteUrl = 'https://marwans-portfolio-wine.vercel.app';
-export const publicPaths = ['/', '/projects', '/contact', ...projectKeys.map(id => `/projects/${id}`), ...archiveKeys.map(id => `/archive/${id}`)];
+export const publicPaths = ['/', '/work', '/archive', '/contact', ...projectKeys.map(id => `/work/${id}`), ...archiveKeys.map(id => `/archive/${id}`)];
+// Older project URLs are still linked from applications that have already gone out.
+export const legacyPaths = ['/projects', ...projectKeys.map(id => `/projects/${id}`)];
 
 // Site-wide fallback share image, used for any route without a dedicated card or project image.
 const defaultShareCard = '/og-v3.jpg';
@@ -13,9 +15,9 @@ const shareCards = {
     path: '/og-v3.jpg',
     width: 1200,
     height: 630,
-    alt: 'Marwan Elgammal, UX/UI designer and front-end developer, next to an illustrated portrait of his face.'
+    alt: 'Marwan Elgammal, UX/UI designer and front-end developer.'
   },
-  '/projects/smartmeet': {
+  '/work/smartmeet': {
     path: '/og-smartmeet.jpg',
     width: 1200,
     height: 630,
@@ -35,20 +37,21 @@ export function getPageMetadata(path, siteUrl = defaultSiteUrl) {
   const origin = normalizeSiteUrl(siteUrl);
   const normalizedPath = path.replace(/\/+$/, '') || '/';
   const slug = normalizedPath.split('/')[2];
-  const project = normalizedPath.startsWith('/projects/') && Object.hasOwn(projects, slug) ? projects[slug] : null;
+  const project = normalizedPath.startsWith('/work/') && Object.hasOwn(projects, slug) ? projects[slug] : null;
   const archive = normalizedPath.startsWith('/archive/') && Object.hasOwn(archiveProjects, slug) ? archiveProjects[slug] : null;
   const pages = {
-    '/': ['Marwan Ashraf Elgammal — Product & UI/UX Designer', 'Portfolio of Marwan Ashraf Elgammal, Product & UI/UX Designer with frontend experience specializing in SaaS systems, Vue 3 applications, and interaction design.'],
-    '/projects': ['Selected Product Work & Case Studies — Marwan Ashraf Elgammal', 'Explore product design case studies, healthcare experiences, enterprise CRM systems, and visual identities.'],
-    '/contact': ['Contact & Primary Inbox — Marwan Ashraf Elgammal', 'Get in touch with Marwan Ashraf Elgammal for product design, design systems, or frontend development opportunities.']
+    '/': ['Marwan Elgammal | UX/UI designer and front-end developer', 'Portfolio of Marwan Elgammal, UX/UI designer and front-end developer in Ismailia, Egypt. Four case studies in enterprise product design and Vue front-end work.'],
+    '/work': ['Work | Marwan Elgammal', 'Four case studies: a pharmaceutical CRM, an AI meeting workspace, a live recruitment site and a healthcare booking flow.'],
+    '/archive': ['Archive | Marwan Elgammal', 'Identities, campaigns and visual work outside the four product case studies.'],
+    '/contact': ['Contact | Marwan Elgammal', 'Email Marwan Elgammal about product design or front-end roles, remote or in Cairo.']
   };
   const known = publicPaths.includes(normalizedPath);
   const shareCard = known ? shareCards[normalizedPath] : null;
   const [title, description] = known && project
-    ? [`${project.name} — Case Study | Marwan Ashraf Elgammal`, project.blurb]
+    ? [`${project.name} case study | Marwan Elgammal`, project.blurb]
     : known && archive
-      ? [`${archive.name} — Visual Identity & Brand System | Marwan Ashraf Elgammal`, archive.summary]
-      : pages[normalizedPath] || ['404 Page Not Found — Marwan Ashraf Elgammal', 'This page could not be found. Explore the portfolio and selected projects.'];
+      ? [`${archive.name} | Marwan Elgammal`, archive.summary]
+      : pages[normalizedPath] || ['404 Page not found | Marwan Elgammal', 'This page could not be found. Work and Archive are one click away.'];
   const image = new URL(
     shareCard ? shareCard.path : known ? project?.image || archive?.image || defaultShareCard : defaultShareCard,
     origin

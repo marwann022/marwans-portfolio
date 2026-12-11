@@ -14,12 +14,12 @@ test('all public pages have unique share URLs, descriptions and existing images'
     await access(`public${decodeURIComponent(new URL(meta.image).pathname)}`);
   }
   assert.equal(urls.size, publicPaths.length);
-  assert.match(getPageMetadata('/projects/goldera').title, /GolderaPharm/);
+  assert.match(getPageMetadata('/work/goldera').title, /GolderaPharm/);
   assert.match(getPageMetadata('/archive/moon').title, /Moon/);
 });
 
 test('unknown and prototype-property slugs are safely treated as missing pages', () => {
-  for (const path of ['/missing', '/projects/missing', '/archive/missing', '/projects/__proto__', '/archive/constructor', '/projects/goldera/extra']) {
+  for (const path of ['/missing', '/projects/missing', '/archive/missing', '/projects/__proto__', '/archive/constructor', '/work/goldera/extra']) {
     const meta = getPageMetadata(path);
     assert.equal(meta.robots, 'noindex, follow');
     assert.match(meta.title, /404/);
@@ -29,7 +29,7 @@ test('unknown and prototype-property slugs are safely treated as missing pages',
 test('canonical origin validation and trailing slash normalization', () => {
   assert.equal(normalizeSiteUrl('https://portfolio.example/'), 'https://portfolio.example');
   for (const origin of ['http://portfolio.example', 'javascript:alert(1)', 'https://portfolio.example/path', 'https://user:pass@portfolio.example', 'https://portfolio.example?tracking=1']) assert.throws(() => normalizeSiteUrl(origin));
-  assert.equal(getPageMetadata('/projects/goldera/').url, `${defaultSiteUrl}/projects/goldera`);
+  assert.equal(getPageMetadata('/work/goldera/').url, `${defaultSiteUrl}/work/goldera`);
 });
 
 test('production HTML contains project share metadata before JavaScript runs', async () => {
@@ -50,7 +50,7 @@ test('production HTML contains project share metadata before JavaScript runs', a
 test('deployment fallback excludes file requests and applies browser protections', async () => {
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   const fallback = new RegExp(`^${config.rewrites[0].source.replace('/:path', '/')}$`);
-  assert.ok(fallback.test('/projects/goldera'));
+  assert.ok(fallback.test('/work/goldera'));
   assert.ok(!fallback.test('/assets/missing.png'));
   assert.ok(!fallback.test('/missing.js'));
   const headers = Object.fromEntries(config.headers[0].headers.map(h => [h.key, h.value]));

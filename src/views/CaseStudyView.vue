@@ -99,14 +99,25 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <CaseStudyBody :study="study" @preview="openPreview" />
-
     <nav class="case-nav shell" aria-label="On this page">
       <a href="#context" :aria-current="activeSection === 'context' ? 'location' : undefined">Context</a>
       <a href="#decisions" :aria-current="activeSection === 'decisions' ? 'location' : undefined">Decisions</a>
       <a href="#craft" :aria-current="activeSection === 'craft' ? 'location' : undefined">Craft</a>
       <a href="#result" :aria-current="activeSection === 'result' ? 'location' : undefined">Result</a>
     </nav>
+
+    <details class="case-nav__mobile">
+      <summary>On this page</summary>
+      <ul>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#decisions">Decisions</a></li>
+        <li><a href="#craft">Craft</a></li>
+        <li><a href="#result">Result</a></li>
+      </ul>
+    </details>
+
+    <CaseStudyBody :study="study" @preview="openPreview" />
+
 
     <NextCaseStudy :study="study" />
     <NextProjectRail :study="study" />

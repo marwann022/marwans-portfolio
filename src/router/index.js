@@ -15,7 +15,7 @@ const routes = [
     name: 'home',
     component: HomeView,
     meta: {
-      title: 'Marwan Elgammal — UX/UI designer and front-end developer',
+      title: 'Marwan Elgammal | UX/UI designer and front-end developer',
       description: 'Portfolio of Marwan Elgammal, UX/UI designer and front-end developer in Ismailia, Egypt. Four case studies in enterprise product design and Vue front-end work.'
     }
   },
@@ -24,7 +24,7 @@ const routes = [
     name: 'work',
     component: WorkView,
     meta: {
-      title: 'Work — Marwan Elgammal',
+      title: 'Work | Marwan Elgammal',
       description: 'Four case studies: a pharmaceutical CRM, an AI meeting workspace, a live recruitment site and a healthcare booking flow.'
     }
   },
@@ -39,7 +39,7 @@ const routes = [
     name: 'archive',
     component: ArchiveView,
     meta: {
-      title: 'Archive — Marwan Elgammal',
+      title: 'Archive | Marwan Elgammal',
       description: 'Identities, campaigns and visual work outside the four product case studies.'
     }
   },
@@ -54,7 +54,7 @@ const routes = [
     name: 'contact',
     component: ContactView,
     meta: {
-      title: 'Contact — Marwan Elgammal',
+      title: 'Contact | Marwan Elgammal',
       description: 'Email Marwan Elgammal about product design or front-end roles, remote or in Cairo.'
     }
   },
@@ -66,7 +66,7 @@ const routes = [
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: NotFoundView,
-    meta: { title: 'Page not found — Marwan Elgammal' }
+    meta: { title: 'Page not found | Marwan Elgammal' }
   }
 ];
 

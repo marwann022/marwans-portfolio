@@ -8,6 +8,7 @@ const props = defineProps({
   sizes: { type: String, default: '(max-width: 767px) 92vw, 45vw' },
   eager: { type: Boolean, default: false },
   contain: { type: Boolean, default: false },
+  phone: { type: Boolean, default: false },
   transitionName: { type: Boolean, default: false }
 });
 
@@ -18,7 +19,7 @@ const loaded = ref(false);
 <template>
   <figure
     class="shot"
-    :class="{ 'shot--contain': contain, 'shot--transition': transitionName }"
+    :class="{ 'shot--contain': contain, 'shot--phone': phone, 'shot--transition': transitionName }"
     :style="set.ratio ? { '--shot-ratio': set.ratio } : null"
   >
     <img

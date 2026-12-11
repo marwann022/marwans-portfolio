@@ -4,7 +4,7 @@ export const gallery = [
     num: "01",
     name: "IEEE SCU Student Branch",
     category: "Brand Direction & Media Leadership",
-    year: "2023 — 2024",
+    year: "2023 | 2024",
     image: "/ieee/Branding/logo blue.png",
     summary: "Visual communication system, campaign direction, and brand guidelines created as Media Head of IEEE Suez Canal University Student Branch.",
     role: "Media Head",
@@ -29,8 +29,8 @@ export const gallery = [
             ratio: "1/1",
             items: [
               { image: "/ieee/Branding/BBB.jpg", title: "Branch Visual Language & Typography", fit: "contain", bg: "bg-story-bg" },
-              { image: "/ieee/Branding/Front.jpg", title: "IEEE Team Polo — Front", fit: "contain", bg: "bg-story-bg" },
-              { image: "/ieee/Branding/Back copy 2.jpg", title: "IEEE Team Polo — Back", fit: "contain", bg: "bg-story-bg" }
+              { image: "/ieee/Branding/Front.jpg", title: "IEEE Team Polo | Front", fit: "contain", bg: "bg-story-bg" },
+              { image: "/ieee/Branding/Back copy 2.jpg", title: "IEEE Team Polo | Back", fit: "contain", bg: "bg-story-bg" }
             ]
           },
           {

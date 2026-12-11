@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { loadEnv } from 'vite';
-import { getPageMetadata, normalizeSiteUrl, publicPaths, defaultSiteUrl } from '../src/lib/pageMetadata.js';
+import { getPageMetadata, normalizeSiteUrl, publicPaths, legacyPaths, defaultSiteUrl } from '../src/lib/pageMetadata.js';
 
 const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL || loadEnv('production', process.cwd(), 'VITE_').VITE_SITE_URL || defaultSiteUrl);
 const template = await readFile('dist/index.html', 'utf8');
@@ -30,6 +30,15 @@ for (const path of publicPaths) {
   const directory = path === '/' ? 'dist' : `dist${path}`;
   await mkdir(directory, { recursive: true });
   await writeFile(`${directory}/index.html`, pageHtml(path));
+}
+// Old /projects URLs keep working and point their canonical at the new page.
+for (const legacy of legacyPaths) {
+  const target = legacy === '/projects' ? '/work' : legacy.replace('/projects/', '/work/');
+  const html = pageHtml(target)
+    .replace(/(<link rel="canonical" href=")[^"]*("\s*\/?>)/, (_, start, end) => `${start}${escapeHtml(new URL(target, siteUrl).href)}${end}`)
+    .replace('content="index, follow"', 'content="noindex, follow"');
+  await mkdir(`dist${legacy}`, { recursive: true });
+  await writeFile(`dist${legacy}/index.html`, html);
 }
 await writeFile('dist/404.html', pageHtml('/not-found'));
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publicPaths.map(path => `  <url><loc>${escapeHtml(new URL(path, siteUrl).href)}</loc></url>`).join('\n')}\n</urlset>\n`);

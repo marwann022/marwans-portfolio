@@ -9,7 +9,10 @@ const WIDTHS = [800, 1600];
 const OUT_DIR = 'public/opt';
 const manifestPath = 'src/data/imageManifest.json';
 
-const slug = path => basename(path, extname(path))
+// Directory plus filename: /WeCare/Home.png and /212/Home.jpg must not collide.
+const slug = path => path
+  .replace(/^\//, '')
+  .replace(extname(path), '')
   .toLowerCase()
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '');

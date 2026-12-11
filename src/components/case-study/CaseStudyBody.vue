@@ -7,7 +7,6 @@ defineEmits(['preview']);
 
 const selected = ref(0);
 const current = computed(() => props.study.screens[selected.value]);
-const highlights = computed(() => props.study.screens.slice(1, 3).map((screen, index) => ({ ...screen, index: index + 1 })));
 </script>
 
 <template>
@@ -43,17 +42,6 @@ const highlights = computed(() => props.study.screens.slice(1, 3).map((screen, i
       <div class="doc-grid">
         <h2 class="h3 doc-rail case-section__label">Craft</h2>
         <div class="doc-body craft">
-          <div class="craft__tabs" role="group" aria-label="Screens">
-            <button
-              v-for="(screen, index) in study.screens"
-              :key="screen.id"
-              type="button"
-              :aria-pressed="selected === index"
-              @click="selected = index"
-            >
-              {{ screen.label }}
-            </button>
-          </div>
           <div class="craft__stage">
             <button
               type="button"
@@ -66,7 +54,7 @@ const highlights = computed(() => props.study.screens.slice(1, 3).map((screen, i
                 :image="current.image"
                 :alt="`${study.name}: ${current.label}`"
                 sizes="(max-width: 767px) 92vw, 74vw"
-                :contain="false"
+                :phone="study.mobile"
               />
             </button>
             <div class="craft__caption">
@@ -74,21 +62,17 @@ const highlights = computed(() => props.study.screens.slice(1, 3).map((screen, i
               <span class="craft__count">{{ selected + 1 }} / {{ study.screens.length }}</span>
             </div>
           </div>
-          <div class="craft__highlights">
-            <figure v-for="screen in highlights" :key="screen.id">
-              <button
-                type="button"
-                :aria-label="`Open ${screen.label} at full size`"
-                aria-haspopup="dialog"
-                @click="$emit('preview', screen.index)"
-              >
-                <Shot :image="screen.image" :alt="`${study.name}: ${screen.label}`" sizes="(max-width: 767px) 92vw, 36vw" />
-              </button>
-              <figcaption>
-                <strong>{{ screen.label }}</strong>
-                {{ screen.caption }}
-              </figcaption>
-            </figure>
+          <div class="craft__strip" role="group" aria-label="Screens">
+            <button
+              v-for="(screen, index) in study.screens"
+              :key="screen.id"
+              type="button"
+              :aria-pressed="selected === index"
+              @click="selected = index"
+            >
+              <Shot :image="screen.image" alt="" sizes="160px" :phone="study.mobile" />
+              <span>{{ screen.label }}</span>
+            </button>
           </div>
         </div>
       </div>

@@ -42,6 +42,7 @@ defineEmits(['preview']);
             sizes="(max-width: 767px) 92vw, 74vw"
             eager
             transition-name
+            :phone="study.mobile"
           />
         </button>
       </div>
