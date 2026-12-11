@@ -21,7 +21,7 @@ function resetPortrait() { portrait.value?.style.setProperty('--portrait-turn', 
     <div ref="portrait" class="hero-portrait" @pointermove="movePortrait" @pointerleave="resetPortrait">
       <span class="portrait-initials" aria-hidden="true">MA</span>
       <img src="/assets/marwan-portrait-2026.png" alt="Marwan Ashraf portrait illustration" width="1254" height="1254" fetchpriority="high" />
-      <p>Cairo, Egypt <span>Available worldwide</span></p>
+      <p>Ismailia, Egypt <span>Available worldwide</span></p>
     </div>
     <div class="hero-footnote"><span>Engineering mindset. Design eye.</span><a href="#projects">Scroll to explore <font-awesome-icon icon="fa-solid fa-arrow-down" /></a></div>
   </section>
