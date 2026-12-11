@@ -73,8 +73,8 @@ const isContactActive = computed(() => route.path === "/contact");
 
       <div class="pt-4">
         <a
-          href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-          download="Marwan-Ashraf-uiux design-CV.pdf"
+          href="/Marwan_Elgammal_CV.pdf"
+          download="Marwan_Elgammal_CV.pdf"
           class="min-h-[48px] px-5 bg-ink text-paper rounded-full font-bold flex items-center justify-between text-[14px] hover:bg-ink/85 transition-colors focus-visible:ring-2 focus-visible:ring-ink"
           @click="handleNavClick"
         >
