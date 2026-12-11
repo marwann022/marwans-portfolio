@@ -4,6 +4,9 @@ import { archiveProjects, archiveKeys } from '../data/gallery.js';
 export const defaultSiteUrl = 'https://marwans-portfolio-wine.vercel.app';
 export const publicPaths = ['/', '/projects', '/contact', ...projectKeys.map(id => `/projects/${id}`), ...archiveKeys.map(id => `/archive/${id}`)];
 
+// Site-wide fallback share image, used for any route without a dedicated card or project image.
+const defaultShareCard = '/og-v2.jpg';
+
 // Route-specific 1200x630 share cards. Only routes listed here advertise fixed image dimensions.
 const shareCards = {
   '/': {
@@ -47,7 +50,7 @@ export function getPageMetadata(path, siteUrl = defaultSiteUrl) {
       ? [`${archive.name} — Visual Identity & Brand System | Marwan Ashraf Elgammal`, archive.summary]
       : pages[normalizedPath] || ['404 Page Not Found — Marwan Ashraf Elgammal', 'This page could not be found. Explore the portfolio and selected projects.'];
   const image = new URL(
-    shareCard ? shareCard.path : known ? project?.image || archive?.image || '/Thumbnail.png' : '/Thumbnail.png',
+    shareCard ? shareCard.path : known ? project?.image || archive?.image || defaultShareCard : defaultShareCard,
     origin
   ).href;
   return {
