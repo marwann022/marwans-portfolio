@@ -75,8 +75,8 @@ async function copyEmail() {
 
             <div class="pt-4 flex flex-wrap items-center gap-4">
               <a
-                href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-                download="Marwan-Ashraf-uiux design-CV.pdf"
+                href="/Marwan_Elgammal_CV.pdf"
+                download="Marwan_Elgammal_CV.pdf"
                 class="px-7 py-3.5 bg-ink text-paper rounded-full font-extrabold text-[13px] hover:bg-ink/85 active:scale-[0.98] transition-all inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ink"
               >
                 <span>Download Résumé / CV</span>
