@@ -127,7 +127,7 @@ async function copyEmail() {
               LOCATION &amp; AVAILABILITY
             </span>
             <p class="text-[15px] font-extrabold text-ink m-0">
-              Based in Egypt
+              Based in Ismailia, Egypt
             </p>
             <p class="text-[13px] text-ink/75 font-medium m-0">
               Open to relocation &amp; full-time remote opportunities worldwide.
