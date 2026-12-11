@@ -1,16 +1,43 @@
 <script setup>
-import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
-import ProjectArtwork from './ProjectArtwork.vue';
-import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
-const props = defineProps({ project: { type: Object, required: true }, archive: Boolean, eager: Boolean });
-const look = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
+import { nextTick, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import Shot from './Shot.vue';
+import { pushWithTransition } from '@/lib/navigate.js';
+
+const props = defineProps({ study: { type: Object, required: true }, eager: Boolean });
+const router = useRouter();
+const named = ref(false);
+
+async function onClick(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  named.value = true;
+  await nextTick();
+  await pushWithTransition(router, `/work/${props.study.id}`);
+  named.value = false;
+}
 </script>
+
 <template>
-  <article class="work-card" data-reveal>
-    <RouterLink :to="`${archive ? '/archive' : '/projects'}/${project.id}`" :aria-label="`View ${project.name} ${archive ? 'visual work' : 'case study'}`" class="work-card-link">
-      <ProjectArtwork :project="project" :archive="archive" :eager="eager" />
-      <div class="work-card-caption"><div><h3>{{ project.name }}</h3><p><strong>{{ look.role }}</strong> <span aria-hidden="true">·</span> {{ look.stage }}</p></div><span class="card-arrow" aria-hidden="true"><font-awesome-icon icon="fa-solid fa-arrow-right" /></span></div>
+  <article>
+    <RouterLink
+      :to="`/work/${study.id}`"
+      class="card"
+      :aria-label="`${study.name}, ${study.oneLine}`"
+      @click="onClick"
+    >
+      <Shot
+        :image="study.cover"
+        :alt="`${study.name} interface`"
+        sizes="(max-width: 767px) 92vw, 45vw"
+        :eager="eager"
+        :transition-name="named"
+      />
+      <div class="card__body">
+        <h3 class="card__name">{{ study.name }}</h3>
+        <span class="card__year">{{ study.year }}</span>
+        <p class="card__line">{{ study.oneLine }}</p>
+      </div>
     </RouterLink>
   </article>
 </template>

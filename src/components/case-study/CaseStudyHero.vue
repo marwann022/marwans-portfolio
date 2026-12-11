@@ -1,17 +1,54 @@
 <script setup>
-import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { getPresentation } from '@/data/projectPresentation.js';
-import ProjectArtwork from '@/components/shared/ProjectArtwork.vue';
+import Shot from '@/components/shared/Shot.vue';
+
+defineProps({ study: { type: Object, required: true } });
 defineEmits(['preview']);
-const props = defineProps({ project: { type: Object, required: true } });
-const look = computed(() => getPresentation(props.project.id));
 </script>
+
 <template>
-  <section class="case-hero page-shell">
-    <div class="case-breadcrumb"><RouterLink to="/projects"><font-awesome-icon icon="fa-solid fa-arrow-left" /> All work</RouterLink><span>{{ look.type }} / {{ project.meta.period }}</span></div>
-    <div class="case-title-row"><div><h1>{{ project.name }}</h1><p>{{ look.tagline }}</p></div><a v-if="project.liveUrl" :href="project.liveUrl" target="_blank" rel="noopener noreferrer" class="pill-link">Visit live website <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" /></a></div>
-    <div class="case-quick-meta"><span>{{ project.meta.roleTitle }}</span><span>{{ look.stage }}</span><span>{{ project.meta.techStack }}</span></div>
-    <button class="case-cover" type="button" :aria-label="`Open image: ${project.name} overview`" aria-haspopup="dialog" @click="$emit('preview', 0)"><ProjectArtwork :project="project" eager /><span class="case-cover-hint">Explore the screen <font-awesome-icon icon="fa-solid fa-plus" /></span></button>
-  </section>
+  <header class="case-head shell">
+    <RouterLink to="/work" class="case-back">
+      <font-awesome-icon icon="fa-solid fa-arrow-left" aria-hidden="true" /> All work
+    </RouterLink>
+    <div class="doc-grid">
+      <dl class="doc-rail case-meta">
+        <div v-for="[label, value] in study.meta" :key="label">
+          <dt>{{ label }}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+      </dl>
+      <div class="doc-body case-title">
+        <h1 class="h1">{{ study.name }}</h1>
+        <p>{{ study.oneLine }}</p>
+        <p v-if="study.liveUrl" class="case-title__live">
+          <a :href="study.liveUrl" class="link link--accent" target="_blank" rel="noopener">
+            vactives.com <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+          </a>
+        </p>
+      </div>
+    </div>
+    <div class="doc-grid case-cover">
+      <div class="doc-body">
+        <button
+          type="button"
+          :aria-label="`Open the ${study.name} cover screen at full size`"
+          aria-haspopup="dialog"
+          @click="$emit('preview', 0)"
+        >
+          <Shot
+            :image="study.cover"
+            :alt="`${study.name}: ${study.screens[0].label}`"
+            sizes="(max-width: 767px) 92vw, 74vw"
+            eager
+            transition-name
+          />
+        </button>
+      </div>
+    </div>
+  </header>
 </template>
+
+<style scoped>
+.case-title__live { margin-top: var(--s-2); }
+</style>

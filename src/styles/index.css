@@ -1,169 +1,85 @@
+@import './tokens.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html, body {
-    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    background-color: theme('colors.paper');
-    color: theme('colors.ink');
-    scroll-behavior: smooth;
+  html {
+    /* Anchor links land below the sticky header and case nav, never behind them. */
+    scroll-padding-top: calc(var(--sticky-stack) + 16px);
+    background-color: var(--paper);
+    color: var(--ink);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Visible Keyboard Focus Ring System */
-  a:focus-visible,
-  button:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid var(--focus-ring, #151515) !important;
-    outline-offset: 3px !important;
-    border-radius: 2px;
+  body {
+    font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    margin: 0;
   }
 
-  /* Skip to main content link for screen readers */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
   .skip-link {
     position: absolute;
     top: -100px;
     left: 16px;
-    background: theme('colors.ink');
-    color: theme('colors.paper');
+    background: var(--ink);
+    color: var(--paper);
     padding: 8px 16px;
     z-index: 100;
-    transition: top 0.2s ease;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--fs-small);
+    transition: top var(--dur-1) var(--ease-out);
   }
-  .skip-link:focus {
-    top: 16px;
-  }
+  .skip-link:focus { top: 12px; }
 }
 
-@keyframes rise {
-  from {
-    transform: translateY(105%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes spin-slow {
-  to {
-    transform: rotate(372deg);
-  }
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.animate-rise {
-  animation: rise 0.85s cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.animate-rise-delay {
-  animation: rise 0.85s cubic-bezier(0.2, 0.9, 0.2, 1) 0.12s both;
-}
-
-.animate-fade {
-  animation: fade 0.8s 0.45s both;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 18s linear infinite;
-}
-
-.animate-marquee {
-  animation: marquee 25s linear infinite;
-}
-
-/* Route Page Transitions (Fallback) */
+/* Route transition fallback: a 180ms opacity fade, nothing moves. */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--dur-2) var(--ease-out);
 }
+.page-enter-from,
+.page-leave-to { opacity: 0; }
 
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
+/* Shared-element transition: card artwork into the case study hero. */
+::view-transition-group(project-art) {
+  animation-duration: var(--dur-4);
+  animation-timing-function: var(--ease-out);
 }
-
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
-/* Native View Transitions API Progressive Enhancement */
-::view-transition-old(root) {
-  animation: 280ms cubic-bezier(0.4, 0, 0.2, 1) both fade-out-up;
-}
-
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 320ms cubic-bezier(0.0, 0, 0.2, 1) both fade-in-up;
+  animation-duration: var(--dur-1);
 }
 
-@keyframes fade-out-up {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-6px); }
-}
-
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Scroll Reveal Helper Classes */
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-}
-
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+.image-dialog { --focus-ring: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+  }
   *, ::before, ::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
-
+  ::view-transition-group(project-art),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
   }
-
-  .reveal-on-scroll {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }
-
-
-.image-dialog { --focus-ring: #f5f1e8; }
-.case-study-anchor { scroll-margin-top: 24px; }

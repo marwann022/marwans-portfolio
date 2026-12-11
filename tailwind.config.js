@@ -7,13 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: "#f5f1e8",
-        ink: "#151515",
+        paper: "#F7F7F4",
+        ink: "#101010",
         lime: "#d9ff45",
         blue: "#8bcaff",
         coral: "#ff8f7e",
         sand: "#e8bfa8",
-        line: "rgba(21, 21, 21, 0.18)",
+        line: "rgba(16, 16, 16, 0.14)",
         "portrait-bg": "#c9c6bc",
         "story-bg": "#f1ece4",
         "dark-grid": "#141414",

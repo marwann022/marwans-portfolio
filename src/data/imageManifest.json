@@ -1,0 +1,276 @@
+{
+  "/vactives/home-desktop.jpg": {
+    "800": "/opt/home-desktop-800.webp",
+    "1600": "/opt/home-desktop-1440.webp",
+    "width": 1440,
+    "height": 1000
+  },
+  "/vactives/roles-desktop.jpg": {
+    "800": "/opt/roles-desktop-800.webp",
+    "1600": "/opt/roles-desktop-1440.webp",
+    "width": 1440,
+    "height": 1000
+  },
+  "/vactives/hiring-desktop.jpg": {
+    "800": "/opt/hiring-desktop-800.webp",
+    "1600": "/opt/hiring-desktop-1440.webp",
+    "width": 1440,
+    "height": 1000
+  },
+  "/vactives/home-mobile.jpg": {
+    "800": "/opt/home-mobile-390.webp",
+    "width": 390,
+    "height": 844
+  },
+  "/Golderapharm/Manager Dashboard.png": {
+    "800": "/opt/manager-dashboard-800.webp",
+    "1600": "/opt/manager-dashboard-1440.webp",
+    "width": 1440,
+    "height": 2752
+  },
+  "/Golderapharm/Supervisor Dashboard.png": {
+    "800": "/opt/supervisor-dashboard-800.webp",
+    "1600": "/opt/supervisor-dashboard-1440.webp",
+    "width": 1440,
+    "height": 2752
+  },
+  "/Golderapharm/Medical Rep Dashboard.png": {
+    "800": "/opt/medical-rep-dashboard-800.webp",
+    "1600": "/opt/medical-rep-dashboard-1440.webp",
+    "width": 1440,
+    "height": 1582
+  },
+  "/Golderapharm/Target.png": {
+    "800": "/opt/target-800.webp",
+    "1600": "/opt/target-1440.webp",
+    "width": 1440,
+    "height": 1952
+  },
+  "/Golderapharm/Territory Map.png": {
+    "800": "/opt/territory-map-800.webp",
+    "1600": "/opt/territory-map-1440.webp",
+    "width": 1440,
+    "height": 1176
+  },
+  "/Golderapharm/Add new visit-1.png": {
+    "800": "/opt/add-new-visit-1-800.webp",
+    "1600": "/opt/add-new-visit-1-1440.webp",
+    "width": 1440,
+    "height": 962
+  },
+  "/smartmeet-pages/Codex Image Aug 17, 2026, 06_29_53 PM.png": {
+    "800": "/opt/codex-image-aug-17-2026-06-29-53-pm-800.webp",
+    "1600": "/opt/codex-image-aug-17-2026-06-29-53-pm-1600.webp",
+    "width": 3420,
+    "height": 1902
+  },
+  "/smartmeet-pages/Codex Image Aug 17, 2026, 06_30_03 PM.png": {
+    "800": "/opt/codex-image-aug-17-2026-06-30-03-pm-800.webp",
+    "1600": "/opt/codex-image-aug-17-2026-06-30-03-pm-1600.webp",
+    "width": 3420,
+    "height": 1900
+  },
+  "/smartmeet-pages/knowledge-ai.jpg": {
+    "800": "/opt/knowledge-ai-800.webp",
+    "1600": "/opt/knowledge-ai-1440.webp",
+    "width": 1440,
+    "height": 1000
+  },
+  "/smartmeet-pages/Codex Image Aug 17, 2026, 06_29_59 PM.png": {
+    "800": "/opt/codex-image-aug-17-2026-06-29-59-pm-800.webp",
+    "1600": "/opt/codex-image-aug-17-2026-06-29-59-pm-1600.webp",
+    "width": 3420,
+    "height": 1902
+  },
+  "/smartmeet-pages/Codex Image Aug 17, 2026, 06_30_07 PM.png": {
+    "800": "/opt/codex-image-aug-17-2026-06-30-07-pm-800.webp",
+    "1600": "/opt/codex-image-aug-17-2026-06-30-07-pm-1600.webp",
+    "width": 3420,
+    "height": 1904
+  },
+  "/smartmeet-pages/archive.jpg": {
+    "800": "/opt/archive-800.webp",
+    "1600": "/opt/archive-1440.webp",
+    "width": 1440,
+    "height": 1000
+  },
+  "/WeCare/Home.png": {
+    "800": "/opt/home-800.webp",
+    "1600": "/opt/home-1125.webp",
+    "width": 1125,
+    "height": 6978
+  },
+  "/WeCare/Doctor’s Info.png": {
+    "800": "/opt/doctor-s-info-800.webp",
+    "1600": "/opt/doctor-s-info-1125.webp",
+    "width": 1125,
+    "height": 3933
+  },
+  "/WeCare/Checkout.png": {
+    "800": "/opt/checkout-800.webp",
+    "1600": "/opt/checkout-1125.webp",
+    "width": 1125,
+    "height": 3354
+  },
+  "/WeCare/Search.png": {
+    "800": "/opt/search-800.webp",
+    "1600": "/opt/search-1125.webp",
+    "width": 1125,
+    "height": 2436
+  },
+  "/WeCare/Appointment Details.png": {
+    "800": "/opt/appointment-details-800.webp",
+    "1600": "/opt/appointment-details-1125.webp",
+    "width": 1125,
+    "height": 2487
+  },
+  "/WeCare/Payment methods.png": {
+    "800": "/opt/payment-methods-800.webp",
+    "1600": "/opt/payment-methods-1125.webp",
+    "width": 1125,
+    "height": 2487
+  },
+  "/WeCare/Chat option.png": {
+    "800": "/opt/chat-option-800.webp",
+    "1600": "/opt/chat-option-1125.webp",
+    "width": 1125,
+    "height": 2436
+  },
+  "/WeCare/Audio call.png": {
+    "800": "/opt/audio-call-800.webp",
+    "1600": "/opt/audio-call-1125.webp",
+    "width": 1125,
+    "height": 2436
+  },
+  "/WeCare/Chat option-1.png": {
+    "800": "/opt/chat-option-1-800.webp",
+    "1600": "/opt/chat-option-1-1125.webp",
+    "width": 1125,
+    "height": 3798
+  },
+  "/HMZ/Home.png": {
+    "800": "/opt/home-800.webp",
+    "1600": "/opt/home-1600.webp",
+    "width": 2880,
+    "height": 5570
+  },
+  "/HMZ/Courses.png": {
+    "800": "/opt/courses-800.webp",
+    "1600": "/opt/courses-1600.webp",
+    "width": 2924,
+    "height": 3622
+  },
+  "/HMZ/Course Info.png": {
+    "800": "/opt/course-info-800.webp",
+    "1600": "/opt/course-info-1600.webp",
+    "width": 2880,
+    "height": 6508
+  },
+  "/HMZ/Dashboard.png": {
+    "800": "/opt/dashboard-800.webp",
+    "1600": "/opt/dashboard-1600.webp",
+    "width": 2924,
+    "height": 3850
+  },
+  "/HMZ/Pricing.png": {
+    "800": "/opt/pricing-800.webp",
+    "1600": "/opt/pricing-1600.webp",
+    "width": 2924,
+    "height": 4392
+  },
+  "/HMZ/Services.png": {
+    "800": "/opt/services-800.webp",
+    "1600": "/opt/services-1600.webp",
+    "width": 2924,
+    "height": 6768
+  },
+  "/212/Home.jpg": {
+    "800": "/opt/home-800.webp",
+    "1600": "/opt/home-1440.webp",
+    "width": 1440,
+    "height": 2841
+  },
+  "/212/Products.jpg": {
+    "800": "/opt/products-800.webp",
+    "1600": "/opt/products-1440.webp",
+    "width": 1440,
+    "height": 1684
+  },
+  "/212/About us.jpg": {
+    "800": "/opt/about-us-800.webp",
+    "1600": "/opt/about-us-1440.webp",
+    "width": 1440,
+    "height": 2623
+  },
+  "/212/mob home.jpg": {
+    "800": "/opt/mob-home-390.webp",
+    "width": 390,
+    "height": 2841
+  },
+  "/212/Contact us.jpg": {
+    "800": "/opt/contact-us-800.webp",
+    "1600": "/opt/contact-us-1440.webp",
+    "width": 1440,
+    "height": 1233
+  },
+  "/212/solar.jpg": {
+    "800": "/opt/solar-800.webp",
+    "1600": "/opt/solar-1440.webp",
+    "width": 1440,
+    "height": 3712
+  },
+  "/IMDB Redesign/IMDB 2Redesign.jpg": {
+    "800": "/opt/imdb-2redesign-800.webp",
+    "1600": "/opt/imdb-2redesign-1600.webp",
+    "width": 1898,
+    "height": 4308
+  },
+  "/IMDB Redesign/S6.png": {
+    "800": "/opt/s6-800.webp",
+    "1600": "/opt/s6-1600.webp",
+    "width": 2880,
+    "height": 6286
+  },
+  "/IMDB Redesign/S7.png": {
+    "800": "/opt/s7-800.webp",
+    "1600": "/opt/s7-1600.webp",
+    "width": 2880,
+    "height": 1508
+  },
+  "/IMDB Redesign/S8.png": {
+    "800": "/opt/s8-800.webp",
+    "1600": "/opt/s8-1600.webp",
+    "width": 2880,
+    "height": 904
+  },
+  "/IMDB Redesign/Frame 1948755426.png": {
+    "800": "/opt/frame-1948755426-800.webp",
+    "1600": "/opt/frame-1948755426-1600.webp",
+    "width": 2880,
+    "height": 3336
+  },
+  "/IMDB Redesign/Cover - Light.jpg": {
+    "800": "/opt/cover-light-800.webp",
+    "1600": "/opt/cover-light-1600.webp",
+    "width": 1848,
+    "height": 1125
+  },
+  "/ieee/Branding/Free_Flag_Mockup_1.jpg": {
+    "800": "/opt/free-flag-mockup-1-800.webp",
+    "1600": "/opt/free-flag-mockup-1-1600.webp",
+    "width": 3000,
+    "height": 2250
+  },
+  "/Cela/Dahab_22.jpg": {
+    "800": "/opt/dahab-22-800.webp",
+    "1600": "/opt/dahab-22-1600.webp",
+    "width": 2000,
+    "height": 2000
+  },
+  "/Moon/2.jpg": {
+    "800": "/opt/2-800.webp",
+    "1600": "/opt/2-1600.webp",
+    "width": 8333,
+    "height": 8333
+  }
+}

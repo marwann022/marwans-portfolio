@@ -1,14 +1,15 @@
 <script setup>
-import { ref, watch, onErrorCaptured } from "vue";
-import { RouterLink, useRoute } from "vue-router";
-import AppHeader from "@/components/layout/AppHeader.vue";
-import AppFooter from "@/components/layout/AppFooter.vue";
-import BackToTop from "@/components/shared/BackToTop.vue";
-import { usePageMotion } from '@/composables/usePageMotion.js';
+import { onErrorCaptured, ref, watch } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import AppHeader from '@/components/layout/AppHeader.vue';
+import AppFooter from '@/components/layout/AppFooter.vue';
+import BackToTop from '@/components/shared/BackToTop.vue';
+import { supportsViewTransition } from '@/lib/navigate.js';
 
 const route = useRoute();
-usePageMotion(route);
 const hasError = ref(false);
+// The view transition already cross-fades the page; the CSS fallback only runs without it.
+const useFade = !supportsViewTransition();
 watch(() => route.fullPath, () => { hasError.value = false; });
 onErrorCaptured((error, instance, info) => {
   console.error('[portfolio] Page rendering failed', info, error);
@@ -22,25 +23,30 @@ function reloadPage() {
 </script>
 
 <template>
-  <div class="portfolio-app min-h-screen flex flex-col bg-paper text-ink font-sans">
+  <div class="portfolio-app">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <AppHeader />
-    <div id="main-content" class="flex-grow flex flex-col">
-      <main v-if="hasError" class="px-5 md:px-[7vw] py-24" role="alert">
-        <h1 class="text-4xl font-bold mb-6">This page couldn't load.</h1>
-        <p class="mb-6">Please try again or return to the portfolio.</p>
-        <div class="flex gap-6">
-          <button type="button" class="underline" @click="reloadPage">Reload page</button>
-          <RouterLink to="/" class="underline">Return to Index</RouterLink>
-        </div>
+    <div id="main-content">
+      <main v-if="hasError" role="alert" class="shell not-found">
+        <h1 class="h2">This page could not load.</h1>
+        <p class="t-body">Reload it, or go back to the work.</p>
+        <p>
+          <button type="button" class="link" @click="reloadPage">Reload page</button>
+          <RouterLink to="/work" class="link">Work</RouterLink>
+        </p>
       </main>
-      <router-view v-else v-slot="{ Component }">
-        <transition name="page" mode="out-in">
+      <template v-else>
+        <router-view v-if="!useFade" v-slot="{ Component }">
           <component :is="Component" :key="route.path" />
-        </transition>
-      </router-view>
+        </router-view>
+        <router-view v-else v-slot="{ Component }">
+          <transition name="page" mode="out-in">
+            <component :is="Component" :key="route.path" />
+          </transition>
+        </router-view>
+      </template>
     </div>
-    <AppFooter v-if="route.path !== '/contact'" />
+    <AppFooter />
     <BackToTop />
   </div>
 </template>
