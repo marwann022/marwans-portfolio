@@ -70,6 +70,9 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   async scrollBehavior(to, from, savedPosition) {
+    // A plain page change needs no measurement, so it must not wait on the out-in transition.
+    if (!savedPosition && !to.hash) return { top: 0 };
+    if (!savedPosition && to.path === from.path && to.hash === from.hash) return false;
     await nextTick();
     // The out-in page transition must finish before measuring anchors or restoring scroll.
     if (from.matched.length && to.path !== from.path && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

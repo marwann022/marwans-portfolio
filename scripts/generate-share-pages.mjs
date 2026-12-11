@@ -9,7 +9,16 @@ const escapeHtml = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '
 function pageHtml(path) {
   const meta = getPageMetadata(path, siteUrl);
   let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
-  for (const [key, value] of Object.entries({ description: meta.description, robots: meta.robots, 'og:url': meta.url, 'og:title': meta.title, 'og:description': meta.description, 'og:image': meta.image, 'twitter:title': meta.title, 'twitter:description': meta.description, 'twitter:image': meta.image })) {
+  const imageType = /\.png$/i.test(meta.image) ? 'image/png' : /\.webp$/i.test(meta.image) ? 'image/webp' : 'image/jpeg';
+  const tags = { description: meta.description, robots: meta.robots, 'og:url': meta.url, 'og:title': meta.title, 'og:description': meta.description, 'og:image': meta.image, 'og:image:type': imageType, 'og:image:alt': meta.imageAlt, 'twitter:title': meta.title, 'twitter:description': meta.description, 'twitter:image': meta.image, 'twitter:image:alt': meta.imageAlt };
+  // Only pages with a dedicated 1200x630 card advertise fixed image dimensions.
+  if (meta.imageWidth) {
+    tags['og:image:width'] = String(meta.imageWidth);
+    tags['og:image:height'] = String(meta.imageHeight);
+  } else {
+    html = html.replace(/\s*<meta property="og:image:(?:width|height)" content="[^"]*"\s*\/?>/g, '');
+  }
+  for (const [key, value] of Object.entries(tags)) {
     html = html.replace(new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*("\\s*/?>)`), (_, start, end) => `${start}${escapeHtml(value)}${end}`);
   }
   html = html.replace(/(<link rel="canonical" href=")[^"]*("\s*\/?>)/, (_, start, end) => `${start}${escapeHtml(meta.url)}${end}`);

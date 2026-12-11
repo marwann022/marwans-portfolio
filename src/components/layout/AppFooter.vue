@@ -41,8 +41,8 @@ import { RouterLink } from "vue-router";
             <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.8em]" />
           </a>
           <a
-            href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-            download="Marwan-Ashraf-uiux design-CV.pdf"
+            href="/Marwan_Elgammal_CV.pdf"
+            download="Marwan_Elgammal_CV.pdf"
             class="hover:underline text-ink font-extrabold inline-flex items-center gap-1"
           >
             <span>CV</span>

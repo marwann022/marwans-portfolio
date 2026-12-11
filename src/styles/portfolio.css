@@ -358,3 +358,41 @@ html { scroll-padding-top: 100px; }
   .hero-capabilities { font-size: 9px; gap: 9px; }
   .hero-capabilities span + span { padding-left: 9px; }
 }
+
+/* Mobile legibility floor: micro-labels, chips and captions stay readable on a phone. */
+@media (max-width: 767px) {
+  .section-eyebrow,
+  .hero-capabilities,
+  .hero-portrait p,
+  .hero-footnote,
+  .identity-section > p,
+  .identity-row > a > span,
+  .art-type,
+  .about-experience > div > span,
+  .case-breadcrumb,
+  .case-breadcrumb > span,
+  .case-quick-meta,
+  .case-cover-hint,
+  .case-nav a,
+  .scope-facts dd,
+  .screen-caption > span,
+  .decision-number,
+  .archive-filters button,
+  .archive-art-grid figcaption,
+  .collection-link > span,
+  .hero-person span,
+  .screen-caption,
+  .screen-caption p,
+  .screen-tabs button,
+  .next-case > a > div > span,
+  .screen-highlights figcaption > span,
+  .work-filters button span { font-size: 12px; }
+
+  .identity-row > a > span { white-space: normal; line-height: 1.25; }
+
+  /* Tailwind arbitrary sizes used inside components: text-[8px] through text-[11px]. */
+  [class*="text-[8px]"],
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] { font-size: 12px; }
+}
