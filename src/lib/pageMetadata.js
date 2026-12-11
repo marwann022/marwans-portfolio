@@ -5,15 +5,15 @@ export const defaultSiteUrl = 'https://marwans-portfolio-wine.vercel.app';
 export const publicPaths = ['/', '/projects', '/contact', ...projectKeys.map(id => `/projects/${id}`), ...archiveKeys.map(id => `/archive/${id}`)];
 
 // Site-wide fallback share image, used for any route without a dedicated card or project image.
-const defaultShareCard = '/og-v2.jpg';
+const defaultShareCard = '/og-v3.jpg';
 
 // Route-specific 1200x630 share cards. Only routes listed here advertise fixed image dimensions.
 const shareCards = {
   '/': {
-    path: '/og-v2.jpg',
+    path: '/og-v3.jpg',
     width: 1200,
     height: 630,
-    alt: 'Marwan Ashraf Elgammal, UX/UI designer and front-end developer, with the SmartMeet AI meeting workspace and the VActives recruitment website.'
+    alt: 'Marwan Elgammal, UX/UI designer and front-end developer, next to an illustrated portrait of his face.'
   },
   '/projects/smartmeet': {
     path: '/og-smartmeet.jpg',
