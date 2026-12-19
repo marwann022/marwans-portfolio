@@ -21,180 +21,110 @@ async function copyEmail() {
 
 <template>
   <main
-    class="contact-page min-h-[calc(100vh-82px)] bg-paper font-sans text-ink flex flex-col justify-between"
+    class="contact-page min-h-[calc(100vh-76px)] bg-paper font-sans text-ink flex flex-col justify-between"
     id="contact"
   >
-    <!-- Top Main Composition Section (Asymmetrical: Left 65% / Right 35%) -->
-    <section class="py-12 md:py-20 px-5 md:px-[7vw] max-w-[1240px] mx-auto w-full flex-grow flex items-center">
-      <div class="w-full grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12 lg:gap-16 items-stretch">
-        
-        <!-- LEFT COLUMN (~65%): Direct Statement, Giant Hero Email, CV Action -->
-        <div class="flex flex-col justify-between space-y-10 py-2">
-          
-          <div class="space-y-6">
-            <!-- Status Indicator -->
-            <div class="flex items-center gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#2dc732]"></span>
-              <span class="font-mono text-[12px] font-bold text-ink/70 uppercase tracking-widest">
-                AVAILABLE FOR SELECT OPPORTUNITIES
-              </span>
-            </div>
+    <section class="page-shell py-14 md:py-20 flex-grow flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-12 lg:gap-20 items-start">
+        <!-- LEFT COLUMN -->
+        <div class="space-y-8">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-[#2dc732]"></span>
+            <p class="section-eyebrow !m-0">Open to product &amp; UI/UX roles</p>
+          </div>
 
-            <!-- Direct Title (Distinct hierarchy: Bold sans + clean serif subtitle) -->
-            <div>
-              <h1 class="text-[clamp(42px,6vw,78px)] leading-[1.02] tracking-[-0.04em] font-extrabold text-ink m-0">
-                Let’s talk.
-              </h1>
-              <p class="text-[20px] md:text-[24px] font-serif italic text-green-700 mt-2 m-0">
-                about products, systems, and new ideas.
-              </p>
-            </div>
-
-            <!-- Conversation Lead-in -->
-            <p class="text-[17px] md:text-[19px] leading-[1.55] max-w-[580px] text-ink/80 font-medium m-0">
-              Have a project, open product role, or design system problem worth discussing? The fastest way to reach me is directly via email or LinkedIn.
+          <div>
+            <h1 class="text-[clamp(44px,6vw,84px)] leading-[1.02] tracking-[-0.05em] font-extrabold text-ink m-0">
+              Let’s talk<em class="font-serif font-normal text-[#7d2028]">.</em>
+            </h1>
+            <p class="text-[18px] md:text-[20px] leading-[1.6] max-w-[540px] text-ink/75 font-medium mt-5 m-0">
+              Hiring for a product design role or need help designing and shipping a web app? Email is the fastest way to reach me.
             </p>
           </div>
 
-          <!-- The Visual Hero Element: Large Direct Email Component -->
-          <div class="pt-4 space-y-4 max-w-full">
-            <span class="font-mono text-[11px] font-extrabold uppercase tracking-widest text-ink/70 block">
-              PRIMARY INBOX
-            </span>
-            
+          <div class="pt-2 space-y-5">
             <a
               href="mailto:marwanelgammal0@gmail.com"
-              class="group relative inline-flex items-center gap-2 text-[clamp(15px,2.6vw,36px)] font-extrabold tracking-[-0.035em] text-ink border-b-2 border-ink pb-1 transition-colors hover:text-[#0d244a] whitespace-nowrap max-w-full"
+              class="group inline-flex items-center gap-3 text-[clamp(18px,2.7vw,38px)] font-extrabold tracking-[-0.035em] text-ink border-b-2 border-ink/80 pb-1.5 transition-colors hover:text-[#7d2028] hover:border-[#7d2028] max-w-full break-all sm:break-normal"
               aria-label="Email Marwan Elgammal at marwanelgammal0@gmail.com"
             >
               <span>marwanelgammal0@gmail.com</span>
-              <span class="inline-flex items-center transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0">
-                <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.65em]" />
-              </span>
+              <font-awesome-icon
+                icon="fa-solid fa-arrow-up-right-from-square"
+                class="text-[0.55em] shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5"
+              />
             </a>
 
-            <div class="pt-4 flex flex-wrap items-center gap-4">
+            <div class="pt-3 flex flex-wrap items-center gap-3">
+              <button
+                @click="copyEmail"
+                type="button"
+                class="pill-link cursor-pointer"
+              >
+                {{ copied ? 'Email copied' : 'Copy email address' }}
+              </button>
+
               <a
                 href="/Marwan-Ashraf-uiux%20design-CV.pdf"
                 download="Marwan-Ashraf-uiux design-CV.pdf"
-                class="px-7 py-3.5 bg-ink text-paper rounded-full font-extrabold text-[13px] hover:bg-ink/85 active:scale-[0.98] transition-all inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ink"
+                class="pill-link-ghost"
               >
-                <span>Download Résumé / CV</span>
-                <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.85em]" />
-              </a>
-              
-              <a
-                href="https://www.linkedin.com/in/marwan-ashraf-ibrahim/"
-                target="_blank"
-                rel="noopener"
-                class="px-6 py-3.5 border border-ink text-ink rounded-full font-bold text-[13px] hover:bg-ink hover:text-paper transition-all inline-flex items-center gap-2"
-              >
-                <span>LinkedIn Profile</span>
+                Download CV
                 <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.85em]" />
               </a>
             </div>
           </div>
-
         </div>
 
-        <!-- RIGHT COLUMN (~35%): Restrained Tinted Panel with Typography List -->
-        <div class="bg-paper border border-ink p-8 md:p-10 rounded-md flex flex-col justify-between space-y-8">
-          
-          <!-- Specializations (Clean Typography, NO pills) -->
-          <div class="space-y-4">
-            <span class="font-mono text-[11px] font-extrabold uppercase tracking-widest text-ink/70 block border-b border-ink/20 pb-2">
-              TARGET ROLES &amp; SCOPE
-            </span>
-            <ul class="space-y-3 font-sans text-[15px] font-extrabold text-ink list-none p-0 m-0">
-              <li class="flex items-center gap-3">
-                <span class="w-1.5 h-1.5 bg-ink rounded-full"></span>
-                <span>Product Design (SaaS &amp; Web)</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-1.5 h-1.5 bg-ink rounded-full"></span>
-                <span>UI/UX &amp; Interaction Systems</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-1.5 h-1.5 bg-ink rounded-full"></span>
-                <span>Frontend implementation (supporting skill)</span>
-              </li>
+        <!-- RIGHT COLUMN -->
+        <aside class="border-t lg:border-t-0 lg:border-l border-line pt-8 lg:pt-0 lg:pl-12 space-y-8">
+          <div class="space-y-3">
+            <p class="section-eyebrow !mb-2">Target roles</p>
+            <ul class="space-y-2.5 text-[15px] font-semibold text-ink list-none p-0 m-0">
+              <li>Product Designer (SaaS &amp; Web)</li>
+              <li>UI/UX &amp; Design Systems</li>
+              <li>Vue 3 Frontend (supporting skill)</li>
             </ul>
           </div>
 
-          <!-- Location & Relocation -->
-          <div class="space-y-2 border-t border-ink/20 pt-6">
-            <span class="font-mono text-[11px] font-extrabold uppercase tracking-widest text-ink/70 block">
-              LOCATION &amp; AVAILABILITY
-            </span>
-            <p class="text-[15px] font-extrabold text-ink m-0">
-              Based in Egypt
-            </p>
-            <p class="text-[13px] text-ink/75 font-medium m-0">
-              Open to relocation &amp; full-time remote opportunities worldwide.
-            </p>
+          <div class="border-t border-line pt-6 space-y-1.5">
+            <p class="section-eyebrow !mb-1">Location</p>
+            <p class="text-[15px] font-bold text-ink m-0">Cairo, Egypt</p>
+            <p class="text-[13px] text-ink/70 m-0">Available for remote &amp; relocation worldwide.</p>
           </div>
 
-          <!-- Response Expectation -->
-          <div class="space-y-2 border-t border-ink/20 pt-6">
-            <span class="font-mono text-[11px] font-extrabold uppercase tracking-widest text-ink/70 block">
-              RESPONSE TIME
-            </span>
-            <p class="text-[13px] text-ink/80 font-bold m-0">
-              Usually respond within 24 hours on business days.
-            </p>
+          <div class="border-t border-line pt-6 space-y-1.5">
+            <p class="section-eyebrow !mb-1">Response time</p>
+            <p class="text-[14px] text-ink/80 font-medium m-0">Usually within 24 hours on business days.</p>
           </div>
 
-          <!-- Social Links -->
-          <div class="border-t border-ink/20 pt-6 flex items-center gap-5 text-[13px] font-extrabold">
+          <div class="border-t border-line pt-6 flex items-center gap-6 text-[13px] font-bold">
             <a
               href="https://www.linkedin.com/in/marwan-ashraf-ibrahim/"
               target="_blank"
-              rel="noopener"
-              class="text-ink hover:underline inline-flex items-center gap-1"
+              rel="noopener noreferrer"
+              class="text-ink hover:text-[#7d2028] transition-colors inline-flex items-center gap-1.5"
             >
               <span>LinkedIn</span>
-              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.8em]" />
+              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.75em]" />
             </a>
             <a
               href="https://github.com/marwann022"
               target="_blank"
-              rel="noopener"
-              class="text-ink hover:underline inline-flex items-center gap-1"
+              rel="noopener noreferrer"
+              class="text-ink hover:text-[#7d2028] transition-colors inline-flex items-center gap-1.5"
             >
               <span>GitHub</span>
-              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.8em]" />
+              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.75em]" />
             </a>
           </div>
-
-        </div>
-
+        </aside>
       </div>
     </section>
 
-    <!-- Bottom Deep Ink Conversion Band -->
-    <section class="bg-ink text-paper py-8 px-5 md:px-[7vw] border-t border-ink font-sans">
-      <div class="max-w-[1240px] mx-auto flex max-md:flex-col items-start md:items-center justify-between gap-6">
-        <div>
-          <span class="font-mono text-[11px] uppercase tracking-widest text-paper/50 block mb-1">
-            DIRECT INQUIRIES
-          </span>
-          <p class="text-[16px] md:text-[18px] font-bold text-paper m-0">
-            Prefer traditional email attachments or direct outreach? Feel free to reach out anytime.
-          </p>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <button
-            @click="copyEmail"
-            type="button"
-            class="px-6 py-3 bg-paper text-ink rounded-full font-extrabold text-[13px] hover:bg-paper/90 transition-colors cursor-pointer"
-          >
-            {{ copied ? 'Email copied' : 'Copy Email Address' }}
-          </button>
-        </div>
-      </div>
-    </section>
     <p v-if="copied" role="status" class="sr-only">Email address copied.</p>
-    <p v-if="copyFailed" role="status" class="px-5 md:px-[7vw] py-3 m-0 text-sm">Your browser couldn't copy the address. Select the email above to copy it manually.</p>
+    <p v-if="copyFailed" role="status" class="page-shell py-3 m-0 text-sm text-[#7d2028]">
+      Your browser couldn't copy the address. Select the email above to copy it manually.
+    </p>
   </main>
 </template>

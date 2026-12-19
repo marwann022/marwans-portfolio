@@ -25,7 +25,7 @@ import { RouterLink } from "vue-router";
           <a
             href="https://www.linkedin.com/in/marwan-ashraf-ibrahim/"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             class="hover:underline text-ink inline-flex items-center gap-1"
           >
             <span>LinkedIn</span>
@@ -34,7 +34,7 @@ import { RouterLink } from "vue-router";
           <a
             href="https://github.com/marwann022"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             class="hover:underline text-ink inline-flex items-center gap-1"
           >
             <span>GitHub</span>

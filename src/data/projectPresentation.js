@@ -4,7 +4,8 @@ const screen = (id, label, image, caption = label) => ({ id, label, image, capti
 export const projectPresentation = {
   vactives: {
     category: 'websites', type: 'Recruitment website', role: 'UI/UX + Development', stage: 'Live website', color: '#e3eadb', ink: '#173c32', logo: '/brands/vactives.png',
-    tagline: 'A clearer way to build a remote team.',
+    cardHook: 'Three-page B2B hiring site built and shipped with Vue 3.',
+    tagline: 'Helping employers hire remote talent without a messy brief.',
     brief: 'Help employers understand the offer, explore roles, and send a useful hiring brief.',
     solution: 'Three public pages connect role discovery to a protected, multi-role enquiry.',
     contribution: ['Website UI/UX & responsive layouts', 'Vue components & GSAP interactions', 'Enquiry API & email integration', 'SEO, deployment & verification'],
@@ -13,7 +14,8 @@ export const projectPresentation = {
   },
   goldera: {
     category: 'product', type: 'Enterprise CRM', role: 'UI/UX Design', stage: 'Client design', color: '#eee4ca', ink: '#695217', logo: '/brands/goldera.webp',
-    tagline: 'One CRM. Three different responsibilities.',
+    cardHook: '~50 screens across Manager, Supervisor, and Medical Rep roles.',
+    tagline: 'One pharmaceutical CRM adapted to three field sales roles.',
     brief: 'Managers need visibility. Field teams need focused visit entry. One interface has to serve both.',
     solution: 'Three role-specific dashboards share the same components and design foundation.',
     contribution: ['Approximately 50 interface screens', 'Role-based information architecture', 'Reusable Figma component library', 'Developer handoff & edge states'],
@@ -22,7 +24,8 @@ export const projectPresentation = {
   },
   smartmeet: {
     category: 'product', type: 'AI meeting workspace', role: 'UI/UX + Frontend', stage: 'Graduation prototype', color: '#dce4f1', ink: '#193a6a',
-    tagline: 'Turn meeting noise into a clear next step.',
+    cardHook: 'AI meeting review, task verification, and Vue 3 frontend.',
+    tagline: 'Review AI meeting summaries and verify tasks before syncing.',
     brief: 'Meeting notes, decisions, and action items are easy to lose across disconnected tools.',
     solution: 'A review workspace keeps generated content in context and gives people the final say.',
     contribution: ['Product UI/UX & Figma prototype', 'Design tokens & reusable components', 'Vue frontend implementation', 'Meeting review & task states'],
@@ -31,7 +34,8 @@ export const projectPresentation = {
   },
   wecare: {
     category: 'product', type: 'Healthcare app', role: 'UI/UX Design', stage: 'UX exploration', color: '#d4ebf7', ink: '#075c7c', mobile: true,
-    tagline: 'Less uncertainty. A calmer path to care.',
+    cardHook: '20+ mobile screens for upfront-fee doctor discovery and booking.',
+    tagline: 'Doctor discovery and 3-step booking with upfront pricing.',
     brief: 'Choosing a doctor is harder when availability, credentials, and fees are unclear.',
     solution: 'Bring the important details forward, then guide patients through three booking steps.',
     contribution: ['Doctor discovery & booking flows', '20+ mobile interface screens', 'Trust hierarchy & pricing clarity', 'Reusable mobile components'],
@@ -40,7 +44,8 @@ export const projectPresentation = {
   },
   hmz: {
     category: 'product', type: 'Learning platform', role: 'UI/UX Design', stage: 'Team UX prototype', color: '#eddcd4', ink: '#7a3e28',
-    tagline: 'Make the next learning step easier to see.',
+    cardHook: '15+ EdTech screens focused on course structure and progress.',
+    tagline: 'A course dashboard designed around visible learning progress.',
     brief: 'Long course lists make it hard to understand progress and know where to continue.',
     solution: 'A clear course structure and learner dashboard make progress visible.',
     contribution: ['User flows & wireframes', '15+ platform pages', 'Learner dashboard & course UI', 'Reusable Figma components'],
@@ -49,7 +54,8 @@ export const projectPresentation = {
   },
   franchise212: {
     category: 'websites', type: 'Franchise discovery', role: 'UI/UX Design', stage: 'Client design', color: '#d9ddd5', ink: '#323d36',
-    tagline: 'Give a business idea room to be understood.',
+    cardHook: 'Responsive 4-page website for exploring franchise categories.',
+    tagline: 'Four clear destinations for prospective franchise partners.',
     brief: 'Prospective partners need a clear view of the offer before starting an investment conversation.',
     solution: 'Four destinations give the brand story, product categories, and enquiry a clear place.',
     contribution: ['Responsive website UI/UX', 'Home, About, Products & Contact', 'Mobile navigation & layouts', 'Design handoff'],
@@ -58,7 +64,8 @@ export const projectPresentation = {
   },
   imdb: {
     category: 'product', type: 'Entertainment discovery', role: 'UI/UX Design', stage: 'UI concept', color: '#232735', ink: '#ffffff',
-    tagline: 'Let the film do the talking.',
+    cardHook: 'Dark-mode UI study reorganizing dense movie and cast metadata.',
+    tagline: 'Reorganizing a content-heavy film database with clearer hierarchy.',
     brief: 'Dense entertainment pages compete with the artwork and details people came to find.',
     solution: 'A cinematic dark hierarchy brings films, ratings, and cast into focus.',
     contribution: ['Discovery & movie detail concepts', 'Search and filtering layouts', 'Cast and watchlist interfaces', 'Cinematic visual system'],
@@ -69,7 +76,7 @@ export const projectPresentation = {
 export function getPresentation(id) { return Object.hasOwn(projectPresentation, id) ? projectPresentation[id] : null; }
 export const workFilters = [{ id: 'all', label: 'All work' }, { id: 'product', label: 'Product design' }, { id: 'websites', label: 'Websites' }, { id: 'visual', label: 'Brand & visual' }];
 export const archivePresentation = {
-  ieee: { category: 'visual', type: 'Community & campaigns', role: 'Media direction', stage: 'Student leadership', color: '#c4d7ed', ink: '#123a64', cover: '/ieee/Branding/Free_Flag_Mockup_1.jpg' },
-  cela: { category: 'visual', type: 'Travel & advertising', role: 'Graphic design', stage: 'Brand campaigns', color: '#ebd9c8', ink: '#6b401d', cover: '/Cela/Dahab_22.jpg' },
-  moon: { category: 'visual', type: 'Fragrance identity', role: 'Brand & packaging', stage: 'Visual identity', color: '#d4c7ae', ink: '#4d3c22', cover: '/Moon/2.jpg' }
+  ieee: { category: 'visual', type: 'Community & campaigns', role: 'Media direction', stage: 'Student leadership', cardHook: 'Event branding, social campaigns, and print assets for IEEE SCU.', color: '#c4d7ed', ink: '#123a64', cover: '/ieee/Branding/Free_Flag_Mockup_1.jpg' },
+  cela: { category: 'visual', type: 'Travel & advertising', role: 'Graphic design', stage: 'Brand campaigns', cardHook: 'Social media advertising and seasonal travel campaign visuals.', color: '#ebd9c8', ink: '#6b401d', cover: '/Cela/Dahab_22.jpg' },
+  moon: { category: 'visual', type: 'Fragrance identity', role: 'Brand & packaging', stage: 'Visual identity', cardHook: 'Packaging labels, logo direction, and product mockups.', color: '#d4c7ae', ink: '#4d3c22', cover: '/Moon/2.jpg' }
 };

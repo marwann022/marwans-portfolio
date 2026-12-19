@@ -12,17 +12,18 @@ function resetPortrait() { portrait.value?.style.setProperty('--portrait-turn', 
 <template>
   <section class="home-hero page-shell">
     <div class="hero-intro">
-      <p class="section-eyebrow hero-person">Marwan Ashraf Elgammal <span>Product &amp; UI/UX Designer</span></p>
-      <h1 class="hero-title"><span>Complex products.</span><em>Clear experiences.</em></h1>
-      <p class="hero-description">I turn complex workflows into thoughtful interfaces — then bring them to life with code.</p>
-      <a href="#projects" class="pill-link">Explore the work <font-awesome-icon icon="fa-solid fa-arrow-down" /></a>
-      <div class="hero-capabilities"><span>Product design</span><span>Design systems</span><span>Vue development</span></div>
+      <p class="section-eyebrow hero-person">Marwan Ashraf Elgammal <span>Product &amp; UI/UX Designer · Cairo, Egypt</span></p>
+      <h1 class="hero-title"><span>I design SaaS &amp; healthcare products</span><em>and build them in Vue.</em></h1>
+      <p class="hero-description">Focused on dashboards, multi-role systems, and booking flows that hold up when real engineers ship them.</p>
+      <div class="hero-actions">
+        <a href="#projects" class="pill-link">View selected work <font-awesome-icon icon="fa-solid fa-arrow-down" /></a>
+        <a href="/Marwan-Ashraf-uiux%20design-CV.pdf" download="Marwan-Ashraf-uiux design-CV.pdf" class="pill-link-ghost">Download CV <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" /></a>
+      </div>
+      <div class="hero-capabilities"><span>Product design</span><span>Design systems</span><span>Vue 3 &amp; Tailwind</span><span>Available worldwide</span></div>
     </div>
     <div ref="portrait" class="hero-portrait" @pointermove="movePortrait" @pointerleave="resetPortrait">
       <span class="portrait-initials" aria-hidden="true">MA</span>
-      <img src="/assets/marwan-portrait-2026.png" alt="Marwan Ashraf portrait illustration" width="1254" height="1254" fetchpriority="high" />
-      <p>Cairo, Egypt <span>Available worldwide</span></p>
+      <img src="/assets/marwan-portrait-2026.webp" alt="Marwan Ashraf portrait illustration" width="900" height="900" fetchpriority="high" />
     </div>
-    <div class="hero-footnote"><span>Engineering mindset. Design eye.</span><a href="#projects">Scroll to explore <font-awesome-icon icon="fa-solid fa-arrow-down" /></a></div>
   </section>
 </template>

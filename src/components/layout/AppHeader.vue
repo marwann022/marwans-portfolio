@@ -32,7 +32,7 @@ const isContactActive = computed(() => route.path === "/contact");
       aria-label="Go to homepage"
       @click="closeMenu"
     >
-      ME<span class="text-[#0d244a] font-serif text-[16px] align-top">°</span>
+      ME<span class="text-[#7d2028] font-serif text-[16px] align-top">°</span>
     </RouterLink>
 
     <!-- Desktop Primary Navigation with Shared Active Line -->
@@ -45,7 +45,7 @@ const isContactActive = computed(() => route.path === "/contact");
         ]"
       >
         <span>Home</span>
-        <span v-if="isHomeActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2.5px] bg-[#0d244a] rounded-full transition-all"></span>
+        <span v-if="isHomeActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#7d2028] rounded-full transition-all"></span>
       </RouterLink>
 
       <RouterLink
@@ -56,7 +56,7 @@ const isContactActive = computed(() => route.path === "/contact");
         ]"
       >
         <span>Work</span>
-        <span v-if="isWorkActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2.5px] bg-[#0d244a] rounded-full transition-all"></span>
+        <span v-if="isWorkActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#7d2028] rounded-full transition-all"></span>
       </RouterLink>
 
       <RouterLink
@@ -67,7 +67,7 @@ const isContactActive = computed(() => route.path === "/contact");
         ]"
       >
         <span>Contact</span>
-        <span v-if="isContactActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2.5px] bg-[#0d244a] rounded-full transition-all"></span>
+        <span v-if="isContactActive" class="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#7d2028] rounded-full transition-all"></span>
       </RouterLink>
 
       <a
