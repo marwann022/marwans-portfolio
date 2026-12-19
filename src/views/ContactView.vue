@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import { Copy, Check, Download, MapPin, Clock, ArrowUpRight, Briefcase } from "lucide-vue-next";
 
 const copied = ref(false);
 const copyFailed = ref(false);
@@ -20,48 +21,40 @@ async function copyEmail() {
 </script>
 
 <template>
-  <main
-    class="contact-page min-h-[calc(100vh-76px)] bg-paper font-sans text-ink flex flex-col justify-between"
-    id="contact"
-  >
+  <main class="contact-page min-h-[calc(100vh-84px)] bg-paper font-sans text-ink flex flex-col justify-between" id="contact">
     <section class="page-shell py-14 md:py-20 flex-grow flex items-center">
-      <div class="w-full grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-12 lg:gap-20 items-start">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-start">
         <!-- LEFT COLUMN -->
         <div class="space-y-8">
-          <div class="flex items-center gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-[#2dc732]"></span>
-            <p class="section-eyebrow !m-0">Open to product &amp; UI/UX roles</p>
+          <div class="hero-status">
+            <span class="status-dot"></span>
+            <span>Open to Product &amp; UI/UX roles</span>
           </div>
 
           <div>
-            <h1 class="text-[clamp(44px,6vw,84px)] leading-[1.02] tracking-[-0.05em] font-extrabold text-ink m-0">
-              Let’s talk<em class="font-serif font-normal text-[#7d2028]">.</em>
+            <h1 class="text-[clamp(44px,6vw,80px)] leading-[1.02] tracking-[-0.05em] font-extrabold text-ink m-0">
+              Let’s talk.
             </h1>
-            <p class="text-[18px] md:text-[20px] leading-[1.6] max-w-[540px] text-ink/75 font-medium mt-5 m-0">
+            <p class="text-[17px] md:text-[19px] leading-[1.6] max-w-[540px] text-[#969ba8] font-medium mt-4 m-0">
               Hiring for a product design role or need help designing and shipping a web app? Email is the fastest way to reach me.
             </p>
           </div>
 
-          <div class="pt-2 space-y-5">
+          <div class="pt-1 space-y-5">
             <a
               href="mailto:marwanelgammal0@gmail.com"
-              class="group inline-flex items-center gap-3 text-[clamp(18px,2.7vw,38px)] font-extrabold tracking-[-0.035em] text-ink border-b-2 border-ink/80 pb-1.5 transition-colors hover:text-[#7d2028] hover:border-[#7d2028] max-w-full break-all sm:break-normal"
+              class="group inline-flex items-center gap-3 text-[clamp(18px,2.5vw,34px)] font-bold tracking-[-0.03em] text-ink border-b border-white/20 pb-2 transition-colors hover:text-[#5b8def] hover:border-[#5b8def] max-w-full break-all sm:break-normal"
               aria-label="Email Marwan Elgammal at marwanelgammal0@gmail.com"
             >
               <span>marwanelgammal0@gmail.com</span>
-              <font-awesome-icon
-                icon="fa-solid fa-arrow-up-right-from-square"
-                class="text-[0.55em] shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5"
-              />
+              <ArrowUpRight class="w-6 h-6 shrink-0 opacity-70 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" :stroke-width="2" />
             </a>
 
-            <div class="pt-3 flex flex-wrap items-center gap-3">
-              <button
-                @click="copyEmail"
-                type="button"
-                class="pill-link cursor-pointer"
-              >
-                {{ copied ? 'Email copied' : 'Copy email address' }}
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button @click="copyEmail" type="button" class="pill-link cursor-pointer">
+                <Check v-if="copied" class="w-4 h-4 text-emerald-600" :stroke-width="2.2" />
+                <Copy v-else class="w-4 h-4" :stroke-width="2" />
+                <span>{{ copied ? 'Email copied' : 'Copy email address' }}</span>
               </button>
 
               <a
@@ -69,53 +62,58 @@ async function copyEmail() {
                 download="Marwan-Ashraf-uiux design-CV.pdf"
                 class="pill-link-ghost"
               >
-                Download CV
-                <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.85em]" />
+                <Download class="w-4 h-4" :stroke-width="2" />
+                <span>Download CV</span>
               </a>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN -->
-        <aside class="border-t lg:border-t-0 lg:border-l border-line pt-8 lg:pt-0 lg:pl-12 space-y-8">
-          <div class="space-y-3">
-            <p class="section-eyebrow !mb-2">Target roles</p>
-            <ul class="space-y-2.5 text-[15px] font-semibold text-ink list-none p-0 m-0">
+        <!-- RIGHT BENTO COLUMN -->
+        <aside class="space-y-4">
+          <div class="bento-card">
+            <div class="bento-icon"><Briefcase class="w-4 h-4" :stroke-width="1.8" /></div>
+            <span class="bento-label">Target roles</span>
+            <ul class="space-y-2 text-[14px] font-semibold text-ink/90 list-none p-0 m-0 mt-2">
               <li>Product Designer (SaaS &amp; Web)</li>
               <li>UI/UX &amp; Design Systems</li>
               <li>Vue 3 Frontend (supporting skill)</li>
             </ul>
           </div>
 
-          <div class="border-t border-line pt-6 space-y-1.5">
-            <p class="section-eyebrow !mb-1">Location</p>
-            <p class="text-[15px] font-bold text-ink m-0">Cairo, Egypt</p>
-            <p class="text-[13px] text-ink/70 m-0">Available for remote &amp; relocation worldwide.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bento-card">
+              <div class="bento-icon"><MapPin class="w-4 h-4" :stroke-width="1.8" /></div>
+              <span class="bento-label">Location</span>
+              <h3>Cairo, Egypt</h3>
+              <p>Remote &amp; relocation</p>
+            </div>
+            <div class="bento-card">
+              <div class="bento-icon"><Clock class="w-4 h-4" :stroke-width="1.8" /></div>
+              <span class="bento-label">Response</span>
+              <h3>Within 24h</h3>
+              <p>On business days</p>
+            </div>
           </div>
 
-          <div class="border-t border-line pt-6 space-y-1.5">
-            <p class="section-eyebrow !mb-1">Response time</p>
-            <p class="text-[14px] text-ink/80 font-medium m-0">Usually within 24 hours on business days.</p>
-          </div>
-
-          <div class="border-t border-line pt-6 flex items-center gap-6 text-[13px] font-bold">
+          <div class="bento-card flex items-center justify-between gap-4">
             <a
               href="https://www.linkedin.com/in/marwan-ashraf-ibrahim/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-ink hover:text-[#7d2028] transition-colors inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink hover:text-[#5b8def] transition-colors"
             >
               <span>LinkedIn</span>
-              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.75em]" />
+              <ArrowUpRight class="w-3.5 h-3.5 opacity-70" />
             </a>
             <a
               href="https://github.com/marwann022"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-ink hover:text-[#7d2028] transition-colors inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink hover:text-[#5b8def] transition-colors"
             >
               <span>GitHub</span>
-              <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" class="text-[0.75em]" />
+              <ArrowUpRight class="w-3.5 h-3.5 opacity-70" />
             </a>
           </div>
         </aside>
@@ -123,7 +121,7 @@ async function copyEmail() {
     </section>
 
     <p v-if="copied" role="status" class="sr-only">Email address copied.</p>
-    <p v-if="copyFailed" role="status" class="page-shell py-3 m-0 text-sm text-[#7d2028]">
+    <p v-if="copyFailed" role="status" class="page-shell py-3 m-0 text-sm text-[#ff8f7e]">
       Your browser couldn't copy the address. Select the email above to copy it manually.
     </p>
   </main>
