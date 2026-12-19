@@ -4,8 +4,9 @@ import { RouterLink, useRoute } from "vue-router";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
 import BackToTop from "@/components/shared/BackToTop.vue";
-import IntroCurtain from "@/components/shared/IntroCurtain.vue";
+import PageLoader from "@/components/ui/PageLoader.vue";
 import RouteProgress from "@/components/shared/RouteProgress.vue";
+import CustomCursor from "@/components/ui/CustomCursor.vue";
 import { usePageMotion } from '@/composables/usePageMotion.js';
 
 const route = useRoute();
@@ -25,8 +26,9 @@ function reloadPage() {
 
 <template>
   <div class="portfolio-app min-h-screen flex flex-col bg-paper text-ink font-sans">
+    <CustomCursor />
     <RouteProgress />
-    <IntroCurtain />
+    <PageLoader />
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <AppHeader />
     <div id="main-content" class="flex-grow flex flex-col">

@@ -1,0 +1,173 @@
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue';
+import { RouterLink } from 'vue-router';
+import { ArrowUpRight, ArrowRight } from 'lucide-vue-next';
+import { flagshipProjects } from '@/data/projects.js';
+import { getPresentation } from '@/data/projectPresentation.js';
+
+const studioCovers = {
+  vactives: '/covers/vactives.jpg',
+  goldera: '/covers/goldera.jpg',
+  smartmeet: '/covers/smartmeet.jpg',
+  wecare: '/covers/wecare.jpg'
+};
+
+const items = flagshipProjects.map((project, index) => ({
+  project,
+  look: getPresentation(project.id),
+  cover: studioCovers[project.id] || project.image,
+  index
+}));
+
+const cardRefs = ref([]);
+let rafId = 0;
+
+function updateStackDepth() {
+  rafId = 0;
+  if (window.innerWidth < 900 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cardRefs.value.forEach((el) => {
+      if (el) {
+        el.style.setProperty('--stack-scale', '1');
+        el.style.setProperty('--stack-dim', '0');
+      }
+    });
+    return;
+  }
+  const vh = window.innerHeight;
+  cardRefs.value.forEach((el, i) => {
+    if (!el || i === items.length - 1) return;
+    const nextEl = cardRefs.value[i + 1];
+    if (!nextEl) return;
+    const nextTop = nextEl.getBoundingClientRect().top;
+    // As the next card approaches the sticky zone (from vh down to 120px), gently scale this card down
+    const progress = Math.max(0, Math.min(1, (vh - nextTop) / (vh - 120)));
+    const scale = 1 - progress * 0.045;
+    const dim = progress * 0.14;
+    el.style.setProperty('--stack-scale', scale.toFixed(4));
+    el.style.setProperty('--stack-dim', dim.toFixed(3));
+  });
+}
+
+function onScroll() {
+  if (!rafId) rafId = requestAnimationFrame(updateStackDepth);
+}
+
+function tiltCard(e, idx) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+  const el = cardRefs.value[idx];
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width;
+  const py = (e.clientY - r.top) / r.height;
+  el.style.setProperty('--tx', `${((0.5 - py) * 4).toFixed(2)}deg`);
+  el.style.setProperty('--ty', `${((px - 0.5) * 5).toFixed(2)}deg`);
+}
+
+function resetTilt(idx) {
+  const el = cardRefs.value[idx];
+  if (!el) return;
+  el.style.setProperty('--tx', '0deg');
+  el.style.setProperty('--ty', '0deg');
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  updateStackDepth();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll);
+  window.removeEventListener('resize', onScroll);
+  cancelAnimationFrame(rafId);
+});
+</script>
+
+<template>
+  <section id="projects" class="deck-section page-shell">
+    <header class="section-head" data-reveal>
+      <div>
+        <p class="section-kicker font-mono">01 — SELECTED WORK</p>
+        <h2 class="section-title">Featured Case Studies</h2>
+      </div>
+      <RouterLink to="/projects" class="inline-link" data-cursor="action">
+        <span>View all 10 projects</span>
+        <ArrowRight class="w-4 h-4" :stroke-width="2" />
+      </RouterLink>
+    </header>
+
+    <div class="scroll-deck">
+      <article
+        v-for="(item, idx) in items"
+        :key="item.project.id"
+        :ref="(el) => { if (el) cardRefs[idx] = el; }"
+        class="deck-card"
+        :style="{ '--stack-index': idx }"
+        @pointermove="(e) => tiltCard(e, idx)"
+        @pointerleave="() => resetTilt(idx)"
+      >
+        <RouterLink
+          :to="`/projects/${item.project.id}`"
+          class="deck-card-inner"
+          :aria-label="`Open ${item.project.name} case study`"
+          data-cursor="view"
+          data-cursor-label="CASE"
+        >
+          <div class="deck-media">
+            <img
+              :src="item.cover"
+              :alt="`${item.project.name} studio showcase`"
+              :loading="idx === 0 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
+          </div>
+
+          <div class="deck-info">
+            <div class="deck-top-row font-mono">
+              <span>{{ item.project.num }} / 04</span>
+              <span>{{ item.look.type }}</span>
+            </div>
+
+            <div class="deck-body">
+              <h3>{{ item.project.name }}</h3>
+              <p class="deck-tagline">{{ item.look.tagline }}</p>
+              <p class="deck-summary">{{ item.look.cardHook }}</p>
+            </div>
+
+            <dl class="deck-specs">
+              <div>
+                <dt class="font-mono">ROLE</dt>
+                <dd>{{ item.look.role }}</dd>
+              </div>
+              <div>
+                <dt class="font-mono">STAGE</dt>
+                <dd>{{ item.look.stage }}</dd>
+              </div>
+              <div>
+                <dt class="font-mono">STACK</dt>
+                <dd>{{ item.project.meta.techStack }}</dd>
+              </div>
+            </dl>
+
+            <div class="deck-cta">
+              <span>Read case study</span>
+              <span class="deck-cta-icon">
+                <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
+              </span>
+            </div>
+          </div>
+        </RouterLink>
+      </article>
+    </div>
+
+    <div class="deck-footer" data-reveal>
+      <RouterLink to="/projects" class="archive-banner" data-cursor="action">
+        <div>
+          <span class="font-mono archive-banner-kicker">FULL INDEX</span>
+          <strong>Explore all 10 projects — Products, Websites &amp; Brand Systems</strong>
+        </div>
+        <ArrowRight class="w-5 h-5 shrink-0" :stroke-width="2" />
+      </RouterLink>
+    </div>
+  </section>
+</template>

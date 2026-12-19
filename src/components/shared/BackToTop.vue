@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
+import { ArrowUp } from "lucide-vue-next";
 
 const isVisible = ref(false);
 
@@ -10,7 +11,7 @@ function checkScroll() {
 function scrollToTop() {
   window.scrollTo({
     top: 0,
-    behavior: "smooth"
+    behavior: "smooth",
   });
 }
 
@@ -36,21 +37,11 @@ onUnmounted(() => {
       v-if="isVisible"
       @click="scrollToTop"
       type="button"
+      data-cursor="action"
       aria-label="Back to top of page"
-      class="fixed bottom-6 right-6 z-40 p-3 bg-ink text-paper rounded-full shadow-lg border border-ink hover:bg-ink/80 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ink transition-colors cursor-pointer group"
+      class="fixed bottom-6 right-6 z-40 w-11 h-11 inline-flex items-center justify-center bg-ink text-paper rounded-xl shadow-md border border-ink hover:bg-accent hover:border-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent transition-all cursor-pointer group"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="w-5 h-5 group-hover:-translate-y-0.5 transition-transform"
-      >
-        <path d="m18 15-6-6-6 6" />
-      </svg>
+      <ArrowUp class="w-4 h-4 group-hover:-translate-y-0.5 transition-transform" :stroke-width="2.2" />
     </button>
   </Transition>
 </template>

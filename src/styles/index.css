@@ -5,8 +5,8 @@
 @layer base {
   html, body {
     font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    background-color: #090a0d;
-    color: #f5f5f7;
+    background-color: #F6F6F4;
+    color: #111214;
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -15,19 +15,19 @@
   a:focus-visible,
   button:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--focus-ring, #5b8def) !important;
+    outline: 2px solid var(--focus-ring, #1C3D5A) !important;
     outline-offset: 3px !important;
-    border-radius: 6px;
+    border-radius: 4px;
   }
 
   .skip-link {
     position: absolute;
     top: -100px;
     left: 16px;
-    background: #f5f5f7;
-    color: #090a0d;
+    background: #111214;
+    color: #F6F6F4;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: 6px;
     z-index: 120;
     transition: top 0.2s ease;
     font-weight: 700;
@@ -41,38 +41,89 @@
 /* Smooth Route Transitions */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .page-enter-from {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
 }
 .page-leave-to {
   opacity: 0;
   transform: translateY(-6px);
 }
 
-/* Tactile Press Feedback Across All Controls */
-button:active:not(:disabled),
-.pill-link:active,
-.pill-link-ghost:active,
-.text-link:active,
-.collection-link:active,
-.nav-pill:active {
+/* Reusable Tactile Button System */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.ui-btn:active {
   transform: scale(0.97);
 }
+.ui-btn--sm { height: 38px; padding: 0 14px; font-size: 12px; }
+.ui-btn--md { height: 44px; padding: 0 18px; font-size: 13px; }
+.ui-btn--lg { height: 48px; padding: 0 22px; font-size: 14px; }
 
-/* Route-to-route precision cobalt progress hairline */
+.ui-btn--primary {
+  background: #111214;
+  color: #FFFFFF;
+  border: 1px solid #111214;
+}
+.ui-btn--primary:hover {
+  background: #1C3D5A;
+  border-color: #1C3D5A;
+  box-shadow: 0 8px 20px rgba(28, 61, 90, 0.16);
+}
+
+.ui-btn--secondary {
+  background: #FFFFFF;
+  color: #111214;
+  border: 1px solid #D1D3CE;
+}
+.ui-btn--secondary:hover {
+  border-color: #111214;
+  background: #EFEFEC;
+}
+
+.ui-btn--ghost {
+  background: transparent;
+  color: #111214;
+  border: 1px solid transparent;
+}
+.ui-btn--ghost:hover {
+  background: #EFEFEC;
+}
+
+/* Tactile Press Feedback Across All Interactive Controls */
+button:active:not(:disabled),
+.inline-link:active,
+.archive-banner:active,
+.nav-link:active,
+.work-filters button:active,
+.screen-tabs button:active,
+.archive-filters button:active {
+  transform: scale(0.975);
+}
+
+/* Route-to-Route Progress Hairline */
 .route-progress {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, #5b8def, #93b7ff);
-  box-shadow: 0 0 12px rgba(91, 141, 239, 0.55);
+  background: #1C3D5A;
   transform-origin: left center;
-  z-index: 130;
+  z-index: 140;
   opacity: 0;
   pointer-events: none;
   transition: transform 0.16s ease-out, opacity 0.22s ease;
@@ -81,6 +132,72 @@ button:active:not(:disabled),
   opacity: 1;
 }
 
+/* Custom Architectural Mouse Cursor */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(17, 18, 20, 0.32);
+  pointer-events: none;
+  z-index: 150;
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform, width, height;
+  transition: opacity 0.2s ease, width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.22s ease, border-color 0.22s ease;
+}
+.cursor-ring.is-visible { opacity: 1; }
+.cursor-ring.is-action {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-color: #1C3D5A;
+  background: rgba(28, 61, 90, 0.06);
+}
+.cursor-ring.is-view {
+  width: 68px;
+  height: 68px;
+  margin-left: -34px;
+  margin-top: -34px;
+  background: #111214;
+  border-color: #111214;
+}
+.cursor-ring.is-pressed {
+  transform-origin: center;
+  background: rgba(28, 61, 90, 0.14);
+}
+.cursor-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #FFFFFF;
+}
+.cursor-core {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: #1C3D5A;
+  pointer-events: none;
+  z-index: 151;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.15s ease;
+}
+.cursor-core.is-visible { opacity: 1; }
+.cursor-core.is-hidden { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -88,8 +205,8 @@ button:active:not(:disabled),
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .route-progress { display: none; }
+  .route-progress, .cursor-ring, .cursor-core { display: none; }
 }
 
-.image-dialog { --focus-ring: #f5f5f7; }
-.case-study-anchor { scroll-margin-top: 100px; }
+.image-dialog { --focus-ring: #FFFFFF; }
+.case-study-anchor { scroll-margin-top: 96px; }
