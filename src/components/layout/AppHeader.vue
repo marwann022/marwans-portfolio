@@ -43,8 +43,8 @@ const isContactActive = computed(() => route.path === "/contact");
 
       <div class="flex items-center gap-3">
         <BaseButton
-          href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-          download="Marwan-Ashraf-uiux design-CV.pdf"
+          href="/Marwan_Elgammal_CV.pdf"
+          download="Marwan_Elgammal_CV.pdf"
           variant="primary"
           size="sm"
           class="hidden sm:inline-flex"

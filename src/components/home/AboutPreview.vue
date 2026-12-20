@@ -17,8 +17,8 @@ import BaseButton from '@/components/ui/BaseButton.vue';
           <ArrowRight class="w-4 h-4" :stroke-width="2" />
         </BaseButton>
         <BaseButton
-          href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-          download="Marwan-Ashraf-uiux design-CV.pdf"
+          href="/Marwan_Elgammal_CV.pdf"
+          download="Marwan_Elgammal_CV.pdf"
           variant="secondary"
           size="md"
         >

@@ -86,8 +86,8 @@ function onPortraitLeave() {
             </a>
 
             <a
-              href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-              download="Marwan-Ashraf-uiux design-CV.pdf"
+              href="/Marwan_Elgammal_CV.pdf"
+              download="Marwan_Elgammal_CV.pdf"
               data-cursor="action"
               class="group inline-flex items-center gap-1.5 px-4 py-3.5 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.98]"
             >
@@ -109,7 +109,7 @@ function onPortraitLeave() {
           </div>
           <div class="px-4 py-3.5 rounded-xl border border-line bg-surface/85 backdrop-blur-sm flex items-center justify-between">
             <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Location</span>
-            <span class="text-[14px] font-extrabold text-ink">Cairo · Remote</span>
+            <span class="text-[14px] font-extrabold text-ink">Ismailia · Remote</span>
           </div>
         </div>
       </div>

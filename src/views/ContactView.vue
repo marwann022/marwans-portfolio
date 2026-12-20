@@ -179,8 +179,8 @@ const directChannels = [
     name: "Resume / CV",
     handle: "PDF · Updated 2026",
     meta: "Direct download for recruiters",
-    href: "/Marwan-Ashraf-uiux%20design-CV.pdf",
-    download: "Marwan-Ashraf-uiux design-CV.pdf",
+    href: "/Marwan_Elgammal_CV.pdf",
+    download: "Marwan_Elgammal_CV.pdf",
     external: false,
   },
 ];
@@ -205,7 +205,7 @@ onUnmounted(() => {
         <div class="flex items-center gap-4">
           <span class="inline-flex items-center gap-1.5 text-ink font-semibold">
             <MapPin class="w-3.5 h-3.5 text-accent" :stroke-width="2" />
-            Cairo, Egypt
+            Ismailia, Egypt
           </span>
           <span class="text-line-strong" aria-hidden="true">/</span>
           <span class="inline-flex items-center gap-1.5">

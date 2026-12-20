@@ -81,8 +81,8 @@ const navItems = computed(() => [
 
         <div class="pt-6">
           <BaseButton
-            href="/Marwan-Ashraf-uiux%20design-CV.pdf"
-            download="Marwan-Ashraf-uiux design-CV.pdf"
+            href="/Marwan_Elgammal_CV.pdf"
+            download="Marwan_Elgammal_CV.pdf"
             variant="primary"
             size="lg"
             class="w-full justify-between"
@@ -122,7 +122,7 @@ const navItems = computed(() => [
           <Mail class="w-4 h-4 text-muted" />
           <span>marwanelgammal0@gmail.com</span>
         </a>
-        <p class="font-mono text-xs text-muted m-0">Cairo, Egypt · Open to relocate</p>
+        <p class="font-mono text-xs text-muted m-0">Ismailia, Egypt · Open to relocate</p>
       </div>
     </div>
   </Teleport>

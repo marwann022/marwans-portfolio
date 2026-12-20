@@ -24,7 +24,7 @@ import { Mail, ArrowUpRight, Download } from "lucide-vue-next";
             <span>GitHub</span>
             <ArrowUpRight class="w-3.5 h-3.5" :stroke-width="1.8" />
           </a>
-          <a href="/Marwan-Ashraf-uiux%20design-CV.pdf" download="Marwan-Ashraf-uiux design-CV.pdf" data-cursor="action">
+          <a href="/Marwan_Elgammal_CV.pdf" download="Marwan_Elgammal_CV.pdf" data-cursor="action">
             <Download class="w-3.5 h-3.5" :stroke-width="1.8" />
             <span>Resume PDF</span>
           </a>
@@ -33,7 +33,7 @@ import { Mail, ArrowUpRight, Download } from "lucide-vue-next";
 
       <div class="footer-bottom font-mono">
         <span>© 2026 MARWAN ELGAMMAL</span>
-        <span>CAIRO, EGYPT · VUE 3 / VITE</span>
+        <span>ISMAILIA, EGYPT · VUE 3 / VITE</span>
       </div>
     </div>
   </footer>

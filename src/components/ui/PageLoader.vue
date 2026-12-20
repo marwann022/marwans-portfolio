@@ -57,7 +57,7 @@ onMounted(() => {
     </div>
 
     <div class="loader-bottom">
-      <span class="font-mono">CAIRO, EG</span>
+      <span class="font-mono">ISMAILIA, EG</span>
       <span class="loader-pct font-mono">{{ String(progress).padStart(3, '0') }}%</span>
     </div>
   </div>
