@@ -1,12 +1,14 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+
 const identities = [
   { name: 'VActives Agency', image: '/brands/vactives.png', to: '/projects/vactives', kind: 'Live Website' },
   { name: 'GolderaPharm', image: '/brands/goldera.webp', to: '/projects/goldera', kind: 'Enterprise CRM' },
   { name: 'IEEE SCU', image: '/brands/ieee.png', to: '/archive/ieee', kind: 'Media Direction' },
-  { name: 'Moon', image: '/brands/moon.jpg', to: '/archive/moon', kind: 'Brand Identity' }
+  { name: '212°F Franchise', image: '/brands/franchise212.png', to: '/projects/franchise212', kind: 'Franchise Website' },
 ];
 </script>
+
 <template>
   <section class="identity-section page-shell" aria-label="Selected organizations and brands" data-reveal>
     <p class="section-kicker font-mono text-center">ORGANIZATIONS &amp; BRANDS WORKED WITH</p>
