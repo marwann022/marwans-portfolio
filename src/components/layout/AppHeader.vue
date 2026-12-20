@@ -27,7 +27,9 @@ const isContactActive = computed(() => route.path === "/contact");
         data-cursor="action"
         @click="closeMenu"
       >
-        <span class="brand-monogram font-mono">MA</span>
+        <span class="w-8 h-8 rounded-lg border border-line bg-surface inline-flex items-center justify-center overflow-hidden p-0.5 shrink-0">
+          <img src="/assets/marwan-portrait-2026.webp" alt="" class="w-full h-full object-contain" width="32" height="32" />
+        </span>
         <span class="brand-name">Marwan Elgammal</span>
       </RouterLink>
 

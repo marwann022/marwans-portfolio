@@ -44,7 +44,9 @@ const navItems = computed(() => [
     >
       <div class="flex items-center justify-between border-b border-line pb-4 mb-6">
         <div class="flex items-center gap-2.5">
-          <span class="font-mono text-xs font-bold px-2 py-1 bg-ink text-paper rounded">MA</span>
+          <span class="w-8 h-8 rounded-lg border border-line bg-surface inline-flex items-center justify-center overflow-hidden p-0.5 shrink-0">
+            <img src="/assets/marwan-portrait-2026.webp" alt="" class="w-full h-full object-contain" width="32" height="32" />
+          </span>
           <span class="font-bold text-sm tracking-tight">Navigation</span>
         </div>
         <button
