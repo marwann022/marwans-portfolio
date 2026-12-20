@@ -32,7 +32,7 @@ export function getPageMetadata(path, siteUrl = defaultSiteUrl) {
   return {
     title, description,
     url: new URL(normalizedPath, origin).href,
-    image: new URL(known ? project?.image || archive?.image || '/Thumbnail.png' : '/Thumbnail.png', origin).href,
+    image: new URL(known ? project?.image || archive?.image || '/thumbnail.jpg' : '/thumbnail.jpg', origin).href,
     robots: known ? 'index, follow' : 'noindex, follow'
   };
 }

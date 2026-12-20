@@ -1,10 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
-import ContactView from "@/views/ContactView.vue";
-import ProjectsView from "@/views/ProjectsView.vue";
-import CaseStudyView from "@/views/CaseStudyView.vue";
-import VisualArchiveDetailView from "@/views/VisualArchiveDetailView.vue";
-import NotFoundView from "@/views/NotFoundView.vue";
 import { nextTick } from "vue";
 import { applyPageMetadata, defaultSiteUrl } from "@/lib/pageMetadata.js";
 
@@ -21,7 +16,7 @@ const routes = [
   {
     path: "/projects",
     name: "projects",
-    component: ProjectsView,
+    component: () => import("@/views/ProjectsView.vue"),
     meta: {
       title: "Selected Product Work & Case Studies — Marwan Ashraf Elgammal",
       description: "Explore flagship product design systems including SmartMeet AI workspace, WeCare Healthcare booking, and GolderaPharm enterprise CRM."
@@ -38,7 +33,7 @@ const routes = [
   {
     path: "/contact",
     name: "contact",
-    component: ContactView,
+    component: () => import("@/views/ContactView.vue"),
     meta: {
       title: "Contact & Primary Inbox — Marwan Ashraf Elgammal",
       description: "Get in touch with Marwan Ashraf Elgammal for product design, design system architecture, or Vue 3 frontend development opportunities."
@@ -47,19 +42,19 @@ const routes = [
   {
     path: "/projects/:slug",
     name: "case-study",
-    component: CaseStudyView,
+    component: () => import("@/views/CaseStudyView.vue"),
     props: true
   },
   {
     path: "/archive/:slug",
     name: "archive-detail",
-    component: VisualArchiveDetailView,
+    component: () => import("@/views/VisualArchiveDetailView.vue"),
     props: true
   },
   {
     path: "/:pathMatch(.*)*",
     name: "not-found",
-    component: NotFoundView,
+    component: () => import("@/views/NotFoundView.vue"),
     meta: {
       title: "404 Page Not Found — Marwan Ashraf Elgammal"
     }

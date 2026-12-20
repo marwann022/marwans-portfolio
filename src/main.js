@@ -8,8 +8,6 @@ import "@fontsource/urbanist/latin-600.css";
 import "@fontsource/urbanist/latin-700.css";
 import "@fontsource/urbanist/latin-800.css";
 import "@fontsource/urbanist/latin-900.css";
-import "@fontsource/bodoni-moda/latin-400-italic.css";
-import "@fontsource/bodoni-moda/latin-700-italic.css";
 
 import "./styles/index.css";
 import "./styles/portfolio.css";

@@ -1,16 +1,77 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import ProjectArtwork from './ProjectArtwork.vue';
+import { ArrowUpRight } from 'lucide-vue-next';
 import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
+import { getStudioCover } from '@/data/studioCovers.js';
+
 const props = defineProps({ project: { type: Object, required: true }, archive: Boolean, eager: Boolean });
 const look = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
+const coverSrc = computed(() => {
+  if (props.archive) return look.value?.cover;
+  return getStudioCover(props.project.id) || look.value?.screens?.[0]?.image;
+});
+
+const cardRef = ref(null);
+
+function handleMove(event) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+  const el = cardRef.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const px = (event.clientX - rect.left) / rect.width;
+  const py = (event.clientY - rect.top) / rect.height;
+  el.style.setProperty('--rx', `${((0.5 - py) * 6).toFixed(2)}deg`);
+  el.style.setProperty('--ry', `${((px - 0.5) * 7).toFixed(2)}deg`);
+}
+
+function handleLeave() {
+  const el = cardRef.value;
+  if (!el) return;
+  el.style.setProperty('--rx', '0deg');
+  el.style.setProperty('--ry', '0deg');
+}
 </script>
+
 <template>
   <article class="work-card" data-reveal>
-    <RouterLink :to="`${archive ? '/archive' : '/projects'}/${project.id}`" :aria-label="`View ${project.name} ${archive ? 'visual work' : 'case study'}`" class="work-card-link">
-      <ProjectArtwork :project="project" :archive="archive" :eager="eager" />
-      <div class="work-card-caption"><div><h3>{{ project.name }}</h3><p><strong>{{ look.role }}</strong> <span aria-hidden="true">·</span> {{ look.stage }}</p></div><span class="card-arrow" aria-hidden="true"><font-awesome-icon icon="fa-solid fa-arrow-right" /></span></div>
-    </RouterLink>
+    <div
+      ref="cardRef"
+      class="card-3d"
+      @pointermove="handleMove"
+      @pointerleave="handleLeave"
+    >
+      <RouterLink
+        :to="`${archive ? '/archive' : '/projects'}/${project.id}`"
+        :aria-label="`View ${project.name} ${archive ? 'visual work' : 'case study'}`"
+        class="work-card-link"
+        data-cursor="view"
+        :data-cursor-label="archive ? 'OPEN' : 'CASE'"
+      >
+        <div class="studio-cover-frame">
+          <img
+            :src="coverSrc"
+            :alt="`${project.name} studio showcase`"
+            :loading="eager ? 'eager' : 'lazy'"
+            decoding="async"
+          />
+          <span class="studio-cover-tag font-mono">{{ look.type }}</span>
+        </div>
+
+        <div class="work-card-caption">
+          <div class="work-card-copy">
+            <div class="work-card-title-row">
+              <span v-if="project.num && !archive" class="work-card-num font-mono" aria-hidden="true">{{ project.num }}</span>
+              <h3>{{ project.name }}</h3>
+            </div>
+            <p class="work-card-meta"><strong>{{ look.role }}</strong> <span aria-hidden="true">·</span> {{ look.stage }}</p>
+            <p v-if="look.cardHook" class="work-card-hook">{{ look.cardHook }}</p>
+          </div>
+          <span class="card-arrow" aria-hidden="true">
+            <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
+          </span>
+        </div>
+      </RouterLink>
+    </div>
   </article>
 </template>
