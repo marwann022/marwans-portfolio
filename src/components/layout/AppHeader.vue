@@ -32,8 +32,8 @@ const isContactActive = computed(() => route.path === "/contact");
       </RouterLink>
 
       <nav class="hidden md:flex items-center gap-8" aria-label="Main Navigation">
-        <RouterLink to="/" :class="['nav-link', isHomeActive && 'is-active']" data-cursor="action">Index</RouterLink>
-        <RouterLink to="/projects" :class="['nav-link', isWorkActive && 'is-active']" data-cursor="action">Work</RouterLink>
+        <RouterLink to="/" :class="['nav-link', isHomeActive && 'is-active']" data-cursor="action">Home</RouterLink>
+        <RouterLink to="/projects" :class="['nav-link', isWorkActive && 'is-active']" data-cursor="action">Projects</RouterLink>
         <RouterLink to="/contact" :class="['nav-link', isContactActive && 'is-active']" data-cursor="action">Contact</RouterLink>
       </nav>
 

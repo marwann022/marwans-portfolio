@@ -24,8 +24,8 @@ const isWorkActive = computed(
 const isContactActive = computed(() => route.path === "/contact");
 
 const navItems = computed(() => [
-  { to: "/", num: "01", label: "Index", active: isHomeActive.value },
-  { to: "/projects", num: "02", label: "Work", active: isWorkActive.value },
+  { to: "/", num: "01", label: "Home", active: isHomeActive.value },
+  { to: "/projects", num: "02", label: "Projects", active: isWorkActive.value },
   { to: "/contact", num: "03", label: "Contact", active: isContactActive.value },
 ]);
 </script>

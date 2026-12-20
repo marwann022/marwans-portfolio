@@ -8,7 +8,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
   <section id="about" class="about-section page-shell">
     <header class="section-head" data-reveal>
       <div>
-        <p class="section-kicker font-mono">02 — BACKGROUND &amp; CREDENTIALS</p>
+        <p class="section-kicker font-mono">01 — ABOUT ME</p>
         <h2 class="section-title">Engineering foundation, product design focus</h2>
       </div>
       <div class="flex flex-wrap items-center gap-3">
