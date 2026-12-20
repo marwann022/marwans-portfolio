@@ -1,17 +1,111 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { ArrowLeft, ArrowUpRight, Maximize2, Layers } from 'lucide-vue-next';
 import { getPresentation } from '@/data/projectPresentation.js';
-import ProjectArtwork from '@/components/shared/ProjectArtwork.vue';
+import { getStudioCover } from '@/data/studioCovers.js';
+import BaseButton from '@/components/ui/BaseButton.vue';
+
 defineEmits(['preview']);
 const props = defineProps({ project: { type: Object, required: true } });
 const look = computed(() => getPresentation(props.project.id));
+const studioCover = computed(() => getStudioCover(props.project.id) || look.value?.screens?.[0]?.image);
 </script>
+
 <template>
-  <section class="case-hero page-shell">
-    <div class="case-breadcrumb"><RouterLink to="/projects"><font-awesome-icon icon="fa-solid fa-arrow-left" /> All work</RouterLink><span>{{ look.type }} / {{ project.meta.period }}</span></div>
-    <div class="case-title-row"><div><h1>{{ project.name }}</h1><p>{{ look.tagline }}</p></div><a v-if="project.liveUrl" :href="project.liveUrl" target="_blank" rel="noopener noreferrer" class="pill-link">Visit live website <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" /></a></div>
-    <div class="case-quick-meta"><span>{{ project.meta.roleTitle }}</span><span>{{ look.stage }}</span><span>{{ project.meta.techStack }}</span></div>
-    <button class="case-cover" type="button" :aria-label="`Open image: ${project.name} overview`" aria-haspopup="dialog" @click="$emit('preview', 0)"><ProjectArtwork :project="project" eager /><span class="case-cover-hint">Explore the screen <font-awesome-icon icon="fa-solid fa-plus" /></span></button>
+  <section class="page-shell pt-8 pb-8 md:pt-12 md:pb-10">
+    <!-- Top Breadcrumb Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-line">
+      <RouterLink
+        to="/projects"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink transition-colors"
+        data-cursor="action"
+      >
+        <ArrowLeft class="w-4 h-4" :stroke-width="2" />
+        <span>All Work</span>
+      </RouterLink>
+      <span class="font-mono text-xs uppercase tracking-wider text-muted">
+        {{ project.num ? `${project.num} · ` : '' }}{{ look.type }} · {{ project.meta.period }}
+      </span>
+    </div>
+
+    <!-- Title + Direct Action Row -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 items-end">
+      <div>
+        <h1 class="text-[clamp(36px,5vw,64px)] font-extrabold tracking-[-0.04em] leading-[1.03] text-ink m-0">
+          {{ project.name }}
+        </h1>
+        <p class="mt-3 text-[18px] md:text-[20px] leading-[1.5] text-muted font-medium max-w-[660px] m-0">
+          {{ look.tagline }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <BaseButton
+          v-if="project.liveUrl"
+          :href="project.liveUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="primary"
+          size="md"
+        >
+          <span>Visit Live Site</span>
+          <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
+        </BaseButton>
+        <BaseButton
+          href="#project-screens"
+          :variant="project.liveUrl ? 'secondary' : 'primary'"
+          size="md"
+        >
+          <Layers class="w-4 h-4" :stroke-width="2" />
+          <span>Jump to Designs ({{ look.screens.length }})</span>
+        </BaseButton>
+      </div>
+    </div>
+
+    <!-- 4-Column Recruiter Spec Strip -->
+    <dl class="mt-8 grid grid-cols-2 lg:grid-cols-4 border border-line rounded-xl bg-surface overflow-hidden m-0">
+      <div class="p-4 md:p-5 border-b lg:border-b-0 border-r border-line">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Role</dt>
+        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.roleTitle }}</dd>
+      </div>
+      <div class="p-4 md:p-5 border-b lg:border-b-0 lg:border-r border-line">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Status</dt>
+        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.stage }}</dd>
+      </div>
+      <div class="p-4 md:p-5 border-r border-line">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Tools &amp; Stack</dt>
+        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.techStack }}</dd>
+      </div>
+      <div class="p-4 md:p-5">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Screens Included</dt>
+        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.screens.length }} UI Views</dd>
+      </div>
+    </dl>
+
+    <!-- Studio Mockup Hero Visual -->
+    <button
+      type="button"
+      class="group relative mt-6 w-full block rounded-2xl overflow-hidden border border-line bg-surface-2 cursor-pointer text-left transition-all hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      :aria-label="`Inspect ${project.name} full-resolution screens`"
+      aria-haspopup="dialog"
+      data-cursor="view"
+      data-cursor-label="ZOOM"
+      @click="$emit('preview', 0)"
+    >
+      <div class="aspect-[16/9] w-full overflow-hidden">
+        <img
+          :src="studioCover"
+          :alt="`${project.name} studio showcase`"
+          class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <span class="absolute bottom-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-ink/90 text-paper font-mono text-xs font-semibold backdrop-blur-sm transition-transform group-hover:-translate-y-0.5">
+        <Maximize2 class="w-3.5 h-3.5" :stroke-width="2" />
+        <span>Inspect UI Screens</span>
+      </span>
+    </button>
   </section>
 </template>

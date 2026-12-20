@@ -2,19 +2,15 @@
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowUpRight } from 'lucide-vue-next';
-import ProjectArtwork from './ProjectArtwork.vue';
 import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
-
-const studioCovers = {
-  vactives: '/covers/vactives.jpg',
-  goldera: '/covers/goldera.jpg',
-  smartmeet: '/covers/smartmeet.jpg',
-  wecare: '/covers/wecare.jpg'
-};
+import { getStudioCover } from '@/data/studioCovers.js';
 
 const props = defineProps({ project: { type: Object, required: true }, archive: Boolean, eager: Boolean });
 const look = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
-const studioCover = computed(() => !props.archive ? studioCovers[props.project.id] : null);
+const coverSrc = computed(() => {
+  if (props.archive) return look.value?.cover;
+  return getStudioCover(props.project.id) || look.value?.screens?.[0]?.image;
+});
 
 const cardRef = ref(null);
 
@@ -52,16 +48,15 @@ function handleLeave() {
         data-cursor="view"
         :data-cursor-label="archive ? 'OPEN' : 'CASE'"
       >
-        <div v-if="studioCover" class="studio-cover-frame">
+        <div class="studio-cover-frame">
           <img
-            :src="studioCover"
-            :alt="`${project.name} studio cover`"
+            :src="coverSrc"
+            :alt="`${project.name} studio showcase`"
             :loading="eager ? 'eager' : 'lazy'"
             decoding="async"
           />
           <span class="studio-cover-tag font-mono">{{ look.type }}</span>
         </div>
-        <ProjectArtwork v-else :project="project" :archive="archive" :eager="eager" />
 
         <div class="work-card-caption">
           <div class="work-card-copy">

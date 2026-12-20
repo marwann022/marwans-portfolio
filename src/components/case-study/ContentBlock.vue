@@ -1,36 +1,243 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { Check, Maximize2, ChevronDown, ArrowRight } from 'lucide-vue-next';
 import { getPresentation } from '@/data/projectPresentation.js';
+
 defineEmits(['preview']);
 const props = defineProps({ project: { type: Object, required: true } });
 const look = computed(() => getPresentation(props.project.id));
 const selectedScreen = ref(0);
-const currentScreen = computed(() => look.value.screens[selectedScreen.value]);
-const highlights = computed(() => look.value.screens.slice(1, 3));
+
+watch(
+  () => props.project.id,
+  () => {
+    selectedScreen.value = 0;
+  }
+);
+
+const currentScreen = computed(() => look.value.screens[selectedScreen.value] || look.value.screens[0]);
 </script>
+
 <template>
-  <div class="case-content page-shell">
-    <section id="project-problem" class="case-brief case-study-anchor" data-reveal>
-      <div><p class="section-eyebrow">01 / Overview</p><h2 class="section-heading">Problem &amp; approach</h2></div>
-      <div class="case-brief-copy"><p>{{ look.brief }}</p><p>{{ look.solution }}</p><dl class="scope-facts"><div v-for="fact in project.facts" :key="fact[1]"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl></div>
-    </section>
-    <section id="project-screens" class="case-screen-section case-study-anchor">
-      <div class="section-intro" data-reveal><div><p class="section-eyebrow">02 / Interface</p><h2 class="section-heading">Key screens</h2></div><span class="section-aside">Click any screen to inspect full resolution.</span></div>
-      <div class="screen-browser" data-reveal>
-        <div class="screen-tabs" role="group" aria-label="Project screen views"><button v-for="(screen, index) in look.screens" :key="screen.id" type="button" :aria-pressed="selectedScreen === index" @click="selectedScreen = index">{{ screen.label }}</button></div>
-        <button type="button" class="screen-preview" :class="{ 'screen-preview-mobile': look.mobile || currentScreen.id === 'mobile' }" :aria-label="`Open image: ${project.name} — ${currentScreen.label}`" aria-haspopup="dialog" @click="$emit('preview', selectedScreen)"><img :src="currentScreen.image" :alt="`${project.name} — ${currentScreen.label}`" loading="lazy" decoding="async" /><span class="screen-zoom" aria-hidden="true"><font-awesome-icon icon="fa-solid fa-plus" /></span></button>
-        <div class="screen-caption"><p>{{ currentScreen.caption }}</p><span>{{ String(selectedScreen + 1).padStart(2, '0') }} / {{ String(look.screens.length).padStart(2, '0') }}</span></div>
+  <div class="page-shell pb-16 space-y-12 md:space-y-16">
+    <!-- 01 / INSTANT PROBLEM -> SOLUTION SNAPSHOT -->
+    <section id="project-problem" class="case-study-anchor scroll-mt-24" data-reveal>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-6 md:p-8 rounded-2xl border border-line bg-surface flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">01 / The Problem</span>
+            <p class="mt-3 text-[18px] md:text-[21px] font-bold leading-[1.4] tracking-[-0.02em] text-ink m-0">
+              {{ look.brief }}
+            </p>
+          </div>
+          <p v-if="project.facts?.[0]" class="mt-5 pt-4 border-t border-line font-mono text-xs text-muted m-0">
+            <strong class="text-ink">{{ project.facts[0][0] }}:</strong> {{ project.facts[0][1] }}
+          </p>
+        </div>
+
+        <div class="p-6 md:p-8 rounded-2xl border border-ink bg-ink text-paper flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-paper/65">02 / The Solution</span>
+            <p class="mt-3 text-[18px] md:text-[21px] font-bold leading-[1.4] tracking-[-0.02em] text-paper m-0">
+              {{ look.solution }}
+            </p>
+          </div>
+          <p class="mt-5 pt-4 border-t border-paper/15 font-mono text-xs text-paper/80 m-0">
+            {{ project.outcomes.delivered }}
+          </p>
+        </div>
       </div>
-      <div class="screen-highlights"><figure v-for="(screen, index) in highlights" :key="screen.id" data-reveal><button type="button" :aria-label="`Open image: ${screen.label} detail`" aria-haspopup="dialog" @click="$emit('preview', index + 1)" :class="{ 'highlight-mobile': look.mobile }"><img :src="screen.image" :alt="screen.label" loading="lazy" decoding="async" /></button><figcaption><strong>{{ screen.label }}</strong><span>{{ screen.caption }}</span></figcaption></figure></div>
+
+      <!-- Compact Scope Facts Bar -->
+      <dl v-if="project.facts?.length" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 m-0">
+        <div
+          v-for="fact in project.facts"
+          :key="fact[0] + fact[1]"
+          class="px-4 py-3 rounded-xl border border-line bg-surface-2/60"
+        >
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">{{ fact[0] }}</dt>
+          <dd class="mt-0.5 text-[13px] font-bold text-ink m-0">{{ fact[1] }}</dd>
+        </div>
+      </dl>
     </section>
-    <section id="project-decisions" class="case-decisions case-study-anchor">
-      <div class="section-intro" data-reveal><div><p class="section-eyebrow">03 / Decisions</p><h2 class="section-heading">Design tradeoffs</h2></div></div>
-      <div class="decision-list"><article v-for="(decision, index) in project.decisions" :key="decision.title" class="decision-item" data-reveal><span class="decision-number">0{{ index + 1 }}</span><div><h3>{{ look.takeaways[index] || decision.title }}</h3><p>{{ decision.result }}</p><details class="process-details"><summary>Why this choice? <font-awesome-icon icon="fa-solid fa-plus" /></summary><div><p><strong>The problem.</strong> {{ decision.problem }}</p><p><strong>Considered.</strong> {{ decision.options }}</p><p><strong>The choice.</strong> {{ decision.decision }}</p><p><strong>The reason.</strong> {{ decision.why }}</p><p><strong>The tradeoff.</strong> {{ decision.tradeoff }}</p></div></details></div></article></div>
+
+    <!-- 02 / VISUAL-FIRST UI DESIGN GALLERY (FRONT & CENTER) -->
+    <section id="project-screens" class="case-study-anchor scroll-mt-24 space-y-5" data-reveal>
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted m-0">03 / Interface Designs</p>
+          <h2 class="mt-1 text-[clamp(24px,3vw,36px)] font-extrabold tracking-[-0.03em] text-ink m-0">
+            Actual product screens
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-muted">
+          {{ String(selectedScreen + 1).padStart(2, '0') }} / {{ String(look.screens.length).padStart(2, '0') }} · Click any screen to zoom
+        </span>
+      </div>
+
+      <!-- Screen Switcher Tabs -->
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Project screen views">
+        <button
+          v-for="(screen, index) in look.screens"
+          :key="screen.id"
+          type="button"
+          :aria-pressed="selectedScreen === index"
+          data-cursor="action"
+          :class="[
+            'px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-all cursor-pointer active:scale-[0.97]',
+            selectedScreen === index
+              ? 'bg-ink text-paper border-ink'
+              : 'bg-surface text-ink border-line hover:border-line-strong hover:bg-surface-2'
+          ]"
+          @click="selectedScreen = index"
+        >
+          <span class="font-mono text-[11px] opacity-60 mr-1.5">0{{ index + 1 }}</span>
+          <span>{{ screen.label }}</span>
+        </button>
+      </div>
+
+      <!-- Active High-Res Preview Stage -->
+      <div class="rounded-2xl border border-line bg-surface overflow-hidden">
+        <button
+          type="button"
+          class="group relative w-full block bg-surface-2/70 p-4 sm:p-6 md:p-8 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          :aria-label="`Open full-resolution screen: ${project.name} — ${currentScreen.label}`"
+          aria-haspopup="dialog"
+          data-cursor="view"
+          data-cursor-label="ZOOM"
+          @click="$emit('preview', selectedScreen)"
+        >
+          <img
+            :src="currentScreen.image"
+            :alt="`${project.name} — ${currentScreen.label}`"
+            :class="[
+              'mx-auto rounded-lg border border-line shadow-sm object-contain transition-transform duration-300 group-hover:scale-[1.008]',
+              (look.mobile || currentScreen.id === 'mobile')
+                ? 'max-h-[600px] w-auto'
+                : 'w-full max-h-[620px] object-top'
+            ]"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="absolute top-4 right-4 w-9 h-9 rounded-lg bg-ink/85 text-paper inline-flex items-center justify-center backdrop-blur-sm opacity-90 group-hover:opacity-100 transition-opacity">
+            <Maximize2 class="w-4 h-4" :stroke-width="2" />
+          </span>
+        </button>
+
+        <div class="px-5 py-4 border-t border-line bg-surface flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs font-bold text-accent uppercase">{{ currentScreen.label }}</span>
+            <span class="text-line-strong" aria-hidden="true">|</span>
+            <p class="text-[14px] font-medium text-ink m-0">{{ currentScreen.caption }}</p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-muted hover:text-ink cursor-pointer"
+            @click="$emit('preview', selectedScreen)"
+          >
+            <span>Full resolution</span>
+            <ArrowRight class="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Contact Sheet (See all screens at a glance) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <button
+          v-for="(screen, index) in look.screens"
+          :key="`thumb-${screen.id}`"
+          type="button"
+          data-cursor="action"
+          :class="[
+            'group text-left rounded-xl border overflow-hidden bg-surface transition-all cursor-pointer active:scale-[0.98]',
+            selectedScreen === index ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-line-strong'
+          ]"
+          @click="selectedScreen = index"
+        >
+          <div class="aspect-[16/10] bg-surface-2 overflow-hidden">
+            <img
+              :src="screen.image"
+              :alt="screen.label"
+              class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-ink truncate">{{ screen.label }}</span>
+            <span class="font-mono text-[10px] text-muted">0{{ index + 1 }}</span>
+          </div>
+        </button>
+      </div>
     </section>
-    <section id="project-contribution" class="case-ownership case-study-anchor" data-reveal>
-      <div><p class="section-eyebrow">04 / Scope</p><h2 class="section-heading">My role</h2></div>
-      <div><ul class="ownership-list"><li v-for="task in look.contribution" :key="task"><font-awesome-icon icon="fa-solid fa-check" />{{ task }}</li></ul><details class="process-details"><summary>Collaboration &amp; boundaries <font-awesome-icon icon="fa-solid fa-plus" /></summary><div><p><strong>Collaborated on.</strong> {{ project.ownershipBreakdown.collaboratedOn }}</p><p><strong>Outside my scope.</strong> {{ project.ownershipBreakdown.outOfScope }}</p></div></details></div>
+
+    <!-- 03 / SCANNABLE OWNERSHIP + KEY DECISIONS (2-COLUMN) -->
+    <section id="project-decisions" class="case-study-anchor scroll-mt-24 grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-6" data-reveal>
+      <!-- Left: What I Owned -->
+      <div id="project-contribution" class="p-6 md:p-7 rounded-2xl border border-line bg-surface flex flex-col justify-between">
+        <div>
+          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted m-0">04 / What I Delivered</p>
+          <h2 class="mt-1.5 text-[24px] font-extrabold tracking-[-0.03em] text-ink m-0">My contribution</h2>
+
+          <ul class="mt-5 space-y-3 list-none p-0 m-0">
+            <li
+              v-for="task in look.contribution"
+              :key="task"
+              class="flex items-start gap-3 text-[15px] font-semibold text-ink"
+            >
+              <span class="mt-0.5 w-5 h-5 rounded-md bg-surface-2 border border-line inline-flex items-center justify-center shrink-0 text-accent">
+                <Check class="w-3.5 h-3.5" :stroke-width="2.5" />
+              </span>
+              <span>{{ task }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <details class="mt-6 pt-4 border-t border-line group">
+          <summary class="flex items-center justify-between cursor-pointer font-mono text-xs font-semibold text-muted hover:text-ink list-none">
+            <span>Scope &amp; team boundaries</span>
+            <ChevronDown class="w-4 h-4 transition-transform group-open:rotate-180" />
+          </summary>
+          <div class="mt-3 space-y-2 text-[13px] leading-relaxed text-muted">
+            <p class="m-0"><strong class="text-ink">Collaborated on:</strong> {{ project.ownershipBreakdown.collaboratedOn }}</p>
+            <p class="m-0"><strong class="text-ink">Out of scope:</strong> {{ project.ownershipBreakdown.outOfScope }}</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Right: Key Design Decisions (Short by default, expandable if desired) -->
+      <div class="p-6 md:p-7 rounded-2xl border border-line bg-surface">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted m-0">05 / Key Tradeoffs</p>
+        <h2 class="mt-1.5 text-[24px] font-extrabold tracking-[-0.03em] text-ink m-0">Design decisions</h2>
+
+        <div class="mt-5 divide-y divide-line">
+          <article
+            v-for="(decision, index) in project.decisions"
+            :key="decision.title"
+            class="py-4 first:pt-0 last:pb-0"
+          >
+            <div class="flex items-baseline gap-3">
+              <span class="font-mono text-xs font-bold text-accent shrink-0">0{{ index + 1 }}</span>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[16px] font-bold text-ink m-0">{{ look.takeaways[index] || decision.title }}</h3>
+                <p class="mt-1 text-[14px] leading-relaxed text-muted m-0">{{ decision.result }}</p>
+
+                <details class="mt-2 group">
+                  <summary class="inline-flex items-center gap-1 cursor-pointer font-mono text-[11px] font-semibold text-accent hover:underline list-none">
+                    <span>Read reasoning &amp; tradeoff</span>
+                    <ChevronDown class="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div class="mt-2.5 p-3.5 rounded-xl bg-surface-2/80 border border-line space-y-1.5 text-[13px] leading-relaxed text-muted">
+                    <p class="m-0"><strong class="text-ink">Problem:</strong> {{ decision.problem }}</p>
+                    <p class="m-0"><strong class="text-ink">Choice:</strong> {{ decision.decision }}</p>
+                    <p class="m-0"><strong class="text-ink">Tradeoff:</strong> {{ decision.tradeoff }}</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
-    <section id="project-deliverables" class="case-delivered case-study-anchor" data-reveal><p class="section-eyebrow">Deliverable</p><h2>{{ project.outcomes.delivered }}</h2><details class="process-details"><summary>Next evaluation &amp; process notes <font-awesome-icon icon="fa-solid fa-plus" /></summary><div><p><strong>Next evaluation.</strong> {{ project.outcomes.validationPlan }}</p><p v-for="note in project.reflections" :key="note">{{ note }}</p><p v-for="constraint in project.constraints" :key="constraint">{{ constraint }}</p></div></details></section>
   </div>
 </template>

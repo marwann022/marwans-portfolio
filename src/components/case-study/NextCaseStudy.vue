@@ -1,14 +1,46 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { ArrowRight } from 'lucide-vue-next';
 import { useProjectNavigation } from '@/composables/useProjectNavigation.js';
 import { getPresentation } from '@/data/projectPresentation.js';
-import ProjectArtwork from '@/components/shared/ProjectArtwork.vue';
+import { getStudioCover } from '@/data/studioCovers.js';
+
 const props = defineProps({ currentId: { type: String, required: true } });
 const { getNextProject } = useProjectNavigation();
 const nextProject = computed(() => getNextProject(props.currentId));
 const look = computed(() => getPresentation(nextProject.value.id));
+const cover = computed(() => getStudioCover(nextProject.value.id) || look.value?.screens?.[0]?.image);
 </script>
+
 <template>
-  <section class="next-case page-shell" data-reveal><RouterLink :to="`/projects/${nextProject.id}`" :aria-label="`Next project: ${nextProject.name}`"><div><p class="section-eyebrow">Keep exploring</p><h2>{{ nextProject.name }} <font-awesome-icon icon="fa-solid fa-arrow-right" /></h2><span>{{ look.type }} · {{ look.role }}</span></div><ProjectArtwork :project="nextProject" /></RouterLink></section>
+  <section class="page-shell pb-20" data-reveal>
+    <RouterLink
+      :to="`/projects/${nextProject.id}`"
+      :aria-label="`Next case study: ${nextProject.name}`"
+      class="group grid grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-6 items-center p-6 md:p-8 rounded-2xl border border-line bg-surface hover:border-ink transition-all"
+      data-cursor="view"
+      data-cursor-label="NEXT"
+    >
+      <div class="space-y-2">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted m-0">Next Case Study</p>
+        <h2 class="text-[clamp(26px,3.2vw,40px)] font-extrabold tracking-[-0.03em] text-ink m-0 inline-flex items-center gap-3">
+          <span>{{ nextProject.name }}</span>
+          <ArrowRight class="w-6 h-6 transition-transform duration-300 group-hover:translate-x-1.5 text-accent" :stroke-width="2.2" />
+        </h2>
+        <p class="text-[14px] font-semibold text-muted m-0">{{ look.type }} · {{ look.role }}</p>
+        <p class="text-[14px] text-muted max-w-[440px] pt-1 m-0">{{ look.cardHook }}</p>
+      </div>
+
+      <div class="aspect-[16/10] rounded-xl overflow-hidden border border-line bg-surface-2">
+        <img
+          :src="cover"
+          :alt="`${nextProject.name} studio cover`"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </RouterLink>
+  </section>
 </template>
