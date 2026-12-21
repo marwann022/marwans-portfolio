@@ -1,154 +1,295 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 
-const visible = ref(false);
-const entered = ref(false);
+const visible = ref(true);
 const morphing = ref(false);
 const progress = ref(0);
+
+const rootRef = ref(null);
+const curtainRef = ref(null);
 const portraitWrapRef = ref(null);
-const morphStyle = ref({});
+const portraitImgRef = ref(null);
+const ringRef = ref(null);
+const discRef = ref(null);
+const pctRef = ref(null);
 
 const RING_RADIUS = 72;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-function beginMorph() {
-  const target = document.querySelector('[data-hero-portrait]');
-  const source = portraitWrapRef.value;
+let rafId = 0;
+let timers = [];
+let finished = false;
 
-  if (target && source) {
-    const sRect = source.getBoundingClientRect();
-    const tRect = target.getBoundingClientRect();
+if (typeof document !== 'undefined') {
+  document.documentElement.classList.add('is-loader-morphing');
+  document.body.style.overflow = 'hidden';
+}
 
-    if (tRect.width > 0 && tRect.top < window.innerHeight && tRect.bottom > 0) {
-      const dx = tRect.left + tRect.width / 2 - (sRect.left + sRect.width / 2);
-      const dy = tRect.top + tRect.height / 2 - (sRect.top + sRect.height / 2);
-      const scale = tRect.width / sRect.width;
+function schedule(fn, ms) {
+  const id = window.setTimeout(fn, ms);
+  timers.push(id);
+  return id;
+}
 
-      morphStyle.value = {
-        transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`,
-      };
-    } else {
-      morphStyle.value = {
-        transform: 'translate3d(0, -32px, 0) scale(0.7)',
-        opacity: '0',
-      };
-    }
-  } else {
-    morphStyle.value = {
-      transform: 'translate3d(0, -32px, 0) scale(0.7)',
-      opacity: '0',
-    };
+function cleanup() {
+  if (finished) return;
+  finished = true;
+  if (rafId) cancelAnimationFrame(rafId);
+  timers.forEach((id) => window.clearTimeout(id));
+  timers = [];
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.remove('is-loader-morphing');
+    document.body.style.overflow = '';
   }
+  visible.value = false;
+}
 
+function safeAnimate(el, keyframes, options) {
+  if (!el || typeof el.animate !== 'function') return null;
+  try {
+    return el.animate(keyframes, { fill: 'forwards', ...options });
+  } catch {
+    return null;
+  }
+}
+
+function beginMorph(reducedMotion) {
+  if (finished) return;
   morphing.value = true;
 
-  // Reveal the hero portrait right as the morph lands on its exact pixel
-  window.setTimeout(() => {
-    document.documentElement.classList.remove('is-loader-morphing');
-  }, 700);
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = '';
+  }
 
-  window.setTimeout(() => {
-    visible.value = false;
-  }, 820);
+  // Respect Reduced Motion without hiding the loader completely: clean gentle fade-out
+  if (reducedMotion) {
+    document.documentElement.classList.remove('is-loader-morphing');
+    const fadeAnim = safeAnimate(
+      rootRef.value,
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 360, easing: 'ease-out' }
+    );
+    if (fadeAnim) {
+      fadeAnim.onfinish = cleanup;
+    } else {
+      schedule(cleanup, 380);
+    }
+    return;
+  }
+
+  const target = document.querySelector('[data-hero-portrait]');
+  const mover = portraitWrapRef.value;
+  const img = portraitImgRef.value;
+  const easing = 'cubic-bezier(0.76, 0, 0.24, 1)';
+  const morphDuration = 720;
+
+  // 1. Dissolve ring, disc, and percentage counter cleanly
+  safeAnimate(
+    ringRef.value,
+    [
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(1.14)' },
+    ],
+    { duration: 240, easing: 'ease-out' }
+  );
+  safeAnimate(
+    discRef.value,
+    [
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(0.68)' },
+    ],
+    { duration: 300, easing: 'ease-out' }
+  );
+  safeAnimate(
+    pctRef.value,
+    [
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+    ],
+    { duration: 220, easing: 'ease-out' }
+  );
+
+  // 2. Lift the dark curtain smoothly upward (GPU-composited on iOS Safari & Chrome)
+  safeAnimate(
+    curtainRef.value,
+    [
+      { transform: 'translate3d(0, 0, 0)' },
+      { transform: 'translate3d(0, -100%, 0)' },
+    ],
+    { duration: morphDuration, easing }
+  );
+
+  // 3. Measure actual portrait <img> vs [data-hero-portrait] for pixel-exact FLIP landing
+  const imgRect = img ? img.getBoundingClientRect() : mover?.getBoundingClientRect();
+  const tRect = target ? target.getBoundingClientRect() : null;
+  const hasVisibleHeroTarget =
+    tRect &&
+    imgRect &&
+    imgRect.width > 0 &&
+    tRect.width > 0 &&
+    tRect.top < window.innerHeight &&
+    tRect.bottom > 0;
+
+  if (mover && hasVisibleHeroTarget) {
+    const dx = tRect.left + tRect.width / 2 - (imgRect.left + imgRect.width / 2);
+    const dy = tRect.top + tRect.height / 2 - (imgRect.top + imgRect.height / 2);
+    const scale = tRect.width / imgRect.width;
+
+    const morphAnim = safeAnimate(
+      mover,
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1)' },
+        {
+          transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`,
+        },
+      ],
+      { duration: morphDuration, easing }
+    );
+
+    const finishLanding = () => {
+      document.documentElement.classList.remove('is-loader-morphing');
+      const settleAnim = safeAnimate(
+        mover,
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 140, easing: 'ease-out' }
+      );
+      if (settleAnim) {
+        settleAnim.onfinish = cleanup;
+      } else {
+        schedule(cleanup, 150);
+      }
+    };
+
+    if (morphAnim) {
+      morphAnim.onfinish = finishLanding;
+    } else {
+      schedule(finishLanding, morphDuration);
+    }
+  } else {
+    // Non-home route or scrolled past hero: glide portrait upward & fade cleanly
+    document.documentElement.classList.remove('is-loader-morphing');
+    const exitAnim = safeAnimate(
+      mover,
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        { opacity: 0, transform: 'translate3d(0, -36px, 0) scale(0.76)' },
+      ],
+      { duration: 480, easing }
+    );
+    if (exitAnim) {
+      exitAnim.onfinish = () => schedule(cleanup, 260);
+    } else {
+      schedule(cleanup, morphDuration + 60);
+    }
+  }
 }
 
 onMounted(() => {
   if (typeof window === 'undefined') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  visible.value = true;
-  document.documentElement.classList.add('is-loader-morphing');
-
-  // Trigger clean entrance on next paint (using transition, NOT keyframe fill-mode)
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      entered.value = true;
-    });
-  });
-
-  const duration = 1050;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reducedMotion ? 700 : 1100;
   const start = performance.now();
 
+  // Failsafe so a backgrounded tab can never get stuck behind the loader
+  schedule(cleanup, 3400);
+
   function step(now) {
+    if (finished) return;
     const t = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
     progress.value = Math.round(eased * 100);
     if (t < 1) {
-      requestAnimationFrame(step);
+      rafId = requestAnimationFrame(step);
     } else {
-      window.setTimeout(beginMorph, 140);
+      schedule(() => beginMorph(reducedMotion), 150);
     }
   }
-  requestAnimationFrame(step);
+
+  rafId = requestAnimationFrame(step);
+});
+
+onUnmounted(() => {
+  cleanup();
 });
 </script>
 
 <template>
-  <div
-    v-if="visible"
-    class="portrait-loader"
-    :class="{ 'is-entered': entered, 'is-morphing': morphing }"
-    aria-hidden="true"
-  >
-    <!-- Deep Ink Architectural Curtain that wipes upward to reveal the hero -->
-    <div class="portrait-loader-curtain"></div>
+  <Teleport to="body">
+    <div
+      v-if="visible"
+      ref="rootRef"
+      class="portrait-loader"
+      :class="{ 'is-morphing': morphing }"
+      aria-hidden="true"
+    >
+      <!-- Deep Obsidian Curtain that lifts upward to reveal the hero -->
+      <div ref="curtainRef" class="portrait-loader-curtain"></div>
 
-    <!-- Centered Portrait Stage (FLIP-morphs directly into PORTF[face]LIO) -->
-    <div class="portrait-loader-stage">
-      <div
-        ref="portraitWrapRef"
-        class="portrait-loader-mover"
-        :style="morphStyle"
-      >
-        <!-- Circular SVG Progress Ring around Marwan's Face -->
-        <svg class="portrait-loader-ring" viewBox="0 0 160 160" fill="none">
-          <circle
-            cx="80"
-            cy="80"
-            :r="RING_RADIUS"
-            stroke="rgba(246, 246, 244, 0.14)"
-            stroke-width="2"
+      <!-- Centered Portrait Stage (FLIP-morphs directly into PORTF[face]LIO) -->
+      <div class="portrait-loader-stage">
+        <div ref="portraitWrapRef" class="portrait-loader-mover">
+          <!-- Circular SVG Progress Ring around Marwan's Face -->
+          <svg
+            ref="ringRef"
+            class="portrait-loader-ring"
+            viewBox="0 0 160 160"
+            fill="none"
+          >
+            <circle
+              cx="80"
+              cy="80"
+              :r="RING_RADIUS"
+              stroke="rgba(246, 246, 244, 0.16)"
+              stroke-width="2"
+            />
+            <circle
+              cx="80"
+              cy="80"
+              :r="RING_RADIUS"
+              stroke="#F6F6F4"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              :stroke-dasharray="RING_CIRCUMFERENCE"
+              :stroke-dashoffset="RING_CIRCUMFERENCE * (1 - progress / 100)"
+              transform="rotate(-90 80 80)"
+            />
+          </svg>
+
+          <!-- Warm Paper Disc (dissolves during morph so the bare portrait lands cleanly in PORTF[O]LIO) -->
+          <div ref="discRef" class="portrait-loader-disc"></div>
+
+          <img
+            ref="portraitImgRef"
+            src="/assets/marwan-portrait-2026.webp"
+            alt=""
+            class="portrait-loader-img"
+            width="160"
+            height="160"
+            fetchpriority="high"
+            decoding="sync"
           />
-          <circle
-            cx="80"
-            cy="80"
-            :r="RING_RADIUS"
-            stroke="#F6F6F4"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            :stroke-dasharray="RING_CIRCUMFERENCE"
-            :stroke-dashoffset="RING_CIRCUMFERENCE * (1 - progress / 100)"
-            transform="rotate(-90 80 80)"
-          />
-        </svg>
+        </div>
 
-        <!-- Warm Paper Disc (dissolves during morph so the bare portrait lands cleanly in PORTF[O]LIO) -->
-        <div class="portrait-loader-disc"></div>
-
-        <img
-          src="/assets/marwan-portrait-2026.webp"
-          alt=""
-          class="portrait-loader-img"
-          width="160"
-          height="160"
-          fetchpriority="high"
-        />
+        <span ref="pctRef" class="portrait-loader-pct font-mono">
+          {{ String(progress).padStart(3, '0') }}%
+        </span>
       </div>
-
-      <span class="portrait-loader-pct font-mono">
-        {{ String(progress).padStart(3, '0') }}%
-      </span>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <style scoped>
 .portrait-loader {
   position: fixed;
   inset: 0;
-  z-index: 130;
+  z-index: 9999;
   display: grid;
   place-items: center;
+  pointer-events: auto;
+}
+
+.portrait-loader.is-morphing {
   pointer-events: none;
 }
 
@@ -156,12 +297,7 @@ onMounted(() => {
   position: absolute;
   inset: 0;
   background: #111214;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 0.72s cubic-bezier(0.76, 0, 0.24, 1);
-}
-
-.portrait-loader.is-morphing .portrait-loader-curtain {
-  clip-path: inset(0 0 100% 0);
+  will-change: transform;
 }
 
 .portrait-loader-stage {
@@ -173,31 +309,14 @@ onMounted(() => {
   gap: 20px;
 }
 
-/* Important: NO CSS @keyframes on .portrait-loader-mover so inline transform FLIP always works! */
 .portrait-loader-mover {
   position: relative;
   width: clamp(132px, 34vw, 176px);
   height: clamp(132px, 34vw, 176px);
   display: grid;
   place-items: center;
-  opacity: 0;
-  transform: scale(0.84) translate3d(0, 12px, 0);
   transform-origin: center center;
   will-change: transform, opacity;
-  transition:
-    opacity 0.36s ease,
-    transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.portrait-loader.is-entered .portrait-loader-mover {
-  opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
-}
-
-.portrait-loader.is-morphing .portrait-loader-mover {
-  transition:
-    transform 0.72s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.35s ease 0.42s;
 }
 
 .portrait-loader-ring {
@@ -205,12 +324,7 @@ onMounted(() => {
   inset: -14px;
   width: calc(100% + 28px);
   height: calc(100% + 28px);
-  transition: opacity 0.24s ease, transform 0.3s ease;
-}
-
-.portrait-loader.is-morphing .portrait-loader-ring {
-  opacity: 0;
-  transform: scale(1.12);
+  will-change: transform, opacity;
 }
 
 .portrait-loader-disc {
@@ -218,12 +332,7 @@ onMounted(() => {
   inset: -4px;
   border-radius: 999px;
   background: #F6F6F4;
-  transition: opacity 0.32s ease, transform 0.36s ease;
-}
-
-.portrait-loader.is-morphing .portrait-loader-disc {
-  opacity: 0;
-  transform: scale(0.7);
+  will-change: transform, opacity;
 }
 
 .portrait-loader-img {
@@ -238,13 +347,8 @@ onMounted(() => {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: rgba(246, 246, 244, 0.72);
+  color: rgba(246, 246, 244, 0.78);
   font-variant-numeric: tabular-nums;
-  transition: opacity 0.22s ease, transform 0.24s ease;
-}
-
-.portrait-loader.is-morphing .portrait-loader-pct {
-  opacity: 0;
-  transform: translateY(10px);
+  will-change: transform, opacity;
 }
 </style>

@@ -14,16 +14,6 @@ html { scroll-padding-top: 96px; background: var(--bg); color: var(--ink); }
 .portfolio-app { min-width: 0; background: var(--bg); color: var(--ink); }
 .page-shell { width: min(100% - 96px, 1320px); margin-inline: auto; }
 
-/* Architectural Page Loader */
-.page-loader { position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column; justify-content: space-between; padding: 32px clamp(20px, 4vw, 56px); background: #111214; color: #F6F6F4; transform: translateY(0); transition: transform .62s cubic-bezier(.76, 0, .24, 1); pointer-events: none; }
-.page-loader.is-leaving { transform: translateY(-100%); }
-.loader-top, .loader-bottom { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; letter-spacing: .16em; color: rgba(246, 246, 244, 0.58); }
-.loader-center { max-width: 680px; width: 100%; margin: 0 auto; }
-.loader-title-mask { overflow: hidden; margin-bottom: 18px; }
-.loader-title { margin: 0; font-size: clamp(24px, 3.6vw, 44px); font-weight: 800; letter-spacing: -.035em; color: #FFFFFF; animation: slide-up .55s cubic-bezier(.2,.8,.2,1) both; }
-.loader-track { width: 100%; height: 2px; background: rgba(255,255,255,0.14); overflow: hidden; }
-.loader-fill { width: 100%; height: 100%; background: #FFFFFF; transform-origin: left; will-change: transform; }
-.loader-pct { font-size: clamp(22px, 3vw, 36px); font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 @keyframes slide-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 
 /* Sticky Architectural Header */
