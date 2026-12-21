@@ -1,22 +1,24 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 
-const STORAGE_KEY = 'ma-studio-v4-portrait-loader';
 const visible = ref(false);
+const entered = ref(false);
 const morphing = ref(false);
 const progress = ref(0);
-const portraitRef = ref(null);
+const portraitWrapRef = ref(null);
 const morphStyle = ref({});
+
+const RING_RADIUS = 72;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function beginMorph() {
   const target = document.querySelector('[data-hero-portrait]');
-  const source = portraitRef.value;
+  const source = portraitWrapRef.value;
 
   if (target && source) {
     const sRect = source.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
 
-    // Only FLIP-morph if hero portrait is currently visible in the viewport
     if (tRect.width > 0 && tRect.top < window.innerHeight && tRect.bottom > 0) {
       const dx = tRect.left + tRect.width / 2 - (sRect.left + sRect.width / 2);
       const dy = tRect.top + tRect.height / 2 - (sRect.top + sRect.height / 2);
@@ -27,43 +29,44 @@ function beginMorph() {
       };
     } else {
       morphStyle.value = {
-        transform: 'translate3d(0, -24px, 0) scale(0.75)',
+        transform: 'translate3d(0, -32px, 0) scale(0.7)',
         opacity: '0',
       };
     }
   } else {
     morphStyle.value = {
-      transform: 'translate3d(0, -24px, 0) scale(0.75)',
+      transform: 'translate3d(0, -32px, 0) scale(0.7)',
       opacity: '0',
     };
   }
 
   morphing.value = true;
 
-  // Hand off cleanly to the hero portrait right as the FLIP lands
+  // Reveal the hero portrait right as the morph lands on its exact pixel
   window.setTimeout(() => {
     document.documentElement.classList.remove('is-loader-morphing');
-  }, 620);
+  }, 700);
 
   window.setTimeout(() => {
     visible.value = false;
-  }, 700);
+  }, 820);
 }
 
 onMounted(() => {
   if (typeof window === 'undefined') return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  try {
-    if (sessionStorage.getItem(STORAGE_KEY)) return;
-    sessionStorage.setItem(STORAGE_KEY, '1');
-  } catch {
-    return;
-  }
 
   visible.value = true;
   document.documentElement.classList.add('is-loader-morphing');
 
-  const duration = 820;
+  // Trigger clean entrance on next paint (using transition, NOT keyframe fill-mode)
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      entered.value = true;
+    });
+  });
+
+  const duration = 1050;
   const start = performance.now();
 
   function step(now) {
@@ -73,7 +76,7 @@ onMounted(() => {
     if (t < 1) {
       requestAnimationFrame(step);
     } else {
-      window.setTimeout(beginMorph, 90);
+      window.setTimeout(beginMorph, 140);
     }
   }
   requestAnimationFrame(step);
@@ -84,35 +87,57 @@ onMounted(() => {
   <div
     v-if="visible"
     class="portrait-loader"
-    :class="{ 'is-morphing': morphing }"
+    :class="{ 'is-entered': entered, 'is-morphing': morphing }"
     aria-hidden="true"
   >
-    <div class="portrait-loader-backdrop"></div>
+    <!-- Deep Ink Architectural Curtain that wipes upward to reveal the hero -->
+    <div class="portrait-loader-curtain"></div>
 
+    <!-- Centered Portrait Stage (FLIP-morphs directly into PORTF[face]LIO) -->
     <div class="portrait-loader-stage">
       <div
-        ref="portraitRef"
-        class="portrait-loader-face"
+        ref="portraitWrapRef"
+        class="portrait-loader-mover"
         :style="morphStyle"
       >
+        <!-- Circular SVG Progress Ring around Marwan's Face -->
+        <svg class="portrait-loader-ring" viewBox="0 0 160 160" fill="none">
+          <circle
+            cx="80"
+            cy="80"
+            :r="RING_RADIUS"
+            stroke="rgba(246, 246, 244, 0.14)"
+            stroke-width="2"
+          />
+          <circle
+            cx="80"
+            cy="80"
+            :r="RING_RADIUS"
+            stroke="#F6F6F4"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            :stroke-dasharray="RING_CIRCUMFERENCE"
+            :stroke-dashoffset="RING_CIRCUMFERENCE * (1 - progress / 100)"
+            transform="rotate(-90 80 80)"
+          />
+        </svg>
+
+        <!-- Warm Paper Disc (dissolves during morph so the bare portrait lands cleanly in PORTF[O]LIO) -->
+        <div class="portrait-loader-disc"></div>
+
         <img
           src="/assets/marwan-portrait-2026.webp"
           alt=""
-          width="180"
-          height="180"
+          class="portrait-loader-img"
+          width="160"
+          height="160"
           fetchpriority="high"
         />
       </div>
 
-      <div class="portrait-loader-meter">
-        <div class="portrait-loader-track">
-          <div
-            class="portrait-loader-fill"
-            :style="{ transform: `scaleX(${progress / 100})` }"
-          ></div>
-        </div>
-        <span class="portrait-loader-pct font-mono">{{ String(progress).padStart(2, '0') }}%</span>
-      </div>
+      <span class="portrait-loader-pct font-mono">
+        {{ String(progress).padStart(3, '0') }}%
+      </span>
     </div>
   </div>
 </template>
@@ -127,15 +152,16 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.portrait-loader-backdrop {
+.portrait-loader-curtain {
   position: absolute;
   inset: 0;
-  background: #F6F6F4;
-  transition: opacity 0.56s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #111214;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.72s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-.portrait-loader.is-morphing .portrait-loader-backdrop {
-  opacity: 0;
+.portrait-loader.is-morphing .portrait-loader-curtain {
+  clip-path: inset(0 0 100% 0);
 }
 
 .portrait-loader-stage {
@@ -147,73 +173,78 @@ onMounted(() => {
   gap: 20px;
 }
 
-.portrait-loader-face {
-  width: clamp(132px, 34vw, 184px);
-  height: clamp(132px, 34vw, 184px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform, opacity;
-  transform-origin: center center;
-  transition:
-    transform 0.64s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.45s ease;
-  animation: loader-face-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.portrait-loader-face img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(17, 18, 20, 0.1));
-}
-
-.portrait-loader-meter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 120px;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.portrait-loader.is-morphing .portrait-loader-meter {
+/* Important: NO CSS @keyframes on .portrait-loader-mover so inline transform FLIP always works! */
+.portrait-loader-mover {
+  position: relative;
+  width: clamp(132px, 34vw, 176px);
+  height: clamp(132px, 34vw, 176px);
+  display: grid;
+  place-items: center;
   opacity: 0;
-  transform: translateY(8px);
+  transform: scale(0.84) translate3d(0, 12px, 0);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.36s ease,
+    transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.portrait-loader-track {
-  width: 100%;
-  height: 2px;
+.portrait-loader.is-entered .portrait-loader-mover {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.portrait-loader.is-morphing .portrait-loader-mover {
+  transition:
+    transform 0.72s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.35s ease 0.42s;
+}
+
+.portrait-loader-ring {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  transition: opacity 0.24s ease, transform 0.3s ease;
+}
+
+.portrait-loader.is-morphing .portrait-loader-ring {
+  opacity: 0;
+  transform: scale(1.12);
+}
+
+.portrait-loader-disc {
+  position: absolute;
+  inset: -4px;
   border-radius: 999px;
-  background: rgba(17, 18, 20, 0.12);
-  overflow: hidden;
+  background: #F6F6F4;
+  transition: opacity 0.32s ease, transform 0.36s ease;
 }
 
-.portrait-loader-fill {
-  width: 100%;
-  height: 100%;
-  background: #1C3D5A;
-  transform-origin: left center;
-  will-change: transform;
+.portrait-loader.is-morphing .portrait-loader-disc {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.portrait-loader-img {
+  position: relative;
+  z-index: 2;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
 }
 
 .portrait-loader-pct {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #5C6069;
+  letter-spacing: 0.2em;
+  color: rgba(246, 246, 244, 0.72);
   font-variant-numeric: tabular-nums;
+  transition: opacity 0.22s ease, transform 0.24s ease;
 }
 
-@keyframes loader-face-in {
-  from {
-    opacity: 0;
-    transform: scale(0.86) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+.portrait-loader.is-morphing .portrait-loader-pct {
+  opacity: 0;
+  transform: translateY(10px);
 }
 </style>

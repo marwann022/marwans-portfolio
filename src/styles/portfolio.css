@@ -335,7 +335,11 @@ html { scroll-padding-top: 96px; background: var(--bg); color: var(--ink); }
   .page-shell { width: calc(100% - 48px); }
   .hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .hero-right { max-width: 480px; }
-  .deck-card { position: static; transform: none !important; }
+  .deck-card {
+    position: sticky;
+    top: calc(74px + var(--stack-index, 0) * 12px);
+    transform: scale(var(--stack-scale, 1));
+  }
   .deck-card-inner { grid-template-columns: 1fr; }
   .deck-info { border-left: 0; border-top: 1px solid var(--line); padding: 24px; }
   .deck-media { min-height: 240px; aspect-ratio: 16 / 10; }

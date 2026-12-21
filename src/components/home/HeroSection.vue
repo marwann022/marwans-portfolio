@@ -1,24 +1,51 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
+import { RouterLink } from 'vue-router';
 import { ArrowDown, ArrowUpRight } from 'lucide-vue-next';
 
+const stageRef = ref(null);
+const scrollP = ref(0);
 const tiltX = ref(0);
 const tiltY = ref(0);
-const scrollProgress = ref(0);
 let rafId = 0;
 
-function updateHeroScroll() {
+const reelItems = [
+  {
+    id: 'vactives',
+    title: 'VActives Agency',
+    tag: 'Live Vue 3 Website',
+    cover: '/covers/vactives.jpg',
+  },
+  {
+    id: 'goldera',
+    title: 'GolderaPharm CRM',
+    tag: '50+ Enterprise Screens',
+    cover: '/covers/goldera.jpg',
+  },
+  {
+    id: 'smartmeet',
+    title: 'SmartMeet AI',
+    tag: 'Product & Vue Build',
+    cover: '/covers/smartmeet.jpg',
+  },
+];
+
+function updateScroll() {
   rafId = 0;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scrollProgress.value = 0;
+    scrollP.value = 0;
     return;
   }
-  const y = window.scrollY || 0;
-  scrollProgress.value = Math.max(0, Math.min(1, y / 380));
+  const el = stageRef.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+  const raw = -rect.top / scrollable;
+  scrollP.value = Math.max(0, Math.min(1, raw));
 }
 
 function onScroll() {
-  if (!rafId) rafId = requestAnimationFrame(updateHeroScroll);
+  if (!rafId) rafId = requestAnimationFrame(updateScroll);
 }
 
 function onPortraitMove(e) {
@@ -42,93 +69,148 @@ function onPortraitLeave() {
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true });
-  updateHeroScroll();
+  window.addEventListener('resize', onScroll, { passive: true });
+  updateScroll();
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll);
+  window.removeEventListener('resize', onScroll);
   cancelAnimationFrame(rafId);
 });
 </script>
 
 <template>
+  <!-- Pinned Editorial Scroll Stage: Cover recedes into Z-depth as the dark Showcase Reel rises over it -->
   <section
-    class="poster-hero relative overflow-hidden border-b border-line bg-paper"
-    :style="{ '--hero-p': scrollProgress }"
+    ref="stageRef"
+    class="hero-scroll-stage relative border-b border-line bg-paper"
+    :style="{ '--p': scrollP }"
     aria-label="Introduction"
   >
-    <!-- Subtle Architectural Graph-Paper Grid -->
-    <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="hero-sticky-frame">
+      <!-- Subtle Architectural Graph-Paper Grid -->
+      <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <div class="page-shell relative z-10 min-h-[calc(100svh-132px)] sm:min-h-0 flex flex-col justify-center py-8 sm:py-14 md:py-20">
-      <div class="w-full max-w-[1160px] mx-auto">
-        <!-- Minimal Edge-Aligned Metadata -->
-        <div class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
-          <span>Product Designer · Vue 3</span>
-          <span class="text-accent">2026</span>
-        </div>
+      <!-- LAYER 1: Monumental PORTF[face]LIO Cover (Recedes smoothly into depth on scroll) -->
+      <div class="hero-cover-layer page-shell">
+        <div class="w-full max-w-[1160px] mx-auto">
+          <div class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
+            <span>Product Designer · Vue 3</span>
+            <span class="text-accent">2026</span>
+          </div>
 
-        <!-- Full-Width Monumental PORTF[Portrait]LIO Lockup with Scroll-Driven Split -->
-        <h1
-          class="poster-wordmark m-0 flex items-center justify-between sm:justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.048em]"
-          aria-label="Marwan Elgammal — Product Designer and Vue Engineer Portfolio"
-        >
-          <span class="word-left inline-block">PORTF</span>
-          <span
-            class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.01em] sm:mx-[0.02em] -my-[0.12em] shrink-0"
-            @pointermove="onPortraitMove"
-            @pointerleave="onPortraitLeave"
-            data-cursor="action"
+          <h1
+            class="poster-wordmark m-0 flex items-center justify-between sm:justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.048em]"
+            aria-label="Marwan Elgammal — Product Designer and Vue Engineer Portfolio"
           >
-            <img
-              src="/assets/marwan-portrait-2026.webp"
-              alt="Marwan Elgammal illustrated portrait"
-              data-hero-portrait
-              class="hero-portrait-img w-full h-full object-contain transition-transform duration-300 ease-out"
-              :style="{ transform: `perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)` }"
-              width="320"
-              height="320"
-              fetchpriority="high"
-            />
-          </span>
-          <span class="word-right inline-block">LIO</span>
-        </h1>
-
-        <!-- Single Razor-Sharp Punchline + Direct Actions (Zero Filler) -->
-        <div class="hero-lower mt-8 sm:mt-10 md:mt-12 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
-            Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
-          </p>
-
-          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <a
-              href="#projects"
+            <span>PORTF</span>
+            <span
+              class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.01em] sm:mx-[0.02em] -my-[0.12em] shrink-0"
+              @pointermove="onPortraitMove"
+              @pointerleave="onPortraitLeave"
               data-cursor="action"
-              class="inline-flex items-center justify-center gap-2 min-h-[50px] sm:min-h-[46px] px-4 sm:px-6 py-3 rounded-xl bg-accent text-paper font-semibold text-[14px] hover:bg-ink active:scale-[0.97] transition-all"
             >
-              <span>Selected Work</span>
-              <ArrowDown class="w-4 h-4 shrink-0" :stroke-width="2" />
-            </a>
+              <img
+                src="/assets/marwan-portrait-2026.webp"
+                alt="Marwan Elgammal illustrated portrait"
+                data-hero-portrait
+                class="hero-portrait-img w-full h-full object-contain transition-transform duration-300 ease-out"
+                :style="{ transform: `perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)` }"
+                width="320"
+                height="320"
+                fetchpriority="high"
+              />
+            </span>
+            <span>LIO</span>
+          </h1>
 
-            <a
-              href="/Marwan_Elgammal_CV.pdf"
-              download="Marwan_Elgammal_CV.pdf"
-              data-cursor="action"
-              class="group inline-flex items-center justify-center gap-1.5 min-h-[50px] sm:min-h-[46px] px-4 py-3 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.97]"
-            >
-              <span>Resume PDF</span>
-              <ArrowUpRight class="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
-            </a>
+          <div class="mt-7 sm:mt-10 pt-5 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
+              Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
+            </p>
+
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <a
+                href="#projects"
+                data-cursor="action"
+                class="inline-flex items-center justify-center gap-2 min-h-[50px] sm:min-h-[46px] px-4 sm:px-6 py-3 rounded-xl bg-accent text-paper font-semibold text-[14px] hover:bg-ink active:scale-[0.97] transition-all"
+              >
+                <span>Selected Work</span>
+                <ArrowDown class="w-4 h-4 shrink-0" :stroke-width="2" />
+              </a>
+
+              <a
+                href="/Marwan_Elgammal_CV.pdf"
+                download="Marwan_Elgammal_CV.pdf"
+                data-cursor="action"
+                class="group inline-flex items-center justify-center gap-1.5 min-h-[50px] sm:min-h-[46px] px-4 py-3 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.97]"
+              >
+                <span>Resume PDF</span>
+                <ArrowUpRight class="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-scroll-hint mt-8 sm:mt-10 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
+            <span>Scroll to reveal work</span>
+            <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
           </div>
         </div>
+      </div>
 
-        <!-- Subtle Scroll Cue (Fades out automatically on first scroll) -->
-        <div
-          class="hero-scroll-cue mt-10 sm:hidden flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted"
-          aria-hidden="true"
-        >
-          <span>Scroll to explore</span>
-          <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
+      <!-- LAYER 2: Rising Dark Showcase Reel Curtain (Scrubbed directly by scroll!) -->
+      <div class="hero-reel-layer page-shell">
+        <div class="hero-reel-card">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-paper/15">
+            <div>
+              <p class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-paper/60 m-0">
+                SHIPPED WORK SNAPSHOT
+              </p>
+              <h2 class="mt-1 text-[20px] sm:text-[26px] font-extrabold tracking-[-0.03em] text-paper m-0">
+                Real products, Figma to Vue 3
+              </h2>
+            </div>
+            <RouterLink
+              to="/projects"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-paper text-ink font-mono text-[11px] font-bold uppercase tracking-wider active:scale-95 transition-transform"
+              data-cursor="action"
+            >
+              <span>All 10</span>
+              <ArrowUpRight class="w-3.5 h-3.5" :stroke-width="2.2" />
+            </RouterLink>
+          </div>
+
+          <!-- Horizontal Snap Reel on Mobile / 3-Col Showcase on Desktop -->
+          <div class="hero-reel-grid mt-4 sm:mt-5">
+            <RouterLink
+              v-for="item in reelItems"
+              :key="item.id"
+              :to="`/projects/${item.id}`"
+              class="hero-reel-tile group"
+              data-cursor="view"
+              data-cursor-label="CASE"
+            >
+              <div class="aspect-[16/10] rounded-xl overflow-hidden bg-paper/10 border border-paper/10">
+                <img
+                  :src="item.cover"
+                  :alt="item.title"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[14px] sm:text-[15px] font-bold text-paper m-0 truncate">{{ item.title }}</p>
+                  <p class="font-mono text-[10px] sm:text-[11px] text-paper/60 m-0">{{ item.tag }}</p>
+                </div>
+                <span class="w-8 h-8 rounded-lg border border-paper/20 text-paper inline-flex items-center justify-center shrink-0">
+                  <ArrowUpRight class="w-3.5 h-3.5" :stroke-width="2" />
+                </span>
+              </div>
+            </RouterLink>
+          </div>
         </div>
       </div>
     </div>
@@ -136,6 +218,19 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.hero-scroll-stage {
+  height: 175svh;
+}
+
+.hero-sticky-frame {
+  position: sticky;
+  top: 60px;
+  height: calc(100svh - 60px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
 .poster-grid-bg {
   background-image:
     linear-gradient(to right, rgba(17, 18, 20, 0.055) 1px, transparent 1px),
@@ -145,37 +240,80 @@ onUnmounted(() => {
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 55%, transparent 100%);
 }
 
+/* Layer 1 recedes cleanly into Z-depth as scroll progress --p goes 0 -> 1 */
+.hero-cover-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-bottom: 56px;
+  transform:
+    scale(calc(1 - var(--p, 0) * 0.14))
+    translate3d(0, calc(var(--p, 0) * -42px), 0);
+  opacity: calc(1 - var(--p, 0) * 0.92);
+  will-change: transform, opacity;
+  pointer-events: auto;
+}
+
 .poster-wordmark {
-  font-size: clamp(46px, 14.3vw, 174px);
-}
-
-.word-left {
-  transform: translate3d(calc(var(--hero-p, 0) * -28px), 0, 0);
-  will-change: transform;
-}
-
-.word-right {
-  transform: translate3d(calc(var(--hero-p, 0) * 28px), 0, 0);
-  will-change: transform;
+  font-size: clamp(48px, 14.6vw, 176px);
 }
 
 .poster-o-portrait {
   width: 1.04em;
   height: 1.1em;
   filter: drop-shadow(0 10px 18px rgba(17, 18, 20, 0.1));
-  transform: scale(calc(1 + var(--hero-p, 0) * 0.12)) rotate(calc(var(--hero-p, 0) * 5deg));
-  will-change: transform;
 }
 
-.hero-lower {
-  transform: translate3d(0, calc(var(--hero-p, 0) * -14px), 0);
-  opacity: calc(1 - var(--hero-p, 0) * 0.35);
+.hero-scroll-hint {
+  opacity: calc(1 - var(--p, 0) * 4.5);
+}
+
+/* Layer 2: Rising Dark Showcase Reel scrubbed from bottom edge into full focus */
+.hero-reel-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 52px;
+  pointer-events: none;
+  transform:
+    translate3d(0, calc((1 - var(--p, 0)) * 96%), 0)
+    scale(calc(0.9 + var(--p, 0) * 0.1));
+  opacity: clamp(0, calc(var(--p, 0) * 1.85), 1);
   will-change: transform, opacity;
 }
 
-.hero-scroll-cue {
-  opacity: calc(1 - var(--hero-p, 0) * 4);
-  transition: opacity 0.2s ease;
+.hero-reel-card {
+  width: 100%;
+  max-width: 1160px;
+  background: #111214;
+  color: #F6F6F4;
+  border-radius: 24px;
+  padding: 20px 18px 22px;
+  box-shadow: 0 28px 64px rgba(17, 18, 20, 0.28);
+  border: 1px solid rgba(246, 246, 244, 0.12);
+  pointer-events: auto;
+}
+
+.hero-reel-grid {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.hero-reel-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-reel-tile {
+  flex: 0 0 78%;
+  scroll-snap-align: start;
+  text-decoration: none;
+  display: block;
 }
 
 /* Hide hero portrait while the loader is FLIP-morphing into its exact spot */
@@ -183,9 +321,55 @@ onUnmounted(() => {
   opacity: 0 !important;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
+  .hero-scroll-stage {
+    height: 165vh;
+  }
+  .hero-sticky-frame {
+    top: 72px;
+    height: calc(100vh - 72px);
+  }
+  .hero-cover-layer,
+  .hero-reel-layer {
+    padding-bottom: 0;
+  }
   .poster-wordmark {
-    font-size: clamp(62px, 12.2vw, 174px);
+    font-size: clamp(66px, 12.4vw, 176px);
+  }
+  .hero-reel-card {
+    padding: 32px 34px;
+  }
+  .hero-reel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    overflow: visible;
+  }
+  .hero-reel-tile {
+    flex: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-stage {
+    height: auto;
+  }
+  .hero-sticky-frame {
+    position: static;
+    height: auto;
+    display: block;
+    padding-block: 48px;
+  }
+  .hero-cover-layer {
+    transform: none !important;
+    opacity: 1 !important;
+    padding-bottom: 32px;
+  }
+  .hero-reel-layer {
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
+    padding-bottom: 0;
   }
 }
 </style>

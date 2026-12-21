@@ -27,7 +27,7 @@ useScrollFocus(() => cardRefs.value);
 
 function updateStackDepth() {
   rafId = 0;
-  if (window.innerWidth < 900 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     cardRefs.value.forEach((el) => {
       if (el) {
         el.style.setProperty('--stack-scale', '1');
@@ -37,15 +37,16 @@ function updateStackDepth() {
     return;
   }
   const vh = window.innerHeight;
+  const stickyZone = window.innerWidth < 768 ? 84 : 120;
   cardRefs.value.forEach((el, i) => {
     if (!el || i === items.length - 1) return;
     const nextEl = cardRefs.value[i + 1];
     if (!nextEl) return;
     const nextTop = nextEl.getBoundingClientRect().top;
-    // As the next card approaches the sticky zone (from vh down to 120px), gently scale this card down
-    const progress = Math.max(0, Math.min(1, (vh - nextTop) / (vh - 120)));
-    const scale = 1 - progress * 0.045;
-    const dim = progress * 0.14;
+    // As the next card rises over this card, smoothly scale & dim this card into depth
+    const progress = Math.max(0, Math.min(1, (vh - nextTop) / Math.max(1, vh - stickyZone)));
+    const scale = 1 - progress * (window.innerWidth < 768 ? 0.055 : 0.045);
+    const dim = progress * 0.16;
     el.style.setProperty('--stack-scale', scale.toFixed(4));
     el.style.setProperty('--stack-dim', dim.toFixed(3));
   });
