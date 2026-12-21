@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowLeft, ArrowRight, Plus, ZoomIn } from 'lucide-vue-next';
 import { archiveProjects, archiveKeys } from '@/data/gallery.js';
@@ -13,32 +13,58 @@ const project = computed(() =>
   Object.hasOwn(archiveProjects, props.slug) ? archiveProjects[props.slug] : null
 );
 const meta = computed(() => (project.value ? archivePresentation[project.value.id] : null));
+const hasStudioMockups = computed(() => Boolean(project.value?.studioMockups?.length));
 
 const expanded = ref(false);
 const activeGroup = ref('all');
 
+watch(
+  () => props.slug,
+  () => {
+    expanded.value = false;
+    activeGroup.value = hasStudioMockups.value ? 'mockups' : 'all';
+  },
+  { immediate: true }
+);
+
 const groups = computed(() => {
   if (!project.value) return [];
-  return (project.value.groups || [project.value]).map((group, index) => {
+  const baseGroups = (project.value.groups || [project.value]).map((group, index) => {
     const unique = new Map();
     [group.hero, ...(group.rows || []).flatMap((row) => row.items)]
       .filter(Boolean)
       .forEach((item) => unique.set(item.image, item));
     return {
       id: group.id || 'collection',
-      title: group.title?.replace(/^\d+\s*\/\s*/, '') || 'The collection',
+      title: group.title?.replace(/^\d+\s*\/\s*/, '') || 'Original Labels & Identity',
       items: [...unique.values()],
       index,
     };
   });
+
+  if (hasStudioMockups.value) {
+    return [
+      {
+        id: 'mockups',
+        title: 'Product Mockups',
+        items: project.value.studioMockups,
+        isMockupGrid: true,
+        index: -1,
+      },
+      ...baseGroups,
+    ];
+  }
+  return baseGroups;
 });
 
 const allImages = computed(() => groups.value.flatMap((group) => group.items));
-const filteredImages = computed(() =>
-  activeGroup.value === 'all'
-    ? allImages.value
-    : groups.value.find((group) => group.id === activeGroup.value)?.items || []
+const activeGroupObj = computed(() =>
+  groups.value.find((group) => group.id === activeGroup.value) || null
 );
+const filteredImages = computed(() =>
+  activeGroup.value === 'all' ? allImages.value : activeGroupObj.value?.items || []
+);
+const isMockupView = computed(() => Boolean(activeGroupObj.value?.isMockupGrid));
 const visibleImages = computed(() =>
   expanded.value ? filteredImages.value : filteredImages.value.slice(0, 9)
 );
@@ -95,14 +121,19 @@ const nextProject = computed(
             {{ project.summary }}
           </p>
           <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
-            {{ allImages.length }} Artworks
+            {{ filteredImages.length }} {{ isMockupView ? 'Product Mockups' : 'Artworks' }}
           </span>
         </div>
       </div>
     </section>
 
     <nav v-if="groups.length > 1" class="archive-filters" aria-label="Filter visual collection">
-      <button type="button" :aria-pressed="activeGroup === 'all'" @click="filterGroup('all')">
+      <button
+        v-if="!hasStudioMockups"
+        type="button"
+        :aria-pressed="activeGroup === 'all'"
+        @click="filterGroup('all')"
+      >
         All artwork
       </button>
       <button
@@ -116,7 +147,44 @@ const nextProject = computed(
       </button>
     </nav>
 
-    <section class="archive-art-grid" aria-label="Visual artwork collection">
+    <!-- Rich 2-Col Editorial Mockup Showcase (for Moon Product Mockups) -->
+    <section
+      v-if="isMockupView"
+      class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
+      aria-label="Product mockup showcase"
+    >
+      <figure
+        v-for="(item, index) in visibleImages"
+        :key="item.image"
+        class="m-0 group"
+        data-reveal
+      >
+        <button
+          type="button"
+          :aria-label="`Open image: ${item.title}`"
+          aria-haspopup="dialog"
+          class="relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border border-line bg-surface cursor-zoom-in p-0"
+          @click="showImage(index)"
+        >
+          <img
+            :src="item.image"
+            :alt="item.title"
+            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            :loading="index < 2 ? 'eager' : 'lazy'"
+            decoding="async"
+          />
+          <span class="archive-art-open" aria-hidden="true">
+            <ZoomIn class="w-3.5 h-3.5" :stroke-width="2" />
+          </span>
+        </button>
+        <figcaption class="mt-2.5 text-[13px] font-semibold text-ink">
+          {{ item.title }}
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Standard Artwork Collection Grid -->
+    <section v-else class="archive-art-grid" aria-label="Visual artwork collection">
       <figure v-for="(item, index) in visibleImages" :key="item.image" data-reveal>
         <button
           type="button"

@@ -74,12 +74,12 @@ function beginMorph(reducedMotion) {
     const fadeAnim = safeAnimate(
       rootRef.value,
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 380, easing: 'ease-out' }
+      { duration: 400, easing: 'ease-out' }
     );
     if (fadeAnim) {
       fadeAnim.onfinish = cleanup;
     } else {
-      schedule(cleanup, 400);
+      schedule(cleanup, 420);
     }
     return;
   }
@@ -193,25 +193,35 @@ function beginMorph(reducedMotion) {
 onMounted(() => {
   if (typeof window === 'undefined') return;
 
-  // Hand off seamlessly from static #boot-loader to reactive PageLoader
-  removeBootLoader();
+  // On home page reload without an anchor hash, reset scroll to top so PORTF[face]LIO is always in view for the morph
+  if (window.location.pathname === '/' && !window.location.hash) {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion ? 850 : 1250;
-  const start = performance.now();
+  const duration = reducedMotion ? 950 : 1200;
+  let start = null;
 
   // Failsafe so a backgrounded tab can never stay locked behind the loader
-  schedule(cleanup, 3600);
+  schedule(cleanup, 4000);
 
   function step(now) {
     if (finished) return;
+    if (start === null) {
+      start = now;
+      // Remove static #boot-loader only after PageLoader has painted its first frame
+      removeBootLoader();
+    }
     const t = Math.min(1, Math.max(0, (now - start) / duration));
     const eased = 1 - Math.pow(1 - t, 3);
     progress.value = Math.round(eased * 100);
     if (t < 1) {
       rafId = requestAnimationFrame(step);
     } else {
-      schedule(() => beginMorph(reducedMotion), 160);
+      schedule(() => beginMorph(reducedMotion), 180);
     }
   }
 
@@ -230,9 +240,14 @@ onUnmounted(() => {
       ref="rootRef"
       class="portrait-loader"
       :class="{ 'is-morphing': morphing }"
+      style="position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center;"
       aria-hidden="true"
     >
-      <div ref="curtainRef" class="portrait-loader-curtain"></div>
+      <div
+        ref="curtainRef"
+        class="portrait-loader-curtain"
+        style="position: absolute; inset: 0; background: #111214;"
+      ></div>
 
       <div class="portrait-loader-stage">
         <div ref="portraitWrapRef" class="portrait-loader-mover">
@@ -288,7 +303,7 @@ onUnmounted(() => {
 .portrait-loader {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 99999;
   display: grid;
   place-items: center;
   pointer-events: auto;

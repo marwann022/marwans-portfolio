@@ -200,6 +200,14 @@ export const gallery = [
     responsibilities: "Brand Identity · Logo System · Candle Jar Labels · Gift Box Packaging · Aroma Edition Colors",
     tools: ["Illustrator", "Photoshop", "Figma"],
     designDirection: "Frosted glass candle jars, warm paper textures, geometric crescent-flame typography, and distinct scent edition palettes.",
+    studioMockups: [
+      { image: "/covers/moon.jpg", title: "Signature Candle Trio — White Musk, Rose Vanilla & Berry" },
+      { image: "/Moon/mockups/berry-strawberry.jpg", title: "Berries & Strawberry — Frosted Glass Jar Editions" },
+      { image: "/Moon/mockups/white-musk-coconut.jpg", title: "White Musk & Coconut Vanilla — Spa Set & Packaging Box" },
+      { image: "/Moon/mockups/cinnamon-tropical.jpg", title: "Vanilla Cinnamon & Tropical Fruits — Lit Candle Showcase" },
+      { image: "/Moon/mockups/gift-box-unboxing.jpg", title: "Debossed Rigid Gift Box & Rose Vanilla Unboxing" },
+      { image: "/Moon/mock rose.png", title: "Rose Vanilla 120g Natural Wax Jar — In-Hand Scale" }
+    ],
     hero: {
       image: "/Moon/LOGO only.jpg",
       title: "Core Geometric Logo Mark & Brand Wordmark",
