@@ -9,6 +9,7 @@ const designTools = [
 ];
 
 const devTools = [
+  { id: 'react', name: 'React' },
   { id: 'vue', name: 'Vue.js' },
   { id: 'typescript', name: 'TypeScript' },
   { id: 'javascript', name: 'JavaScript' },
@@ -28,7 +29,7 @@ const devTools = [
       <div>
         <p class="section-kicker font-mono m-0">01 — ABOUT &amp; TOOLKIT</p>
         <h2 class="mt-1.5 text-[clamp(24px,3.2vw,36px)] font-extrabold tracking-[-0.035em] leading-[1.12] text-ink m-0">
-          Product craft, backed by Vue 3 engineering.
+          Product design craft, backed by UI development.
         </h2>
       </div>
       <p class="text-[15px] leading-[1.6] text-muted font-medium m-0">
@@ -110,8 +111,15 @@ const devTools = [
             <div v-for="copy in 2" :key="`v-${copy}`" class="marquee-group" :aria-hidden="copy > 1">
               <div v-for="tool in devTools" :key="`v-${copy}-${tool.id}`" class="tool-chip">
                 <span class="tool-icon" aria-hidden="true">
+                  <!-- React -->
+                  <svg v-if="tool.id === 'react'" viewBox="0 0 32 32" class="w-5 h-5" fill="none">
+                    <circle cx="16" cy="16" r="2.6" fill="#61DAFB"/>
+                    <ellipse cx="16" cy="16" rx="13" ry="5" stroke="#61DAFB" stroke-width="1.6"/>
+                    <ellipse cx="16" cy="16" rx="13" ry="5" stroke="#61DAFB" stroke-width="1.6" transform="rotate(60 16 16)"/>
+                    <ellipse cx="16" cy="16" rx="13" ry="5" stroke="#61DAFB" stroke-width="1.6" transform="rotate(120 16 16)"/>
+                  </svg>
                   <!-- Vue.js -->
-                  <svg v-if="tool.id === 'vue'" viewBox="0 0 32 28" class="w-5 h-4">
+                  <svg v-else-if="tool.id === 'vue'" viewBox="0 0 32 28" class="w-5 h-4">
                     <path fill="#41B883" d="M19.7 0L16 6.4 12.3 0H0l16 27.7L32 0z"/>
                     <path fill="#35495E" d="M19.7 0L16 6.4 12.3 0H6.4L16 16.6 25.6 0z"/>
                   </svg>

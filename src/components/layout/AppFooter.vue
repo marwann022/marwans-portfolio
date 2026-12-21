@@ -8,7 +8,7 @@ import { Mail, ArrowUpRight, Download } from "lucide-vue-next";
       <div class="footer-top">
         <div>
           <p class="footer-name">Marwan Ashraf Elgammal</p>
-          <p class="footer-role">Product &amp; UI/UX Designer · Frontend Engineer</p>
+          <p class="footer-role">Product Designer &amp; UI Developer</p>
         </div>
 
         <nav class="footer-links" aria-label="Footer Navigation">
@@ -33,7 +33,7 @@ import { Mail, ArrowUpRight, Download } from "lucide-vue-next";
 
       <div class="footer-bottom font-mono">
         <span>© 2026 MARWAN ELGAMMAL</span>
-        <span>ISMAILIA, EGYPT · VUE 3 / VITE</span>
+        <span>ISMAILIA, EGYPT · UI/UX &amp; FRONTEND</span>
       </div>
     </div>
   </footer>

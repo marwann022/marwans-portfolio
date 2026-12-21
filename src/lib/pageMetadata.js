@@ -38,9 +38,9 @@ export function getPageMetadata(path, siteUrl = defaultSiteUrl) {
   const project = normalizedPath.startsWith('/projects/') && Object.hasOwn(projects, slug) ? projects[slug] : null;
   const archive = normalizedPath.startsWith('/archive/') && Object.hasOwn(archiveProjects, slug) ? archiveProjects[slug] : null;
   const pages = {
-    '/': ['Marwan Ashraf Elgammal — Product & UI/UX Designer', 'Portfolio of Marwan Ashraf Elgammal, Product & UI/UX Designer with frontend experience specializing in SaaS systems, Vue 3 applications, and interaction design.'],
+    '/': ['Marwan Ashraf Elgammal — Product Designer & UI Developer', 'Portfolio of Marwan Ashraf Elgammal — Product Designer & UI Developer specializing in UI/UX design, SaaS design systems, and frontend development.'],
     '/projects': ['Selected Product Work & Case Studies — Marwan Ashraf Elgammal', 'Explore product design case studies, healthcare experiences, enterprise CRM systems, and visual identities.'],
-    '/contact': ['Contact & Primary Inbox — Marwan Ashraf Elgammal', 'Get in touch with Marwan Ashraf Elgammal for product design, design systems, or frontend development opportunities.']
+    '/contact': ['Contact & Primary Inbox — Marwan Ashraf Elgammal', 'Get in touch with Marwan Ashraf Elgammal for product design, design systems, or frontend UI development opportunities.']
   };
   const known = publicPaths.includes(normalizedPath);
   const shareCard = known ? shareCards[normalizedPath] : null;

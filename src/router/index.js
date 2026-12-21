@@ -9,8 +9,8 @@ const routes = [
     name: "home",
     component: HomeView,
     meta: {
-      title: "Marwan Ashraf Elgammal — Product & UI/UX Designer",
-      description: "Portfolio of Marwan Ashraf Elgammal, Product & UI/UX Designer with frontend experience specializing in SaaS systems, Vue 3 applications, and interaction design."
+      title: "Marwan Ashraf Elgammal — Product Designer & UI Developer",
+      description: "Portfolio of Marwan Ashraf Elgammal — Product Designer & UI Developer specializing in UI/UX design, SaaS design systems, and frontend development."
     }
   },
   {
@@ -36,7 +36,7 @@ const routes = [
     component: () => import("@/views/ContactView.vue"),
     meta: {
       title: "Contact & Primary Inbox — Marwan Ashraf Elgammal",
-      description: "Get in touch with Marwan Ashraf Elgammal for product design, design system architecture, or Vue 3 frontend development opportunities."
+      description: "Get in touch with Marwan Ashraf Elgammal for product design, design system architecture, or frontend UI development opportunities."
     }
   },
   {

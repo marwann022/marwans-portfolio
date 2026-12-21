@@ -13,7 +13,7 @@ const reelItems = [
   {
     id: 'vactives',
     title: 'VActives Agency',
-    tag: 'Live Vue 3 Website',
+    tag: 'Live B2B Website',
     cover: '/covers/vactives.jpg',
   },
   {
@@ -25,7 +25,7 @@ const reelItems = [
   {
     id: 'smartmeet',
     title: 'SmartMeet AI',
-    tag: 'Product & Vue Build',
+    tag: 'Product & UI Build',
     cover: '/covers/smartmeet.jpg',
   },
 ];
@@ -96,13 +96,13 @@ onUnmounted(() => {
       <div class="hero-cover-layer">
         <div class="hero-cover-inner">
           <div class="flex items-center justify-between gap-3 pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
-            <span>Product Designer · Vue 3</span>
+            <span>Product Designer · UI Developer</span>
             <span class="text-accent">2026</span>
           </div>
 
           <h1
             class="poster-wordmark m-0 flex items-center justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.045em]"
-            aria-label="Marwan Elgammal — Product Designer and Vue Engineer Portfolio"
+            aria-label="Marwan Elgammal — Product Designer and UI Developer Portfolio"
           >
             <span>PORTF</span>
             <span
@@ -128,10 +128,10 @@ onUnmounted(() => {
           <div class="mt-7 sm:mt-10 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
               <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
-                Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
+                Designing SaaS &amp; enterprise products — <span class="text-accent">from Figma to shipped UI.</span>
               </p>
               <p class="mt-2 text-[14px] sm:text-[15px] text-muted leading-[1.55] max-w-[480px] m-0">
-                Multi-role CRMs, healthcare workflows, and production design systems from Figma to clean frontend code.
+                Product &amp; UI/UX design paired with clean frontend development for CRMs, healthcare, and web apps.
               </p>
             </div>
 
@@ -173,7 +173,7 @@ onUnmounted(() => {
                 SHIPPED WORK SNAPSHOT
               </p>
               <h2 class="mt-1 text-[20px] sm:text-[26px] font-extrabold tracking-[-0.03em] text-paper m-0">
-                Real products, Figma to Vue 3
+                Real products, Figma to production
               </h2>
             </div>
             <RouterLink

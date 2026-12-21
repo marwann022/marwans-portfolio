@@ -31,7 +31,7 @@ async function copyEmail() {
             Have a role or product in mind?
           </h2>
           <p class="mt-3 text-[15px] leading-relaxed text-paper/75 max-w-[480px] m-0">
-            Open for Product Design &amp; Frontend Engineering roles, or select end-to-end builds from Figma to Vue 3.
+            Open for Product Design &amp; UI Development roles, or select end-to-end web builds from Figma to production.
           </p>
         </div>
 
