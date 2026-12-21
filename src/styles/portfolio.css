@@ -292,36 +292,171 @@ html { scroll-padding-top: 96px; background: var(--bg); color: var(--ink); }
 [data-reveal].reveal-ready { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
 [data-reveal].revealed, [data-reveal]:focus-within { opacity: 1; transform: none; }
 
-/* Responsive */
+/* Responsive & Mobile-Native Touch Ergonomics */
+@media (hover: none), (pointer: coarse) {
+  /* Never hide brand logos behind grayscale-until-hover on touch devices */
+  .identity-logo img {
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  /* Scroll-driven active card highlight (replaces hover on mobile) */
+  .deck-card[data-scroll-active="true"] .deck-card-inner,
+  .card-3d[data-scroll-active="true"] .work-card-link {
+    border-color: var(--accent);
+    box-shadow: 0 16px 36px rgba(28, 61, 90, 0.12);
+  }
+  .deck-card[data-scroll-active="true"] .deck-media img,
+  .card-3d[data-scroll-active="true"] .studio-cover-frame img {
+    transform: scale(1.025);
+  }
+  .deck-card[data-scroll-active="true"] .deck-cta-icon,
+  .card-3d[data-scroll-active="true"] .card-arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  /* Disable hover-only transforms on touch so cards don't stick after tap */
+  .deck-card-inner:hover,
+  .work-card-link:hover,
+  .archive-banner:hover,
+  .identity-row > a:hover {
+    transform: none;
+  }
+  .deck-card-inner:active,
+  .work-card-link:active,
+  .archive-banner:active,
+  .identity-row > a:active {
+    transform: scale(0.985);
+    transition: transform 0.12s ease;
+  }
+}
+
 @media (max-width: 1023px) {
-  .page-shell { width: calc(100% - 56px); }
+  .page-shell { width: calc(100% - 48px); }
   .hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .hero-right { max-width: 480px; }
   .deck-card { position: static; transform: none !important; }
   .deck-card-inner { grid-template-columns: 1fr; }
   .deck-info { border-left: 0; border-top: 1px solid var(--line); padding: 24px; }
-  .deck-media { min-height: 260px; }
+  .deck-media { min-height: 240px; aspect-ratio: 16 / 10; }
   .ledger-row { grid-template-columns: 36px 1fr; gap: 10px 14px; }
   .ledger-period { grid-column: 2; }
   .ledger-org, .ledger-detail { grid-column: 1 / -1; }
   .archive-art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
 @media (max-width: 767px) {
-  .page-shell { width: calc(100% - 36px); }
-  .header-inner { height: 64px; }
-  .section-head { flex-direction: column; align-items: start; gap: 12px; }
-  .hero-section { padding-top: 28px; padding-bottom: 40px; }
-  .hero-headline { font-size: clamp(32px, 8.8vw, 48px); }
-  .identity-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .work-grid { grid-template-columns: 1fr; gap: 20px; }
-  .work-filters, .case-nav { top: 64px; }
+  .page-shell { width: calc(100% - 32px); }
+  .header-inner { height: 60px; }
+  .section-head { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 24px; padding-bottom: 16px; }
+  .section-title { font-size: clamp(26px, 7vw, 34px); }
+
+  /* Mobile-Native Experience Cards instead of cramped desktop table */
+  .about-section { padding-block: 44px 52px; }
+  .ledger-table { background: transparent; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 12px; }
+  .ledger-row {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    grid-template-columns: 38px 1fr;
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .ledger-row:last-child { border-bottom: 1px solid var(--line); }
+  .ledger-period {
+    grid-column: 2;
+    justify-self: start;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+  .ledger-org { font-size: 17px; margin-top: 2px; }
+  .ledger-detail { font-size: 14.5px; line-height: 1.55; }
+
+  /* Mobile-Native Project Deck Cards */
+  .deck-section { padding-top: 44px; padding-bottom: 48px; }
+  .scroll-deck { gap: 20px; }
+  .deck-media { min-height: 0; aspect-ratio: 16 / 10; }
+  .deck-info { padding: 18px 18px 16px; gap: 14px; }
+  .deck-body h3 { font-size: 24px; }
+  .deck-tagline { font-size: 15px; }
+  .deck-summary { font-size: 14px; }
+  .deck-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding-top: 14px;
+  }
+  .deck-specs > div:last-child {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .deck-specs dd { font-size: 13px; }
+  .deck-cta {
+    min-height: 48px;
+    padding: 10px 14px;
+    margin-top: 2px;
+    border-top: 0;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 14px;
+  }
+  .deck-card[data-scroll-active="true"] .deck-cta {
+    background: rgba(28, 61, 90, 0.08);
+    color: var(--accent);
+  }
+  .archive-banner { padding: 18px; border-radius: 14px; }
+  .archive-banner strong { font-size: 15px; line-height: 1.35; display: block; }
+
+  /* Mobile-Native Brands Grid */
+  .identity-section { padding-block: 36px; }
+  .identity-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .identity-row > a { padding: 16px 12px; min-height: 112px; justify-content: center; }
+
+  /* Mobile-Native All Projects Index & Horizontal Filter Bar */
+  .work-index { padding-top: 24px; padding-bottom: 52px; }
+  .work-grid { grid-template-columns: 1fr; gap: 18px; }
+  .studio-cover-frame { height: auto; aspect-ratio: 16 / 10; }
+  .work-card-link { padding: 12px 12px 16px; }
+  .work-card-caption { padding: 14px 4px 2px; }
+  .work-card-caption h3 { font-size: 21px; }
+  .card-arrow { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 10px; }
+
+  .work-filters, .archive-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 12px 0;
+    margin: 12px 0 18px;
+  }
+  .work-filters::-webkit-scrollbar,
+  .archive-filters::-webkit-scrollbar { display: none; }
+  .work-filters button,
+  .archive-filters button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .work-filters, .case-nav { top: 60px; }
+  .work-bottom-note { flex-direction: column; align-items: start; gap: 10px; margin-top: 32px; }
+
+  /* Case Studies & Archive */
   .case-title-row { display: block; }
-  .case-title-row .pill-link { margin-top: 14px; }
-  .case-brief, .case-ownership, .decision-list, .screen-highlights { grid-template-columns: 1fr; gap: 20px; }
-  .next-case > a { grid-template-columns: 1fr 100px; gap: 16px; }
+  .case-title-row .pill-link { margin-top: 14px; width: 100%; }
+  .case-brief, .case-ownership, .decision-list, .screen-highlights { grid-template-columns: 1fr; gap: 18px; }
+  .next-case > a { grid-template-columns: 1fr; gap: 16px; }
   .footer-top, .footer-bottom { flex-direction: column; align-items: start; }
+  .footer-links { gap: 14px 18px; }
+  .footer-links a { min-height: 36px; }
   .archive-art-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .archive-art-grid button { height: 200px; }
+  .archive-art-grid button { height: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal].reveal-ready { opacity: 1; transform: none; }

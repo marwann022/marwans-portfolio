@@ -3,6 +3,7 @@ import { ref, watch, onErrorCaptured } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
+import MobileBottomNav from "@/components/layout/MobileBottomNav.vue";
 import BackToTop from "@/components/shared/BackToTop.vue";
 import PageLoader from "@/components/ui/PageLoader.vue";
 import RouteProgress from "@/components/shared/RouteProgress.vue";
@@ -25,7 +26,7 @@ function reloadPage() {
 </script>
 
 <template>
-  <div class="portfolio-app min-h-screen flex flex-col bg-paper text-ink font-sans">
+  <div class="portfolio-app min-h-screen flex flex-col bg-paper text-ink font-sans pb-[72px] md:pb-0">
     <CustomCursor />
     <RouteProgress />
     <PageLoader />
@@ -47,6 +48,7 @@ function reloadPage() {
       </router-view>
     </div>
     <AppFooter v-if="route.path !== '/contact'" />
+    <MobileBottomNav />
     <BackToTop />
   </div>
 </template>

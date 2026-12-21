@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router';
 import { ArrowUpRight } from 'lucide-vue-next';
 import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
 import { getStudioCover } from '@/data/studioCovers.js';
+import { useScrollFocus } from '@/composables/useScrollFocus.js';
 
 const props = defineProps({ project: { type: Object, required: true }, archive: Boolean, eager: Boolean });
 const look = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
@@ -13,6 +14,7 @@ const coverSrc = computed(() => {
 });
 
 const cardRef = ref(null);
+useScrollFocus(() => [cardRef.value]);
 
 function handleMove(event) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;

@@ -53,6 +53,19 @@
 }
 
 /* Reusable Tactile Button System */
+a, button, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .ui-btn {
   display: inline-flex;
   align-items: center;
@@ -78,29 +91,30 @@
   color: #FFFFFF;
   border: 1px solid #111214;
 }
-.ui-btn--primary:hover {
-  background: #1C3D5A;
-  border-color: #1C3D5A;
-  box-shadow: 0 8px 20px rgba(28, 61, 90, 0.16);
-}
-
 .ui-btn--secondary {
   background: #FFFFFF;
   color: #111214;
   border: 1px solid #D1D3CE;
 }
-.ui-btn--secondary:hover {
-  border-color: #111214;
-  background: #EFEFEC;
-}
-
 .ui-btn--ghost {
   background: transparent;
   color: #111214;
   border: 1px solid transparent;
 }
-.ui-btn--ghost:hover {
-  background: #EFEFEC;
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn--primary:hover {
+    background: #1C3D5A;
+    border-color: #1C3D5A;
+    box-shadow: 0 8px 20px rgba(28, 61, 90, 0.16);
+  }
+  .ui-btn--secondary:hover {
+    border-color: #111214;
+    background: #EFEFEC;
+  }
+  .ui-btn--ghost:hover {
+    background: #EFEFEC;
+  }
 }
 
 /* Tactile Press Feedback Across All Interactive Controls */

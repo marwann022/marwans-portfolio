@@ -247,7 +247,7 @@ onUnmounted(() => {
               type="button"
               data-cursor="action"
               @click="copyEmail"
-              class="group flex-1 min-w-[240px] px-4 py-3 rounded-xl border border-line bg-surface hover:border-ink transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]"
+              class="group flex-1 min-w-[240px] min-h-[52px] px-4 py-3 rounded-xl border border-line bg-surface hover:border-ink transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98]"
               aria-label="Copy email address marwanelgammal0@gmail.com"
             >
               <span class="font-mono text-[13px] sm:text-[14px] font-bold text-ink truncate">
@@ -257,7 +257,7 @@ onUnmounted(() => {
                 <Check v-if="copiedEmail" class="w-3.5 h-3.5" :stroke-width="2.5" />
                 <Copy v-else class="w-3.5 h-3.5" :stroke-width="2" />
                 <span>{{ copiedEmail ? "Copied" : "Copy" }}</span>
-                <kbd v-if="!copiedEmail" class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] rounded border border-line bg-surface-2 text-muted">C</kbd>
+                <kbd v-if="!copiedEmail" class="hidden lg:inline-block ml-1 px-1.5 py-0.5 text-[10px] rounded border border-line bg-surface-2 text-muted">C</kbd>
               </span>
             </button>
           </div>
@@ -317,7 +317,7 @@ onUnmounted(() => {
           <!-- Step 02: Timeline -->
           <div>
             <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-muted mb-3">02 / Timeline</span>
-            <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Expected timeline">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="radiogroup" aria-label="Expected timeline">
               <button
                 v-for="slot in timelines"
                 :key="slot"
@@ -326,7 +326,7 @@ onUnmounted(() => {
                 :aria-checked="selectedTimeline === slot"
                 data-cursor="action"
                 :class="[
-                  'px-3.5 py-2 rounded-lg text-[13px] font-semibold border transition-all cursor-pointer active:scale-[0.97]',
+                  'min-h-[46px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-[13.5px] sm:text-[13px] font-semibold border transition-all cursor-pointer active:scale-[0.97]',
                   selectedTimeline === slot
                     ? 'bg-accent text-paper border-accent'
                     : 'bg-surface text-ink border-line hover:border-line-strong'
@@ -349,7 +349,7 @@ onUnmounted(() => {
                   v-model="senderName"
                   type="text"
                   placeholder="Alex Morgan"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
+                  class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
                 />
               </label>
 
@@ -359,7 +359,7 @@ onUnmounted(() => {
                   v-model="senderOrg"
                   type="text"
                   placeholder="Acme Studio"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
+                  class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
                 />
               </label>
             </div>
@@ -370,7 +370,7 @@ onUnmounted(() => {
                 v-model="note"
                 rows="3"
                 :placeholder="activeIntent.placeholder"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors resize-none"
+                class="w-full px-3.5 py-3 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors resize-none"
               />
             </label>
           </div>
@@ -405,7 +405,7 @@ onUnmounted(() => {
             <a
               :href="mailtoHref"
               data-cursor="action"
-              class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-paper text-ink font-bold text-[14px] hover:bg-paper/90 active:scale-[0.98] transition-all"
+              class="flex-1 min-h-[50px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-paper text-ink font-bold text-[15px] sm:text-[14px] hover:bg-paper/90 active:scale-[0.98] transition-all"
             >
               <Send class="w-4 h-4" :stroke-width="2" />
               <span>Open in Mail App</span>
@@ -415,7 +415,7 @@ onUnmounted(() => {
               type="button"
               data-cursor="action"
               @click="copyBrief"
-              class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-paper/25 text-paper font-semibold text-[13px] hover:bg-paper/10 active:scale-[0.98] transition-all cursor-pointer"
+              class="min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-paper/25 text-paper font-semibold text-[14px] sm:text-[13px] hover:bg-paper/10 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Check v-if="copiedBrief" class="w-4 h-4" :stroke-width="2.2" />
               <Copy v-else class="w-4 h-4" :stroke-width="2" />
@@ -443,19 +443,22 @@ onUnmounted(() => {
             data-cursor="action"
             class="group py-5 md:py-6 flex flex-wrap items-center justify-between gap-4 transition-colors hover:bg-surface/80 px-2 -mx-2 rounded-xl"
           >
-            <div class="flex items-baseline gap-4 md:gap-6">
-              <span class="font-mono text-xs font-bold text-muted group-hover:text-accent transition-colors">{{ channel.num }}</span>
-              <span class="text-[clamp(22px,3vw,34px)] font-extrabold tracking-[-0.03em] text-ink group-hover:translate-x-1 transition-transform">
-                {{ channel.name }}
-              </span>
+            <div class="flex items-start sm:items-baseline gap-3.5 md:gap-6 min-w-0">
+              <span class="font-mono text-xs font-bold text-muted group-hover:text-accent transition-colors pt-1 sm:pt-0">{{ channel.num }}</span>
+              <div class="min-w-0">
+                <span class="block text-[22px] sm:text-[clamp(22px,3vw,34px)] font-extrabold tracking-[-0.03em] text-ink group-hover:translate-x-1 transition-transform leading-tight">
+                  {{ channel.name }}
+                </span>
+                <span class="block sm:hidden font-mono text-[11px] text-muted mt-0.5 truncate">{{ channel.handle }}</span>
+              </div>
             </div>
 
-            <div class="flex items-center gap-4 md:gap-8 ml-auto">
+            <div class="flex items-center gap-4 md:gap-8 ml-auto shrink-0">
               <div class="text-right hidden sm:block">
                 <span class="block font-mono text-xs font-bold text-ink">{{ channel.handle }}</span>
                 <span class="block text-xs text-muted">{{ channel.meta }}</span>
               </div>
-              <span class="w-10 h-10 rounded-xl border border-line bg-surface group-hover:bg-ink group-hover:text-paper group-hover:border-ink inline-flex items-center justify-center transition-all">
+              <span class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-line bg-surface group-hover:bg-ink group-hover:text-paper group-hover:border-ink inline-flex items-center justify-center transition-all">
                 <Download v-if="channel.download" class="w-4 h-4" :stroke-width="2" />
                 <ArrowUpRight v-else class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2" />
               </span>

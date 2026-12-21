@@ -231,8 +231,16 @@ const devTools = [
   animation: marquee-scroll-right 36s linear infinite;
 }
 
-.marquee-row:hover .marquee-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .marquee-row:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .tool-chip:hover {
+    border-color: #111214;
+    background: #FFFFFF;
+    transform: translateY(-1px);
+  }
 }
 
 .marquee-group {
@@ -246,7 +254,7 @@ const devTools = [
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.55rem 1rem;
+  padding: 0.6rem 1rem;
   border-radius: 10px;
   border: 1px solid #E2E3DF;
   background: #F6F6F4;
@@ -256,12 +264,6 @@ const devTools = [
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
-}
-
-.tool-chip:hover {
-  border-color: #111214;
-  background: #FFFFFF;
-  transform: translateY(-1px);
 }
 
 .tool-icon {

@@ -30,13 +30,13 @@ function onPortraitLeave() {
     <!-- Subtle Architectural Graph-Paper Grid -->
     <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <div class="page-shell relative z-10 pt-10 pb-12 md:pt-16 md:pb-16">
+    <div class="page-shell relative z-10 pt-6 pb-8 sm:pt-10 sm:pb-12 md:pt-16 md:pb-16">
       <!-- Centered Monumental Poster Lockup -->
       <div class="max-w-[1100px] mx-auto">
         <!-- Top Poster Metadata Bar (aligned tightly to PORTF ... LIO edges) -->
-        <div class="flex items-center justify-between gap-4 pb-2 md:pb-3 font-mono text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/80">
-          <span>Product Designer / Vue Engineer</span>
-          <span class="text-accent">2026</span>
+        <div class="flex items-center justify-between gap-3 pb-2 md:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink/80">
+          <span class="truncate">Product Designer / Vue Engineer</span>
+          <span class="text-accent shrink-0">2026</span>
         </div>
 
         <!-- Iconic PORTF[Portrait]LIO Display Wordmark -->
@@ -65,9 +65,9 @@ function onPortraitLeave() {
         </h1>
 
         <!-- Editorial Intro & Actions Row -->
-        <div class="mt-8 md:mt-10 pt-7 border-t border-line grid grid-cols-12 gap-y-6 gap-x-6 items-center">
+        <div class="mt-6 sm:mt-8 md:mt-10 pt-5 sm:pt-7 border-t border-line grid grid-cols-12 gap-y-5 sm:gap-y-6 gap-x-6 items-center">
           <div class="col-span-12 lg:col-span-7">
-            <p class="text-[clamp(18px,2.1vw,24px)] font-bold tracking-[-0.02em] leading-[1.35] text-ink m-0">
+            <p class="text-[19px] sm:text-[clamp(18px,2.1vw,24px)] font-bold tracking-[-0.02em] leading-[1.35] text-ink m-0">
               Hi, I’m <span class="text-accent">Marwan Elgammal</span> — bridging product design craft and Vue 3 frontend engineering.
             </p>
             <p class="mt-2 text-[15px] leading-[1.6] text-muted font-medium max-w-[560px] m-0">
@@ -75,41 +75,41 @@ function onPortraitLeave() {
             </p>
           </div>
 
-          <div class="col-span-12 lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-4">
+          <div class="col-span-12 lg:col-span-5 grid grid-cols-2 sm:flex sm:flex-wrap lg:justify-end items-center gap-2.5 sm:gap-4">
             <a
               href="#projects"
               data-cursor="action"
-              class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent text-paper font-semibold text-[14px] hover:bg-ink active:scale-[0.98] transition-all"
+              class="inline-flex items-center justify-center gap-2 min-h-[50px] sm:min-h-[46px] px-4 sm:px-6 py-3 rounded-xl bg-accent text-paper font-semibold text-[14px] hover:bg-ink active:scale-[0.97] transition-all"
             >
               <span>Selected Work</span>
-              <ArrowDown class="w-4 h-4" :stroke-width="2" />
+              <ArrowDown class="w-4 h-4 shrink-0" :stroke-width="2" />
             </a>
 
             <a
               href="/Marwan_Elgammal_CV.pdf"
               download="Marwan_Elgammal_CV.pdf"
               data-cursor="action"
-              class="group inline-flex items-center gap-1.5 px-4 py-3.5 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.98]"
+              class="group inline-flex items-center justify-center gap-1.5 min-h-[50px] sm:min-h-[46px] px-4 py-3 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.97]"
             >
               <span>Resume PDF</span>
-              <ArrowUpRight class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
+              <ArrowUpRight class="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
             </a>
           </div>
         </div>
 
         <!-- Bottom Crisp 3-Column Proof Strip -->
-        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="px-4 py-3.5 rounded-xl border border-line bg-surface/85 backdrop-blur-sm flex items-center justify-between">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Enterprise UX</span>
-            <span class="text-[14px] font-extrabold text-ink">50+ CRM Screens</span>
+        <div class="mt-6 sm:mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Enterprise UX</span>
+            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">50+ Screens</span>
           </div>
-          <div class="px-4 py-3.5 rounded-xl border border-line bg-surface/85 backdrop-blur-sm flex items-center justify-between">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Live Shipped</span>
-            <span class="text-[14px] font-extrabold text-ink">VActives · Vue 3</span>
+          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Live Shipped</span>
+            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">VActives · Vue</span>
           </div>
-          <div class="px-4 py-3.5 rounded-xl border border-line bg-surface/85 backdrop-blur-sm flex items-center justify-between">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Location</span>
-            <span class="text-[14px] font-extrabold text-ink">Ismailia · Remote</span>
+          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Location</span>
+            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">Ismailia · EG</span>
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@ function onPortraitLeave() {
 }
 
 .poster-wordmark {
-  font-size: clamp(46px, 11.4vw, 158px);
+  font-size: clamp(38px, 11.2vw, 158px);
 }
 
 .poster-o-portrait {

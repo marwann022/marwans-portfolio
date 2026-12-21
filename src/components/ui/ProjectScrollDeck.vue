@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router';
 import { ArrowUpRight, ArrowRight } from 'lucide-vue-next';
 import { flagshipProjects } from '@/data/projects.js';
 import { getPresentation } from '@/data/projectPresentation.js';
+import { useScrollFocus } from '@/composables/useScrollFocus.js';
 
 const studioCovers = {
   vactives: '/covers/vactives.jpg',
@@ -21,6 +22,8 @@ const items = flagshipProjects.map((project, index) => ({
 
 const cardRefs = ref([]);
 let rafId = 0;
+
+useScrollFocus(() => cardRefs.value);
 
 function updateStackDepth() {
   rafId = 0;

@@ -40,7 +40,7 @@ const studioCover = computed(() => getStudioCover(props.project.id) || look.valu
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
         <BaseButton
           v-if="project.liveUrl"
           :href="project.liveUrl"
@@ -48,6 +48,7 @@ const studioCover = computed(() => getStudioCover(props.project.id) || look.valu
           rel="noopener noreferrer"
           variant="primary"
           size="md"
+          class="w-full sm:w-auto min-h-[48px] sm:min-h-0"
         >
           <span>Visit Live Site</span>
           <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
@@ -56,6 +57,7 @@ const studioCover = computed(() => getStudioCover(props.project.id) || look.valu
           href="#project-screens"
           :variant="project.liveUrl ? 'secondary' : 'primary'"
           size="md"
+          class="w-full sm:w-auto min-h-[48px] sm:min-h-0"
         >
           <Layers class="w-4 h-4" :stroke-width="2" />
           <span>Jump to Designs ({{ look.screens.length }})</span>
@@ -64,36 +66,36 @@ const studioCover = computed(() => getStudioCover(props.project.id) || look.valu
     </div>
 
     <!-- 4-Column Recruiter Spec Strip -->
-    <dl class="mt-8 grid grid-cols-2 lg:grid-cols-4 border border-line rounded-xl bg-surface overflow-hidden m-0">
-      <div class="p-4 md:p-5 border-b lg:border-b-0 border-r border-line">
-        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Role</dt>
-        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.roleTitle }}</dd>
+    <dl class="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-4 border border-line rounded-xl bg-surface overflow-hidden m-0">
+      <div class="p-3.5 sm:p-4 md:p-5 border-b lg:border-b-0 border-r border-line">
+        <dt class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted">Role</dt>
+        <dd class="mt-1 text-[13.5px] sm:text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.roleTitle }}</dd>
       </div>
-      <div class="p-4 md:p-5 border-b lg:border-b-0 lg:border-r border-line">
-        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Status</dt>
-        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.stage }}</dd>
+      <div class="p-3.5 sm:p-4 md:p-5 border-b lg:border-b-0 lg:border-r border-line">
+        <dt class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted">Status</dt>
+        <dd class="mt-1 text-[13.5px] sm:text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.stage }}</dd>
       </div>
-      <div class="p-4 md:p-5 border-r border-line">
-        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Tools &amp; Stack</dt>
-        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.techStack }}</dd>
+      <div class="p-3.5 sm:p-4 md:p-5 border-r border-line">
+        <dt class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted">Tools &amp; Stack</dt>
+        <dd class="mt-1 text-[13.5px] sm:text-[14px] md:text-[15px] font-bold text-ink m-0">{{ project.meta.techStack }}</dd>
       </div>
-      <div class="p-4 md:p-5">
-        <dt class="font-mono text-[11px] uppercase tracking-wider text-muted">Screens Included</dt>
-        <dd class="mt-1.5 text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.screens.length }} UI Views</dd>
+      <div class="p-3.5 sm:p-4 md:p-5">
+        <dt class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted">Screens Included</dt>
+        <dd class="mt-1 text-[13.5px] sm:text-[14px] md:text-[15px] font-bold text-ink m-0">{{ look.screens.length }} UI Views</dd>
       </div>
     </dl>
 
     <!-- Studio Mockup Hero Visual -->
     <button
       type="button"
-      class="group relative mt-6 w-full block rounded-2xl overflow-hidden border border-line bg-surface-2 cursor-pointer text-left transition-all hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      class="group relative mt-5 sm:mt-6 w-full block rounded-2xl overflow-hidden border border-line bg-surface-2 cursor-pointer text-left transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       :aria-label="`Inspect ${project.name} full-resolution screens`"
       aria-haspopup="dialog"
       data-cursor="view"
       data-cursor-label="ZOOM"
       @click="$emit('preview', 0)"
     >
-      <div class="aspect-[16/9] w-full overflow-hidden">
+      <div class="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
         <img
           :src="studioCover"
           :alt="`${project.name} studio showcase`"
@@ -102,9 +104,10 @@ const studioCover = computed(() => getStudioCover(props.project.id) || look.valu
           decoding="async"
         />
       </div>
-      <span class="absolute bottom-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-ink/90 text-paper font-mono text-xs font-semibold backdrop-blur-sm transition-transform group-hover:-translate-y-0.5">
+      <span class="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-ink/90 text-paper font-mono text-[11px] sm:text-xs font-semibold backdrop-blur-sm">
         <Maximize2 class="w-3.5 h-3.5" :stroke-width="2" />
-        <span>Inspect UI Screens</span>
+        <span class="sm:hidden">Tap to Zoom</span>
+        <span class="hidden sm:inline">Inspect UI Screens</span>
       </span>
     </button>
   </section>

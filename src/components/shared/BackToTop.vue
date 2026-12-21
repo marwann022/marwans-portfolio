@@ -39,7 +39,7 @@ onUnmounted(() => {
       type="button"
       data-cursor="action"
       aria-label="Back to top of page"
-      class="fixed bottom-6 right-6 z-40 w-11 h-11 inline-flex items-center justify-center bg-ink text-paper rounded-xl shadow-md border border-ink hover:bg-accent hover:border-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent transition-all cursor-pointer group"
+      class="fixed bottom-[82px] right-4 md:bottom-6 md:right-6 z-40 w-12 h-12 md:w-11 md:h-11 inline-flex items-center justify-center bg-ink text-paper rounded-xl shadow-md border border-ink hover:bg-accent hover:border-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent transition-all cursor-pointer group"
     >
       <ArrowUp class="w-4 h-4 group-hover:-translate-y-0.5 transition-transform" :stroke-width="2.2" />
     </button>
