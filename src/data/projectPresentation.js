@@ -76,7 +76,7 @@ export const projectPresentation = {
 export function getPresentation(id) { return Object.hasOwn(projectPresentation, id) ? projectPresentation[id] : null; }
 export const workFilters = [{ id: 'all', label: 'All work' }, { id: 'product', label: 'Product design' }, { id: 'websites', label: 'Websites' }, { id: 'visual', label: 'Brand & visual' }];
 export const archivePresentation = {
-  ieee: { category: 'visual', type: 'Community & campaigns', role: 'Media direction', stage: 'Student leadership', cardHook: 'Event branding, social campaigns, and print assets for IEEE SCU.', color: '#c4d7ed', ink: '#123a64', cover: '/ieee/Branding/Free_Flag_Mockup_1.jpg' },
-  cela: { category: 'visual', type: 'Travel & advertising', role: 'Graphic design', stage: 'Brand campaigns', cardHook: 'Social media advertising and seasonal travel campaign visuals.', color: '#ebd9c8', ink: '#6b401d', cover: '/Cela/Dahab_22.jpg' },
-  moon: { category: 'visual', type: 'Fragrance identity', role: 'Brand & packaging', stage: 'Visual identity', cardHook: 'Packaging labels, logo direction, and product mockups.', color: '#d4c7ae', ink: '#4d3c22', cover: '/Moon/2.jpg' }
+  ieee: { category: 'visual', type: 'Brand identity system', role: 'Media Head & Brand Direction', stage: 'Student branch identity', cardHook: 'Complete brand guidelines, event passes, apparel, and campaign systems for IEEE SCU.', color: '#c4d7ed', ink: '#123a64', cover: '/covers/ieee.jpg' },
+  cela: { category: 'visual', type: 'Graphic & social design', role: 'Graphic Designer', stage: 'Advertising & campaigns', cardHook: 'Travel & lifestyle social media campaigns, editorial posters, and brand collateral.', color: '#ebd9c8', ink: '#6b401d', cover: '/covers/cela.jpg' },
+  moon: { category: 'visual', type: 'Scented candles branding', role: 'Brand & Packaging Design', stage: 'Candles & visual identity', cardHook: 'Scented candle packaging, custom logo system, aroma edition labels, and studio mockups.', color: '#d4c7ae', ink: '#4d3c22', cover: '/covers/moon.jpg' }
 };
