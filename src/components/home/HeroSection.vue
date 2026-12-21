@@ -36,6 +36,13 @@ function updateScroll() {
     scrollP.value = 0;
     return;
   }
+  if (
+    document.documentElement.classList.contains('is-loader-morphing') &&
+    !window.location.hash
+  ) {
+    scrollP.value = 0;
+    return;
+  }
   const el = stageRef.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();
@@ -95,7 +102,7 @@ onUnmounted(() => {
       <!-- LAYER 1: Monumental PORTF[face]LIO Cover (Recedes smoothly into depth on scroll) -->
       <div class="hero-cover-layer">
         <div class="hero-cover-inner">
-          <div class="flex items-center justify-between gap-3 pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
+          <div data-hero-intro style="--intro-delay: 0ms" class="flex items-center justify-between gap-3 pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
             <span>Product Designer · UI Developer</span>
             <span class="text-accent">2026</span>
           </div>
@@ -104,7 +111,7 @@ onUnmounted(() => {
             class="poster-wordmark m-0 flex items-center justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.045em]"
             aria-label="Marwan Elgammal — Product Designer and UI Developer Portfolio"
           >
-            <span>PORTF</span>
+            <span data-hero-intro style="--intro-delay: 60ms">PORTF</span>
             <span
               class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.015em] -my-[0.1em] shrink-0"
               @pointermove="onPortraitMove"
@@ -122,10 +129,10 @@ onUnmounted(() => {
                 fetchpriority="high"
               />
             </span>
-            <span>LIO</span>
+            <span data-hero-intro style="--intro-delay: 120ms">LIO</span>
           </h1>
 
-          <div class="mt-7 sm:mt-10 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div data-hero-intro style="--intro-delay: 200ms" class="mt-7 sm:mt-10 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
               <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
                 Designing SaaS &amp; enterprise products — <span class="text-accent">from Figma to shipped UI.</span>
@@ -157,9 +164,11 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="hero-scroll-hint mt-9 sm:mt-11 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
-            <span>Scroll to reveal work</span>
-            <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
+          <div data-hero-intro style="--intro-delay: 300ms">
+            <div class="hero-scroll-hint mt-9 sm:mt-11 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
+              <span>Scroll to reveal work</span>
+              <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
+            </div>
           </div>
         </div>
       </div>
@@ -328,9 +337,26 @@ onUnmounted(() => {
   display: block;
 }
 
-/* Hide hero portrait while the loader is FLIP-morphing into its exact spot */
-:global(html.is-loader-morphing) .hero-portrait-img {
+/* Hide hero portrait while the loader is FLIP-morphing into its exact spot.
+   The whole selector must live inside :global() — Vue drops anything after
+   a :global(...) prefix, which previously compiled to `html.is-loader-morphing
+   { opacity: 0 }` and hid the entire page (and the loader) during loading. */
+:global(html.is-loader-morphing .hero-portrait-img) {
   opacity: 0 !important;
+}
+
+/* Intro reveal: hero copy waits just below its resting spot while the loader is up,
+   then rises in (staggered via --intro-delay) as the curtain lifts. The portrait span
+   is deliberately excluded so the loader's FLIP target never moves. */
+[data-hero-intro] {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--intro-delay, 0ms),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--intro-delay, 0ms);
+}
+
+:global(html.is-loader-intro [data-hero-intro]) {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
 }
 
 @media (min-width: 768px) {

@@ -65,6 +65,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   async scrollBehavior(to, from, savedPosition) {
+    // On initial load/reload of the homepage without an anchor hash, start at the top
+    // instead of restoring history.state.scroll so the PageLoader portrait morph lands on the hero.
+    if (!from.matched.length && to.path === "/" && !to.hash) {
+      return { top: 0, left: 0, behavior: "instant" };
+    }
     // A plain page change needs no measurement, so it must not wait on the out-in transition.
     if (!savedPosition && !to.hash) return { top: 0 };
     if (!savedPosition && to.path === from.path && to.hash === from.hash) return false;

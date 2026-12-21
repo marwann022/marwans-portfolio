@@ -110,7 +110,7 @@ onUnmounted(() => {
         v-for="(item, idx) in items"
         :key="item.project.id"
         :ref="(el) => { if (el) cardRefs[idx] = el; }"
-        class="deck-card spotlight-surface"
+        class="deck-card"
         :style="{ '--stack-index': idx }"
         @pointermove="(e) => tiltCard(e, idx)"
         @pointerleave="() => resetTilt(idx)"
@@ -122,6 +122,7 @@ onUnmounted(() => {
           data-cursor="view"
           data-cursor-label="CASE"
         >
+          <span class="deck-spotlight" aria-hidden="true"></span>
           <div class="deck-media">
             <img
               :src="item.cover"
@@ -180,3 +181,28 @@ onUnmounted(() => {
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Keep spotlight in its own layer so .deck-card stays position: sticky
+   and .deck-card-inner::after keeps handling the stack-dimming overlay. */
+.deck-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(28, 61, 90, 0.11),
+    rgba(28, 61, 90, 0.03) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-spotlight {
+    display: none;
+  }
+}
+</style>

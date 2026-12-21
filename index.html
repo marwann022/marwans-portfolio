@@ -67,15 +67,17 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <!-- Instant 0ms Boot Curtain (handed off seamlessly to PageLoader.vue on mount) -->
+    <!-- Instant 0ms Boot Curtain: pixel-matches the first frame of PageLoader.vue, which replaces it on mount -->
     <div
       id="boot-loader"
       aria-hidden="true"
       style="position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:#111214;"
     >
-      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+      <div style="position:absolute;inset:0;background-image:linear-gradient(to right,rgba(246,246,244,0.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(246,246,244,0.045) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,#000 30%,transparent 100%);"></div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:40px;">
         <div style="position:relative;width:clamp(132px,34vw,176px);height:clamp(132px,34vw,176px);display:grid;place-items:center;">
-          <div style="position:absolute;inset:-4px;border-radius:999px;background:#F6F6F4;"></div>
+          <div style="position:absolute;inset:-20px;border-radius:999px;border:1.5px solid rgba(246,246,244,0.14);transform:scale(0.96);"></div>
+          <div style="position:absolute;inset:-4px;border-radius:999px;background:#F6F6F4;box-shadow:0 24px 60px rgba(0,0,0,0.35);"></div>
           <img
             src="/assets/marwan-portrait-2026.webp"
             alt=""
@@ -84,7 +86,7 @@
             style="position:relative;z-index:2;width:82%;height:82%;object-fit:contain;"
           />
         </div>
-        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.2em;color:rgba(246,246,244,0.78);">000%</span>
+        <div style="height:54px;"></div>
       </div>
     </div>
     <div id="app"></div>
