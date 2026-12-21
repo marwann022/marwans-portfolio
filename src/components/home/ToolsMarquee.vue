@@ -23,17 +23,17 @@ const devTools = [
 </script>
 
 <template>
-  <section class="tools-marquee-section" aria-label="Design and Development Tools" data-reveal>
-    <div class="page-shell mb-6 flex flex-wrap items-end justify-between gap-3">
+  <section class="tools-marquee-section" aria-label="Introduction and Toolkit" data-reveal>
+    <div class="page-shell mb-7 sm:mb-8 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-4 lg:gap-8 items-end">
       <div>
-        <p class="section-kicker font-mono m-0">02 — TOOLKIT &amp; STACK</p>
-        <h2 class="mt-1.5 text-[clamp(24px,3vw,34px)] font-extrabold tracking-[-0.03em] text-ink m-0">
-          Tools I build &amp; design with
+        <p class="section-kicker font-mono m-0">01 — ABOUT &amp; TOOLKIT</p>
+        <h2 class="mt-1.5 text-[clamp(24px,3.2vw,36px)] font-extrabold tracking-[-0.035em] leading-[1.12] text-ink m-0">
+          Product craft, backed by Vue 3 engineering.
         </h2>
       </div>
-      <span class="font-mono text-[11px] uppercase tracking-wider text-muted">
-        Design · Development
-      </span>
+      <p class="text-[15px] leading-[1.6] text-muted font-medium m-0">
+        I’m <strong class="text-ink font-bold">Marwan Elgammal</strong> — a Product &amp; UI/UX Designer with a Computer Engineering background, taking multi-role SaaS dashboards and web apps from Figma systems straight to shipped code.
+      </p>
     </div>
 
     <div class="marquee-stack">

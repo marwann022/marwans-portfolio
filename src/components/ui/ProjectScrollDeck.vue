@@ -91,7 +91,7 @@ onUnmounted(() => {
   <section id="projects" class="deck-section page-shell">
     <header class="section-head" data-reveal>
       <div>
-        <p class="section-kicker font-mono">03 — SELECTED WORK</p>
+        <p class="section-kicker font-mono">02 — SELECTED WORK</p>
         <h2 class="section-title">Featured Case Studies</h2>
       </div>
       <RouterLink to="/projects" class="inline-link" data-cursor="action">
