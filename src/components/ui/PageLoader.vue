@@ -25,6 +25,12 @@ if (typeof document !== 'undefined') {
   document.body.style.overflow = 'hidden';
 }
 
+function removeBootLoader() {
+  if (typeof document === 'undefined') return;
+  const boot = document.getElementById('boot-loader');
+  if (boot) boot.remove();
+}
+
 function schedule(fn, ms) {
   const id = window.setTimeout(fn, ms);
   timers.push(id);
@@ -37,6 +43,7 @@ function cleanup() {
   if (rafId) cancelAnimationFrame(rafId);
   timers.forEach((id) => window.clearTimeout(id));
   timers = [];
+  removeBootLoader();
   if (typeof document !== 'undefined') {
     document.documentElement.classList.remove('is-loader-morphing');
     document.body.style.overflow = '';
@@ -61,18 +68,18 @@ function beginMorph(reducedMotion) {
     document.body.style.overflow = '';
   }
 
-  // Respect Reduced Motion without hiding the loader completely: clean gentle fade-out
+  // Respect Reduced Motion without skipping the loader: calm fade-out
   if (reducedMotion) {
     document.documentElement.classList.remove('is-loader-morphing');
     const fadeAnim = safeAnimate(
       rootRef.value,
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 360, easing: 'ease-out' }
+      { duration: 380, easing: 'ease-out' }
     );
     if (fadeAnim) {
       fadeAnim.onfinish = cleanup;
     } else {
-      schedule(cleanup, 380);
+      schedule(cleanup, 400);
     }
     return;
   }
@@ -81,7 +88,7 @@ function beginMorph(reducedMotion) {
   const mover = portraitWrapRef.value;
   const img = portraitImgRef.value;
   const easing = 'cubic-bezier(0.76, 0, 0.24, 1)';
-  const morphDuration = 720;
+  const morphDuration = 760;
 
   // 1. Dissolve ring, disc, and percentage counter cleanly
   safeAnimate(
@@ -166,7 +173,6 @@ function beginMorph(reducedMotion) {
       schedule(finishLanding, morphDuration);
     }
   } else {
-    // Non-home route or scrolled past hero: glide portrait upward & fade cleanly
     document.documentElement.classList.remove('is-loader-morphing');
     const exitAnim = safeAnimate(
       mover,
@@ -187,22 +193,25 @@ function beginMorph(reducedMotion) {
 onMounted(() => {
   if (typeof window === 'undefined') return;
 
+  // Hand off seamlessly from static #boot-loader to reactive PageLoader
+  removeBootLoader();
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion ? 700 : 1100;
+  const duration = reducedMotion ? 850 : 1250;
   const start = performance.now();
 
-  // Failsafe so a backgrounded tab can never get stuck behind the loader
-  schedule(cleanup, 3400);
+  // Failsafe so a backgrounded tab can never stay locked behind the loader
+  schedule(cleanup, 3600);
 
   function step(now) {
     if (finished) return;
-    const t = Math.min(1, (now - start) / duration);
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
     const eased = 1 - Math.pow(1 - t, 3);
     progress.value = Math.round(eased * 100);
     if (t < 1) {
       rafId = requestAnimationFrame(step);
     } else {
-      schedule(() => beginMorph(reducedMotion), 150);
+      schedule(() => beginMorph(reducedMotion), 160);
     }
   }
 
@@ -223,13 +232,10 @@ onUnmounted(() => {
       :class="{ 'is-morphing': morphing }"
       aria-hidden="true"
     >
-      <!-- Deep Obsidian Curtain that lifts upward to reveal the hero -->
       <div ref="curtainRef" class="portrait-loader-curtain"></div>
 
-      <!-- Centered Portrait Stage (FLIP-morphs directly into PORTF[face]LIO) -->
       <div class="portrait-loader-stage">
         <div ref="portraitWrapRef" class="portrait-loader-mover">
-          <!-- Circular SVG Progress Ring around Marwan's Face -->
           <svg
             ref="ringRef"
             class="portrait-loader-ring"
@@ -256,7 +262,6 @@ onUnmounted(() => {
             />
           </svg>
 
-          <!-- Warm Paper Disc (dissolves during morph so the bare portrait lands cleanly in PORTF[O]LIO) -->
           <div ref="discRef" class="portrait-loader-disc"></div>
 
           <img
@@ -279,7 +284,7 @@ onUnmounted(() => {
   </Teleport>
 </template>
 
-<style scoped>
+<style>
 .portrait-loader {
   position: fixed;
   inset: 0;

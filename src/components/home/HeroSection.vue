@@ -93,20 +93,20 @@ onUnmounted(() => {
       <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
       <!-- LAYER 1: Monumental PORTF[face]LIO Cover (Recedes smoothly into depth on scroll) -->
-      <div class="hero-cover-layer page-shell">
-        <div class="w-full max-w-[1160px] mx-auto">
-          <div class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
+      <div class="hero-cover-layer">
+        <div class="hero-cover-inner">
+          <div class="flex items-center justify-between gap-3 pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
             <span>Product Designer · Vue 3</span>
             <span class="text-accent">2026</span>
           </div>
 
           <h1
-            class="poster-wordmark m-0 flex items-center justify-between sm:justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.048em]"
+            class="poster-wordmark m-0 flex items-center justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.045em]"
             aria-label="Marwan Elgammal — Product Designer and Vue Engineer Portfolio"
           >
             <span>PORTF</span>
             <span
-              class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.01em] sm:mx-[0.02em] -my-[0.12em] shrink-0"
+              class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.015em] -my-[0.1em] shrink-0"
               @pointermove="onPortraitMove"
               @pointerleave="onPortraitLeave"
               data-cursor="action"
@@ -125,12 +125,17 @@ onUnmounted(() => {
             <span>LIO</span>
           </h1>
 
-          <div class="mt-7 sm:mt-10 pt-5 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
-              Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
-            </p>
+          <div class="mt-7 sm:mt-10 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div>
+              <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
+                Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
+              </p>
+              <p class="mt-2 text-[14px] sm:text-[15px] text-muted leading-[1.55] max-w-[480px] m-0">
+                Multi-role CRMs, healthcare workflows, and production design systems from Figma to clean frontend code.
+              </p>
+            </div>
 
-            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div class="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
               <a
                 href="#projects"
                 data-cursor="action"
@@ -152,7 +157,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="hero-scroll-hint mt-8 sm:mt-10 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
+          <div class="hero-scroll-hint mt-9 sm:mt-11 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
             <span>Scroll to reveal work</span>
             <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
           </div>
@@ -160,7 +165,7 @@ onUnmounted(() => {
       </div>
 
       <!-- LAYER 2: Rising Dark Showcase Reel Curtain (Scrubbed directly by scroll!) -->
-      <div class="hero-reel-layer page-shell">
+      <div class="hero-reel-layer">
         <div class="hero-reel-card">
           <div class="flex items-center justify-between gap-3 pb-4 border-b border-paper/15">
             <div>
@@ -227,8 +232,9 @@ onUnmounted(() => {
   top: 60px;
   height: calc(100svh - 60px);
   overflow: hidden;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .poster-grid-bg {
@@ -245,7 +251,7 @@ onUnmounted(() => {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-bottom: 56px;
+  padding: 0 20px 64px;
   transform:
     scale(calc(1 - var(--p, 0) * 0.14))
     translate3d(0, calc(var(--p, 0) * -42px), 0);
@@ -254,13 +260,19 @@ onUnmounted(() => {
   pointer-events: auto;
 }
 
+.hero-cover-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
 .poster-wordmark {
-  font-size: clamp(48px, 14.6vw, 176px);
+  font-size: clamp(42px, 13.8vw, 176px);
 }
 
 .poster-o-portrait {
-  width: 1.04em;
-  height: 1.1em;
+  width: 1.08em;
+  height: 1.12em;
   filter: drop-shadow(0 10px 18px rgba(17, 18, 20, 0.1));
 }
 
@@ -276,7 +288,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 52px;
+  padding: 0 16px 64px;
   pointer-events: none;
   transform:
     translate3d(0, calc((1 - var(--p, 0)) * 96%), 0)
@@ -329,9 +341,11 @@ onUnmounted(() => {
     top: 72px;
     height: calc(100vh - 72px);
   }
-  .hero-cover-layer,
+  .hero-cover-layer {
+    padding: 0 48px;
+  }
   .hero-reel-layer {
-    padding-bottom: 0;
+    padding: 0 48px;
   }
   .poster-wordmark {
     font-size: clamp(66px, 12.4vw, 176px);

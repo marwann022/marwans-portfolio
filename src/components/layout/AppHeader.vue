@@ -42,16 +42,17 @@ const isContactActive = computed(() => route.path === "/contact");
       <MobileMenu :is-open="menuOpen" @close="closeMenu" />
 
       <div class="flex items-center gap-3">
-        <BaseButton
-          href="/Marwan_Elgammal_CV.pdf"
-          download="Marwan_Elgammal_CV.pdf"
-          variant="primary"
-          size="sm"
-          class="hidden md:inline-flex"
-        >
-          <Download class="w-3.5 h-3.5" :stroke-width="2" />
-          <span>Resume / CV</span>
-        </BaseButton>
+        <div class="hidden md:block">
+          <BaseButton
+            href="/Marwan_Elgammal_CV.pdf"
+            download="Marwan_Elgammal_CV.pdf"
+            variant="primary"
+            size="sm"
+          >
+            <Download class="w-3.5 h-3.5" :stroke-width="2" />
+            <span>Resume / CV</span>
+          </BaseButton>
+        </div>
 
         <button
           class="hidden max-md:inline-flex w-10 h-10 items-center justify-center rounded-lg border border-line bg-surface text-ink cursor-pointer"
