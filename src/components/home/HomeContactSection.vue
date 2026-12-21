@@ -2,17 +2,29 @@
 import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowUpRight, Copy, Check, Send } from 'lucide-vue-next';
+import { useMagnetic, useSpotlight } from '@/composables/useMotionPrimitives.js';
 
 const EMAIL = 'marwanelgammal0@gmail.com';
 const copied = ref(false);
+
+const cardRef = ref(null);
+const briefBtnRef = ref(null);
+const copyBtnRef = ref(null);
+
+const spotlight = useSpotlight(cardRef);
+const magBrief = useMagnetic(briefBtnRef, { strength: 0.2, maxOffset: 7 });
+const magCopy = useMagnetic(copyBtnRef, { strength: 0.2, maxOffset: 7 });
+
+let copyTimer = 0;
 
 async function copyEmail() {
   try {
     await navigator.clipboard.writeText(EMAIL);
     copied.value = true;
-    setTimeout(() => {
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
       copied.value = false;
-    }, 2200);
+    }, 2400);
   } catch {
     window.location.href = `mailto:${EMAIL}`;
   }
@@ -21,8 +33,13 @@ async function copyEmail() {
 
 <template>
   <section class="page-shell pb-16 sm:pb-20" aria-label="Contact" data-reveal>
-    <div class="rounded-2xl bg-ink text-paper border border-ink p-6 sm:p-10 md:p-12 overflow-hidden relative">
-      <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-end">
+    <div
+      ref="cardRef"
+      class="spotlight-surface spotlight-surface--dark rounded-2xl bg-ink text-paper border border-ink p-6 sm:p-10 md:p-12 overflow-hidden relative"
+      @pointermove="spotlight.onPointerMove"
+      @pointerleave="spotlight.onPointerLeave"
+    >
+      <div class="relative z-[4] grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-end">
         <div>
           <p class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-paper/60 m-0">
             04 — CONTACT
@@ -38,23 +55,37 @@ async function copyEmail() {
         <div class="flex flex-col gap-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <RouterLink
+              ref="briefBtnRef"
               to="/contact"
               data-cursor="action"
-              class="min-h-[52px] px-5 py-3 rounded-xl bg-paper text-ink font-bold text-[14px] inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+              class="motion-press min-h-[52px] px-5 py-3 rounded-xl bg-paper text-ink font-bold text-[14px] inline-flex items-center justify-center gap-2"
+              @pointermove="magBrief.onPointerMove"
+              @pointerleave="magBrief.onPointerLeave"
             >
               <Send class="w-4 h-4" :stroke-width="2" />
               <span>Start a Brief</span>
             </RouterLink>
 
+            <!-- 07 — Icon Morphing + 08 — Expanding State Feedback -->
             <button
+              ref="copyBtnRef"
               type="button"
               data-cursor="action"
-              class="min-h-[52px] px-5 py-3 rounded-xl border border-paper/25 bg-paper/5 text-paper font-semibold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all hover:bg-paper/10"
+              class="motion-press min-h-[52px] px-5 py-3 rounded-xl border text-[14px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              :class="copied
+                ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200'
+                : 'border-paper/25 bg-paper/5 text-paper hover:bg-paper/10'"
               @click="copyEmail"
+              @pointermove="magCopy.onPointerMove"
+              @pointerleave="magCopy.onPointerLeave"
             >
-              <Check v-if="copied" class="w-4 h-4" :stroke-width="2.4" />
-              <Copy v-else class="w-4 h-4" :stroke-width="2" />
-              <span>{{ copied ? 'Email Copied' : 'Copy Email' }}</span>
+              <span class="icon-morph-wrap w-4 h-4">
+                <Transition name="icon-morph" mode="out-in">
+                  <Check v-if="copied" key="check" class="w-4 h-4" :stroke-width="2.5" />
+                  <Copy v-else key="copy" class="w-4 h-4" :stroke-width="2" />
+                </Transition>
+              </span>
+              <span>{{ copied ? 'Copied to Clipboard' : 'Copy Email' }}</span>
             </button>
           </div>
 

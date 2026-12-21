@@ -6,7 +6,9 @@ import { archiveProjects, archiveKeys } from '@/data/gallery.js';
 import { archivePresentation } from '@/data/projectPresentation.js';
 import archivePreviews from '@/data/archivePreviews.json';
 import ImageLightboxModal from '@/components/shared/ImageLightboxModal.vue';
+import AnimatedNumber from '@/components/ui/AnimatedNumber.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
+import { useSlidingIndicator } from '@/composables/useMotionPrimitives.js';
 
 const props = defineProps({ slug: { type: String, required: true } });
 const project = computed(() =>
@@ -17,6 +19,8 @@ const hasStudioMockups = computed(() => Boolean(project.value?.studioMockups?.le
 
 const expanded = ref(false);
 const activeGroup = ref('all');
+const slideDirection = ref('slide-next');
+const filterNavRef = ref(null);
 
 watch(
   () => props.slug,
@@ -57,6 +61,13 @@ const groups = computed(() => {
   return baseGroups;
 });
 
+const tabOrder = computed(() => {
+  const ids = groups.value.map((g) => g.id);
+  return hasStudioMockups.value ? ids : ['all', ...ids];
+});
+
+const { indicatorStyle } = useSlidingIndicator(filterNavRef, () => `${props.slug}:${activeGroup.value}`);
+
 const allImages = computed(() => groups.value.flatMap((group) => group.items));
 const activeGroupObj = computed(() =>
   groups.value.find((group) => group.id === activeGroup.value) || null
@@ -79,6 +90,10 @@ function showImage(index) {
 }
 
 function filterGroup(id) {
+  if (id === activeGroup.value) return;
+  const oldIdx = tabOrder.value.indexOf(activeGroup.value);
+  const newIdx = tabOrder.value.indexOf(id);
+  slideDirection.value = newIdx >= oldIdx ? 'slide-next' : 'slide-prev';
   activeGroup.value = id;
   expanded.value = false;
 }
@@ -91,7 +106,7 @@ const nextProject = computed(
 <template>
   <main v-if="project && meta" class="archive-page page-shell" :style="{ '--project-color': meta.color }">
     <div class="case-breadcrumb">
-      <RouterLink to="/projects#brand-visual" class="inline-flex items-center gap-2">
+      <RouterLink to="/projects#brand-visual" class="inline-flex items-center gap-2 motion-press">
         <ArrowLeft class="w-4 h-4" :stroke-width="2" />
         <span>Brand &amp; Visual Design</span>
       </RouterLink>
@@ -121,16 +136,29 @@ const nextProject = computed(
             {{ project.summary }}
           </p>
           <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
-            {{ filteredImages.length }} {{ isMockupView ? 'Product Mockups' : 'Artworks' }}
+            <AnimatedNumber :value="filteredImages.length" /> {{ isMockupView ? 'Product Mockups' : 'Artworks' }}
           </span>
         </div>
       </div>
     </section>
 
-    <nav v-if="groups.length > 1" class="archive-filters" aria-label="Filter visual collection">
+    <!-- 02 — Sliding Tab Indicator Filter Bar -->
+    <nav
+      v-if="groups.length > 1"
+      ref="filterNavRef"
+      class="archive-tabs-bar relative inline-flex flex-wrap items-center gap-1 p-1 mb-7 rounded-xl border border-line bg-surface"
+      aria-label="Filter visual collection"
+    >
+      <span
+        class="sliding-indicator archive-tab-pill"
+        :style="indicatorStyle"
+        aria-hidden="true"
+      ></span>
       <button
         v-if="!hasStudioMockups"
         type="button"
+        data-tab-item
+        class="archive-tab-btn motion-press"
         :aria-pressed="activeGroup === 'all'"
         @click="filterGroup('all')"
       >
@@ -140,6 +168,8 @@ const nextProject = computed(
         v-for="group in groups"
         :key="group.id"
         type="button"
+        data-tab-item
+        class="archive-tab-btn motion-press"
         :aria-pressed="activeGroup === group.id"
         @click="filterGroup(group.id)"
       >
@@ -147,70 +177,76 @@ const nextProject = computed(
       </button>
     </nav>
 
-    <!-- Rich 2-Col Editorial Mockup Showcase (for Moon Product Mockups) -->
-    <section
-      v-if="isMockupView"
-      class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
-      aria-label="Product mockup showcase"
-    >
-      <figure
-        v-for="(item, index) in visibleImages"
-        :key="item.image"
-        class="m-0 group"
-        data-reveal
+    <!-- 09 — Direction-Aware Tab Content Slide -->
+    <Transition :name="slideDirection" mode="out-in">
+      <section
+        v-if="isMockupView"
+        :key="`mockups-${activeGroup}`"
+        class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
+        aria-label="Product mockup showcase"
       >
-        <button
-          type="button"
-          :aria-label="`Open image: ${item.title}`"
-          aria-haspopup="dialog"
-          class="relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border border-line bg-surface cursor-zoom-in p-0"
-          @click="showImage(index)"
+        <figure
+          v-for="(item, index) in visibleImages"
+          :key="item.image"
+          class="m-0 group"
         >
-          <img
-            :src="item.image"
-            :alt="item.title"
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            :loading="index < 2 ? 'eager' : 'lazy'"
-            decoding="async"
-          />
-          <span class="archive-art-open" aria-hidden="true">
-            <ZoomIn class="w-3.5 h-3.5" :stroke-width="2" />
-          </span>
-        </button>
-        <figcaption class="mt-2.5 text-[13px] font-semibold text-ink">
-          {{ item.title }}
-        </figcaption>
-      </figure>
-    </section>
+          <button
+            type="button"
+            :aria-label="`Open image: ${item.title}`"
+            aria-haspopup="dialog"
+            class="motion-press relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border border-line bg-surface cursor-zoom-in p-0"
+            @click="showImage(index)"
+          >
+            <img
+              :src="item.image"
+              :alt="item.title"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              :loading="index < 2 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
+            <span class="archive-art-open" aria-hidden="true">
+              <ZoomIn class="w-3.5 h-3.5" :stroke-width="2" />
+            </span>
+          </button>
+          <figcaption class="mt-2.5 text-[13px] font-semibold text-ink">
+            {{ item.title }}
+          </figcaption>
+        </figure>
+      </section>
 
-    <!-- Standard Artwork Collection Grid -->
-    <section v-else class="archive-art-grid" aria-label="Visual artwork collection">
-      <figure v-for="(item, index) in visibleImages" :key="item.image" data-reveal>
-        <button
-          type="button"
-          :aria-label="`Open image: ${item.title}`"
-          aria-haspopup="dialog"
-          class="group"
-          @click="showImage(index)"
-        >
-          <img
-            :src="archivePreviews[item.image] || item.image"
-            :alt="item.title"
-            :loading="index < 3 ? 'eager' : 'lazy'"
-            decoding="async"
-          />
-          <span class="archive-art-open" aria-hidden="true">
-            <ZoomIn class="w-3.5 h-3.5" :stroke-width="2" />
-          </span>
-        </button>
-        <figcaption>{{ item.title }}</figcaption>
-      </figure>
-    </section>
+      <section
+        v-else
+        :key="`art-${activeGroup}`"
+        class="archive-art-grid"
+        aria-label="Visual artwork collection"
+      >
+        <figure v-for="(item, index) in visibleImages" :key="item.image">
+          <button
+            type="button"
+            :aria-label="`Open image: ${item.title}`"
+            aria-haspopup="dialog"
+            class="group motion-press"
+            @click="showImage(index)"
+          >
+            <img
+              :src="archivePreviews[item.image] || item.image"
+              :alt="item.title"
+              :loading="index < 3 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
+            <span class="archive-art-open" aria-hidden="true">
+              <ZoomIn class="w-3.5 h-3.5" :stroke-width="2" />
+            </span>
+          </button>
+          <figcaption>{{ item.title }}</figcaption>
+        </figure>
+      </section>
+    </Transition>
 
     <button
       v-if="filteredImages.length > 9"
       type="button"
-      class="archive-show-more pill-link"
+      class="archive-show-more pill-link motion-press"
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
@@ -255,3 +291,29 @@ const nextProject = computed(
   </main>
   <NotFoundView v-else />
 </template>
+
+<style scoped>
+.archive-tab-pill {
+  border-radius: 9px;
+  background: var(--ink, #111214);
+  z-index: 0;
+}
+
+.archive-tab-btn {
+  position: relative;
+  z-index: 1;
+  padding: 8px 16px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted, #5C6069);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.archive-tab-btn[aria-pressed="true"] {
+  color: var(--paper, #F6F6F4);
+}
+</style>

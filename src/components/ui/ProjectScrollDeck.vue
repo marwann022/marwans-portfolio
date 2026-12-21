@@ -43,7 +43,6 @@ function updateStackDepth() {
     const nextEl = cardRefs.value[i + 1];
     if (!nextEl) return;
     const nextTop = nextEl.getBoundingClientRect().top;
-    // As the next card rises over this card, smoothly scale & dim this card into depth
     const progress = Math.max(0, Math.min(1, (vh - nextTop) / Math.max(1, vh - stickyZone)));
     const scale = 1 - progress * (window.innerWidth < 768 ? 0.055 : 0.045);
     const dim = progress * 0.16;
@@ -61,10 +60,15 @@ function tiltCard(e, idx) {
   const el = cardRefs.value[idx];
   if (!el) return;
   const r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width;
-  const py = (e.clientY - r.top) / r.height;
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  const px = x / r.width;
+  const py = y / r.height;
   el.style.setProperty('--tx', `${((0.5 - py) * 4).toFixed(2)}deg`);
   el.style.setProperty('--ty', `${((px - 0.5) * 5).toFixed(2)}deg`);
+  el.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+  el.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+  el.style.setProperty('--spot-opacity', '1');
 }
 
 function resetTilt(idx) {
@@ -72,6 +76,7 @@ function resetTilt(idx) {
   if (!el) return;
   el.style.setProperty('--tx', '0deg');
   el.style.setProperty('--ty', '0deg');
+  el.style.setProperty('--spot-opacity', '0');
 }
 
 onMounted(() => {
@@ -94,7 +99,7 @@ onUnmounted(() => {
         <p class="section-kicker font-mono">02 — SELECTED WORK</p>
         <h2 class="section-title">Featured Case Studies</h2>
       </div>
-      <RouterLink to="/projects" class="inline-link" data-cursor="action">
+      <RouterLink to="/projects" class="inline-link motion-press" data-cursor="action">
         <span>View all 10 projects</span>
         <ArrowRight class="w-4 h-4" :stroke-width="2" />
       </RouterLink>
@@ -105,7 +110,7 @@ onUnmounted(() => {
         v-for="(item, idx) in items"
         :key="item.project.id"
         :ref="(el) => { if (el) cardRefs[idx] = el; }"
-        class="deck-card"
+        class="deck-card spotlight-surface"
         :style="{ '--stack-index': idx }"
         @pointermove="(e) => tiltCard(e, idx)"
         @pointerleave="() => resetTilt(idx)"
@@ -165,7 +170,7 @@ onUnmounted(() => {
     </div>
 
     <div class="deck-footer" data-reveal>
-      <RouterLink to="/projects" class="archive-banner" data-cursor="action">
+      <RouterLink to="/projects" class="archive-banner motion-press" data-cursor="action">
         <div>
           <span class="font-mono archive-banner-kicker">FULL INDEX</span>
           <strong>Explore all 10 projects — Products, Websites &amp; Brand Systems</strong>

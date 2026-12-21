@@ -1,0 +1,205 @@
+/* ============================================================================
+   13 Motion Primitives — Same Design, Same Layout, Elevated Motion
+   ============================================================================ */
+
+:root {
+  --spring-snappy: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-press: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 01 — Tactile Button Press + 05 — Magnetic Offset */
+.ui-btn,
+.motion-press {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(1);
+  transition:
+    transform 0.22s var(--spring-press),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.ui-btn:active,
+.motion-press:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.955);
+  transition-duration: 0.08s;
+}
+
+/* 02 — Sliding Tab Indicator */
+.sliding-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s var(--spring-snappy),
+    width 0.34s var(--spring-smooth),
+    height 0.34s var(--spring-smooth),
+    opacity 0.2s ease;
+  will-change: transform, width;
+}
+
+/* 04 — Interruptible Expanding Card (CSS Grid Row Spring) */
+.expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s var(--spring-smooth),
+    opacity 0.26s ease;
+}
+
+.expand-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expand-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 06 — Mouse Spotlight Surface */
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(28, 61, 90, 0.11),
+    rgba(28, 61, 90, 0.03) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.spotlight-surface--dark::after {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(246, 246, 244, 0.14),
+    rgba(246, 246, 244, 0.04) 45%,
+    transparent 72%
+  );
+}
+
+/* 07 — Icon Morphing (Cross-fade + Spring Rotate/Scale) */
+.icon-morph-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+}
+
+.icon-morph-enter-active,
+.icon-morph-leave-active {
+  transition: transform 0.26s var(--spring-snappy), opacity 0.18s ease, filter 0.18s ease;
+}
+
+.icon-morph-enter-from {
+  opacity: 0;
+  transform: scale(0.55) rotate(-35deg);
+  filter: blur(2px);
+}
+
+.icon-morph-leave-to {
+  opacity: 0;
+  transform: scale(0.55) rotate(35deg);
+  filter: blur(2px);
+}
+
+/* 08 — Expanding Pill Button Label */
+.expand-btn-label {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.34s var(--spring-smooth),
+    opacity 0.22s ease,
+    margin 0.3s var(--spring-smooth);
+}
+
+.expand-btn-label > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.expand-btn:hover .expand-btn-label,
+.expand-btn:focus-visible .expand-btn-label,
+.expand-btn.is-expanded .expand-btn-label {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-left: 6px;
+}
+
+/* 09 — Direction-Aware Slide Transitions */
+.slide-next-enter-active,
+.slide-next-leave-active,
+.slide-prev-enter-active,
+.slide-prev-leave-active {
+  transition: transform 0.34s var(--spring-smooth), opacity 0.24s ease;
+}
+
+.slide-next-enter-from {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+}
+.slide-next-leave-to {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+}
+
+.slide-prev-enter-from {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+}
+.slide-prev-leave-to {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+}
+
+/* 10 — Animated FLIP Sorting & 11 — Drag & Drop Reflow */
+.flip-sort-move {
+  transition: transform 0.46s var(--spring-smooth);
+}
+
+.flip-sort-enter-active {
+  transition: transform 0.38s var(--spring-smooth), opacity 0.28s ease;
+}
+
+.flip-sort-leave-active {
+  transition: transform 0.26s ease, opacity 0.2s ease;
+  position: absolute;
+}
+
+.flip-sort-enter-from,
+.flip-sort-leave-to {
+  opacity: 0;
+  transform: scale(0.94) translate3d(0, 12px, 0);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn,
+  .motion-press,
+  .sliding-indicator,
+  .expand-panel,
+  .expand-btn-label,
+  .flip-sort-move {
+    transition-duration: 0.01ms !important;
+  }
+  .spotlight-surface::after {
+    display: none;
+  }
+}

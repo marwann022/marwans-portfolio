@@ -11,6 +11,7 @@ import "@fontsource/urbanist/latin-900.css";
 
 import "./styles/index.css";
 import "./styles/portfolio.css";
+import "./styles/motion.css";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";

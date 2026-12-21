@@ -21,10 +21,15 @@ function handleMove(event) {
   const el = cardRef.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();
-  const px = (event.clientX - rect.left) / rect.width;
-  const py = (event.clientY - rect.top) / rect.height;
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  const px = x / rect.width;
+  const py = y / rect.height;
   el.style.setProperty('--rx', `${((0.5 - py) * 6).toFixed(2)}deg`);
   el.style.setProperty('--ry', `${((px - 0.5) * 7).toFixed(2)}deg`);
+  el.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+  el.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+  el.style.setProperty('--spot-opacity', '1');
 }
 
 function handleLeave() {
@@ -32,6 +37,7 @@ function handleLeave() {
   if (!el) return;
   el.style.setProperty('--rx', '0deg');
   el.style.setProperty('--ry', '0deg');
+  el.style.setProperty('--spot-opacity', '0');
 }
 </script>
 
@@ -39,7 +45,7 @@ function handleLeave() {
   <article class="work-card" data-reveal>
     <div
       ref="cardRef"
-      class="card-3d"
+      class="card-3d spotlight-surface"
       @pointermove="handleMove"
       @pointerleave="handleLeave"
     >
