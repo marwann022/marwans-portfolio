@@ -11,20 +11,10 @@ import BaseButton from '@/components/ui/BaseButton.vue';
         <p class="section-kicker font-mono">01 — ABOUT ME</p>
         <h2 class="section-title">Engineering foundation, product design focus</h2>
       </div>
-      <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+      <div class="w-full sm:w-auto">
         <BaseButton to="/contact" variant="primary" size="md" class="w-full sm:w-auto min-h-[48px] sm:min-h-0">
-          <span>Contact me</span>
+          <span>Start a conversation</span>
           <ArrowRight class="w-4 h-4 shrink-0" :stroke-width="2" />
-        </BaseButton>
-        <BaseButton
-          href="/Marwan_Elgammal_CV.pdf"
-          download="Marwan_Elgammal_CV.pdf"
-          variant="secondary"
-          size="md"
-          class="w-full sm:w-auto min-h-[48px] sm:min-h-0"
-        >
-          <Download class="w-4 h-4 shrink-0" :stroke-width="2" />
-          <span>Full Resume</span>
         </BaseButton>
       </div>
     </header>

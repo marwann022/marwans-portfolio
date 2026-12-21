@@ -10,9 +10,6 @@ import {
   SearchCheck,
   MessageSquare,
   Send,
-  Clock,
-  MapPin,
-  Globe,
   FileText,
 } from "lucide-vue-next";
 import BaseButton from "@/components/ui/BaseButton.vue";
@@ -199,46 +196,21 @@ onUnmounted(() => {
 
 <template>
   <main class="min-h-[calc(100vh-76px)] bg-paper font-sans text-ink" id="contact">
-    <!-- Top Architectural Studio Telemetry Strip -->
-    <div class="border-b border-line bg-surface/70">
-      <div class="page-shell py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-wider text-muted">
-        <div class="flex items-center gap-4">
-          <span class="inline-flex items-center gap-1.5 text-ink font-semibold">
-            <MapPin class="w-3.5 h-3.5 text-accent" :stroke-width="2" />
-            Ismailia, Egypt
-          </span>
-          <span class="text-line-strong" aria-hidden="true">/</span>
-          <span class="inline-flex items-center gap-1.5">
-            <Clock class="w-3.5 h-3.5" :stroke-width="2" />
-            Local {{ cairoTime || "EET" }} EET
-          </span>
-        </div>
-        <div class="flex items-center gap-4">
-          <span class="inline-flex items-center gap-1.5">
-            <Globe class="w-3.5 h-3.5" :stroke-width="2" />
-            Remote &amp; Relocation Open
-          </span>
-          <span class="hidden sm:inline text-line-strong" aria-hidden="true">/</span>
-          <span class="hidden sm:inline text-ink font-semibold">Reply &lt; 24H</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-shell py-12 md:py-16 space-y-14 md:space-y-18">
+    <div class="page-shell py-7 sm:py-12 md:py-16 space-y-10 sm:space-y-14">
       <!-- Oversized Swiss Typographic Hero + 1-Click Email Bar -->
-      <section class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-end border-b border-line pb-10">
+      <section class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-8 items-end border-b border-line pb-8 sm:pb-10">
         <div>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted m-0">
-            DISPATCH DESK · DIRECT CONTACT
+          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-accent m-0">
+            DIRECT CONTACT
           </p>
-          <h1 class="mt-3 text-[clamp(40px,6vw,78px)] font-extrabold tracking-[-0.045em] leading-[0.98] text-ink m-0">
+          <h1 class="mt-2.5 text-[clamp(38px,6vw,78px)] font-extrabold tracking-[-0.045em] leading-[0.98] text-ink m-0">
             Start a sharp conversation.
           </h1>
         </div>
 
         <div class="space-y-3">
           <p class="text-[15px] leading-relaxed text-muted m-0">
-            Skip the generic contact form. Pick what you need below to compose a clean brief in seconds, or copy my email directly.
+            Pick a topic below to generate a ready-to-send brief, or copy my email directly.
           </p>
 
           <!-- Interactive Email Copy Strip -->
@@ -383,8 +355,8 @@ onUnmounted(() => {
               <FileText class="w-3.5 h-3.5" :stroke-width="2" />
               <span>Live Dispatch Preview</span>
             </div>
-            <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded border border-paper/20 text-paper/80">
-              Ready
+            <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded border border-paper/20 text-paper/85 tabular-nums">
+              {{ cairoTime ? `${cairoTime.slice(0, 5)} EET` : "EET" }} · &lt;24H
             </span>
           </div>
 

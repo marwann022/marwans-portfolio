@@ -58,8 +58,9 @@ function onLeave() { visible.value = false; }
 onMounted(() => {
   if (typeof window === 'undefined') return;
   const fine = window.matchMedia('(pointer: fine)').matches;
+  const wide = window.matchMedia('(min-width: 768px)').matches;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!fine || reduced) return;
+  if (!fine || !wide || reduced) return;
   enabled.value = true;
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onDown, { passive: true });

@@ -47,7 +47,7 @@ const isContactActive = computed(() => route.path === "/contact");
           download="Marwan_Elgammal_CV.pdf"
           variant="primary"
           size="sm"
-          class="hidden sm:inline-flex"
+          class="hidden md:inline-flex"
         >
           <Download class="w-3.5 h-3.5" :stroke-width="2" />
           <span>Resume / CV</span>

@@ -1,9 +1,25 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { ArrowDown, ArrowUpRight } from 'lucide-vue-next';
 
 const tiltX = ref(0);
 const tiltY = ref(0);
+const scrollProgress = ref(0);
+let rafId = 0;
+
+function updateHeroScroll() {
+  rafId = 0;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scrollProgress.value = 0;
+    return;
+  }
+  const y = window.scrollY || 0;
+  scrollProgress.value = Math.max(0, Math.min(1, y / 380));
+}
+
+function onScroll() {
+  if (!rafId) rafId = requestAnimationFrame(updateHeroScroll);
+}
 
 function onPortraitMove(e) {
   if (
@@ -23,30 +39,43 @@ function onPortraitLeave() {
   tiltX.value = 0;
   tiltY.value = 0;
 }
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateHeroScroll();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll);
+  cancelAnimationFrame(rafId);
+});
 </script>
 
 <template>
-  <section class="poster-hero relative overflow-hidden border-b border-line bg-paper" aria-label="Introduction">
+  <section
+    class="poster-hero relative overflow-hidden border-b border-line bg-paper"
+    :style="{ '--hero-p': scrollProgress }"
+    aria-label="Introduction"
+  >
     <!-- Subtle Architectural Graph-Paper Grid -->
     <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <div class="page-shell relative z-10 pt-6 pb-8 sm:pt-10 sm:pb-12 md:pt-16 md:pb-16">
-      <!-- Centered Monumental Poster Lockup -->
-      <div class="max-w-[1100px] mx-auto">
-        <!-- Top Poster Metadata Bar (aligned tightly to PORTF ... LIO edges) -->
-        <div class="flex items-center justify-between gap-3 pb-2 md:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink/80">
-          <span class="truncate">Product Designer / Vue Engineer</span>
-          <span class="text-accent shrink-0">2026</span>
+    <div class="page-shell relative z-10 min-h-[calc(100svh-132px)] sm:min-h-0 flex flex-col justify-center py-8 sm:py-14 md:py-20">
+      <div class="w-full max-w-[1160px] mx-auto">
+        <!-- Minimal Edge-Aligned Metadata -->
+        <div class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
+          <span>Product Designer · Vue 3</span>
+          <span class="text-accent">2026</span>
         </div>
 
-        <!-- Iconic PORTF[Portrait]LIO Display Wordmark -->
+        <!-- Full-Width Monumental PORTF[Portrait]LIO Lockup with Scroll-Driven Split -->
         <h1
-          class="poster-wordmark m-0 flex items-center justify-center select-none font-sans font-black uppercase text-ink leading-[0.88] tracking-[-0.045em]"
+          class="poster-wordmark m-0 flex items-center justify-between sm:justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.048em]"
           aria-label="Marwan Elgammal — Product Designer and Vue Engineer Portfolio"
         >
-          <span>PORTF</span>
+          <span class="word-left inline-block">PORTF</span>
           <span
-            class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.02em] -my-[0.12em] shrink-0"
+            class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.01em] sm:mx-[0.02em] -my-[0.12em] shrink-0"
             @pointermove="onPortraitMove"
             @pointerleave="onPortraitLeave"
             data-cursor="action"
@@ -54,28 +83,24 @@ function onPortraitLeave() {
             <img
               src="/assets/marwan-portrait-2026.webp"
               alt="Marwan Elgammal illustrated portrait"
-              class="w-full h-full object-contain transition-transform duration-300 ease-out"
+              data-hero-portrait
+              class="hero-portrait-img w-full h-full object-contain transition-transform duration-300 ease-out"
               :style="{ transform: `perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)` }"
               width="320"
               height="320"
               fetchpriority="high"
             />
           </span>
-          <span>LIO</span>
+          <span class="word-right inline-block">LIO</span>
         </h1>
 
-        <!-- Editorial Intro & Actions Row -->
-        <div class="mt-6 sm:mt-8 md:mt-10 pt-5 sm:pt-7 border-t border-line grid grid-cols-12 gap-y-5 sm:gap-y-6 gap-x-6 items-center">
-          <div class="col-span-12 lg:col-span-7">
-            <p class="text-[19px] sm:text-[clamp(18px,2.1vw,24px)] font-bold tracking-[-0.02em] leading-[1.35] text-ink m-0">
-              Hi, I’m <span class="text-accent">Marwan Elgammal</span> — bridging product design craft and Vue 3 frontend engineering.
-            </p>
-            <p class="mt-2 text-[15px] leading-[1.6] text-muted font-medium max-w-[560px] m-0">
-              Designing multi-role SaaS dashboards, enterprise CRMs, and high-clarity web apps built to ship cleanly from Figma to production.
-            </p>
-          </div>
+        <!-- Single Razor-Sharp Punchline + Direct Actions (Zero Filler) -->
+        <div class="hero-lower mt-8 sm:mt-10 md:mt-12 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
+            Designing SaaS &amp; enterprise products — <span class="text-accent">built to ship in Vue 3.</span>
+          </p>
 
-          <div class="col-span-12 lg:col-span-5 grid grid-cols-2 sm:flex sm:flex-wrap lg:justify-end items-center gap-2.5 sm:gap-4">
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0">
             <a
               href="#projects"
               data-cursor="action"
@@ -97,20 +122,13 @@ function onPortraitLeave() {
           </div>
         </div>
 
-        <!-- Bottom Crisp 3-Column Proof Strip -->
-        <div class="mt-6 sm:mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Enterprise UX</span>
-            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">50+ Screens</span>
-          </div>
-          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Live Shipped</span>
-            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">VActives · Vue</span>
-          </div>
-          <div class="px-3 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-line bg-surface/90 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-            <span class="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-wider text-muted">Location</span>
-            <span class="text-[13px] sm:text-[14px] font-extrabold text-ink leading-tight">Ismailia · EG</span>
-          </div>
+        <!-- Subtle Scroll Cue (Fades out automatically on first scroll) -->
+        <div
+          class="hero-scroll-cue mt-10 sm:hidden flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted"
+          aria-hidden="true"
+        >
+          <span>Scroll to explore</span>
+          <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
         </div>
       </div>
     </div>
@@ -128,12 +146,46 @@ function onPortraitLeave() {
 }
 
 .poster-wordmark {
-  font-size: clamp(38px, 11.2vw, 158px);
+  font-size: clamp(46px, 14.3vw, 174px);
+}
+
+.word-left {
+  transform: translate3d(calc(var(--hero-p, 0) * -28px), 0, 0);
+  will-change: transform;
+}
+
+.word-right {
+  transform: translate3d(calc(var(--hero-p, 0) * 28px), 0, 0);
+  will-change: transform;
 }
 
 .poster-o-portrait {
-  width: 1.02em;
-  height: 1.08em;
+  width: 1.04em;
+  height: 1.1em;
   filter: drop-shadow(0 10px 18px rgba(17, 18, 20, 0.1));
+  transform: scale(calc(1 + var(--hero-p, 0) * 0.12)) rotate(calc(var(--hero-p, 0) * 5deg));
+  will-change: transform;
+}
+
+.hero-lower {
+  transform: translate3d(0, calc(var(--hero-p, 0) * -14px), 0);
+  opacity: calc(1 - var(--hero-p, 0) * 0.35);
+  will-change: transform, opacity;
+}
+
+.hero-scroll-cue {
+  opacity: calc(1 - var(--hero-p, 0) * 4);
+  transition: opacity 0.2s ease;
+}
+
+/* Hide hero portrait while the loader is FLIP-morphing into its exact spot */
+:global(html.is-loader-morphing) .hero-portrait-img {
+  opacity: 0 !important;
+}
+
+@media (min-width: 640px) {
+  .poster-wordmark {
+    font-size: clamp(62px, 12.2vw, 174px);
+  }
 }
 </style>
