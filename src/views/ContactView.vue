@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import {
   Copy,
   Check,
@@ -11,102 +11,100 @@ import {
   MessageSquare,
   Send,
   FileText,
-} from "lucide-vue-next";
-import BaseButton from "@/components/ui/BaseButton.vue";
+  Mail,
+} from 'lucide-vue-next';
+import { contactDraftState, uiOverlayState } from '@/composables/useViewState.js';
+import { useI18n } from '@/i18n/index.js';
 
-const EMAIL = "marwanelgammal0@gmail.com";
+const { t, locale } = useI18n();
+const EMAIL = 'marwanelgammal0@gmail.com';
 
-// Live Cairo Studio Clock (EET / Africa/Cairo)
-const cairoTime = ref("");
+// Live Cairo local time (no hardcoded seasonal EET abbreviation or unverified response-time claim)
+const cairoTime = ref('');
 let clockTimer = null;
 
 function updateClock() {
   try {
-    cairoTime.value = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Cairo",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
+    cairoTime.value = new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-EG' : 'en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour: '2-digit',
+      minute: '2-digit',
       hour12: false,
     }).format(new Date());
   } catch {
-    cairoTime.value = new Date().toTimeString().slice(0, 8);
+    cairoTime.value = new Date().toTimeString().slice(0, 5);
   }
 }
 
-// Interactive Quick-Brief Composer state
-const intents = [
-  {
-    id: "role",
-    num: "01",
-    label: "Full-Time Role",
-    sub: "Product Designer / UI Developer",
-    icon: Briefcase,
-    subjectPrefix: "Role Opportunity",
-    placeholder: "e.g. Product Designer role on our SaaS platform team (remote / hybrid)...",
-  },
-  {
-    id: "project",
-    num: "02",
-    label: "Product / Web Build",
-    sub: "End-to-end UI/UX + Frontend",
-    icon: Layers,
-    subjectPrefix: "Project Inquiry",
-    placeholder: "e.g. Redesigning our B2B dashboard or launching a new marketing site...",
-  },
-  {
-    id: "audit",
-    num: "03",
-    label: "UX / UI Audit",
-    sub: "Product teardown & clarity sprint",
-    icon: SearchCheck,
-    subjectPrefix: "UX Audit Request",
-    placeholder: "e.g. Need a sharp audit of our onboarding flow and design system...",
-  },
-  {
-    id: "hello",
-    num: "04",
-    label: "Quick Conversation",
-    sub: "Collaboration or intro call",
-    icon: MessageSquare,
-    subjectPrefix: "Hello Marwan",
-    placeholder: "e.g. Would love to connect and discuss design systems or upcoming work...",
-  },
+const intentMeta = [
+  { id: 'role', num: '01', icon: Briefcase },
+  { id: 'project', num: '02', icon: Layers },
+  { id: 'audit', num: '03', icon: SearchCheck },
+  { id: 'hello', num: '04', icon: MessageSquare },
 ];
 
-const timelines = ["Immediate", "This Month", "Next Quarter", "Flexible"];
+const timelineIds = ['immediate', 'thisMonth', 'nextQuarter', 'flexible'];
 
-const selectedIntentId = ref("role");
-const selectedTimeline = ref("Immediate");
-const senderName = ref("");
-const senderOrg = ref("");
-const note = ref("");
-
-const activeIntent = computed(
-  () => intents.find((item) => item.id === selectedIntentId.value) || intents[0]
+const intents = computed(() =>
+  intentMeta.map((item) => {
+    const loc = t(`contact.intents.${item.id}`) || {};
+    return {
+      ...item,
+      label: loc.label || '',
+      sub: loc.sub || '',
+      subjectPrefix: loc.subjectPrefix || '',
+      placeholder: loc.placeholder || '',
+      defaultMessage: loc.defaultMessage || '',
+    };
+  })
 );
 
+const timelines = computed(() =>
+  timelineIds.map((id) => ({
+    id,
+    label: t(`contact.timelines.${id}`),
+  }))
+);
+
+const activeIntent = computed(
+  () => intents.value.find((item) => item.id === contactDraftState.selectedIntentId) || intents.value[0]
+);
+
+const activeTimelineObj = computed(
+  () => timelines.value.find((item) => item.id === contactDraftState.selectedTimeline) || null
+);
+
+function toggleTimeline(id) {
+  contactDraftState.selectedTimeline = contactDraftState.selectedTimeline === id ? '' : id;
+}
+
 const composedSubject = computed(() => {
-  const orgPart = senderOrg.value.trim() ? ` — ${senderOrg.value.trim()}` : "";
+  const orgPart = contactDraftState.senderOrg.trim() ? ` — ${contactDraftState.senderOrg.trim()}` : '';
   return `[${activeIntent.value.subjectPrefix}]${orgPart}`;
 });
 
 const composedBody = computed(() => {
-  const from = senderName.value.trim() || "A hiring manager / partner";
-  const org = senderOrg.value.trim() ? ` from ${senderOrg.value.trim()}` : "";
-  const message =
-    note.value.trim() ||
-    `I'd like to discuss a ${activeIntent.value.label.toLowerCase()} opportunity.`;
+  const message = contactDraftState.note.trim() || activeIntent.value.defaultMessage;
+  const lines = [
+    t('contact.emailGreeting'),
+    '',
+    message,
+    '',
+    `${t('contact.emailTopicLine')} ${activeIntent.value.label}`,
+  ];
 
-  return [
-    `Hi Marwan,`,
-    ``,
-    `${message}`,
-    ``,
-    `— Topic: ${activeIntent.value.label}`,
-    `— Timeline: ${selectedTimeline.value}`,
-    `— Sender: ${from}${org}`,
-  ].join("\n");
+  if (activeTimelineObj.value) {
+    lines.push(`${t('contact.emailTimelineLine')} ${activeTimelineObj.value.label}`);
+  }
+
+  const name = contactDraftState.senderName.trim();
+  const org = contactDraftState.senderOrg.trim();
+  if (name || org) {
+    const senderText = name && org ? `${name} (${org})` : name || org;
+    lines.push(`${t('contact.emailSenderLine')} ${senderText}`);
+  }
+
+  return lines.join('\n');
 });
 
 const mailtoHref = computed(() => {
@@ -115,7 +113,6 @@ const mailtoHref = computed(() => {
   return `mailto:${EMAIL}?subject=${subject}&body=${body}`;
 });
 
-// Copy states + Keyboard shortcut [C] to copy email
 const copiedEmail = ref(false);
 const copiedBrief = ref(false);
 const copyFailed = ref(false);
@@ -125,262 +122,303 @@ async function copyEmail() {
     await navigator.clipboard.writeText(EMAIL);
     copyFailed.value = false;
     copiedEmail.value = true;
-    setTimeout(() => {
+    window.setTimeout(() => {
       copiedEmail.value = false;
     }, 2400);
   } catch {
+    copiedEmail.value = false;
     copyFailed.value = true;
   }
 }
 
 async function copyBrief() {
   try {
-    await navigator.clipboard.writeText(`Subject: ${composedSubject.value}\n\n${composedBody.value}`);
+    await navigator.clipboard.writeText(`${composedSubject.value}\n\n${composedBody.value}`);
     copyFailed.value = false;
     copiedBrief.value = true;
-    setTimeout(() => {
+    window.setTimeout(() => {
       copiedBrief.value = false;
     }, 2400);
   } catch {
+    copiedBrief.value = false;
     copyFailed.value = true;
   }
 }
 
+function onInputFocus(event) {
+  uiOverlayState.inputFocused = true;
+  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    window.setTimeout(() => {
+      event.target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }, 180);
+  }
+}
+
+function onInputBlur() {
+  uiOverlayState.inputFocused = false;
+}
+
 function onKeyDown(e) {
-  const tag = e.target?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === "c" || e.key === "C") {
+  const target = e.target;
+  const tag = target?.tagName;
+  if (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target?.isContentEditable ||
+    uiOverlayState.modalOpen ||
+    document.querySelector('[role="dialog"]') ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey
+  ) {
+    return;
+  }
+  if (e.key === 'c' || e.key === 'C') {
     copyEmail();
   }
 }
 
-const directChannels = [
+const directChannels = computed(() => [
   {
-    num: "01",
-    name: "LinkedIn",
-    handle: "/in/marwan-ashraf-ibrahim",
-    meta: "Professional profile & messages",
-    href: "https://www.linkedin.com/in/marwan-ashraf-ibrahim/",
+    num: '01',
+    name: t('contact.channels.linkedin.name'),
+    handle: '/in/marwan-ashraf-ibrahim',
+    meta: t('contact.channels.linkedin.meta'),
+    href: 'https://www.linkedin.com/in/marwan-ashraf-ibrahim/',
     external: true,
   },
   {
-    num: "02",
-    name: "GitHub",
-    handle: "@marwann022",
-    meta: "Frontend UI, React & Vue code",
-    href: "https://github.com/marwann022",
+    num: '02',
+    name: t('contact.channels.github.name'),
+    handle: '@marwann022',
+    meta: t('contact.channels.github.meta'),
+    href: 'https://github.com/marwann022',
     external: true,
   },
   {
-    num: "03",
-    name: "Resume / CV",
-    handle: "PDF · Updated 2026",
-    meta: "Direct download for recruiters",
-    href: "/Marwan_Elgammal_CV.pdf",
-    download: "Marwan_Elgammal_CV.pdf",
+    num: '03',
+    name: t('contact.channels.resume.name'),
+    handle: t('contact.channels.resume.handle'),
+    meta: t('contact.channels.resume.meta'),
+    href: '/Marwan_Elgammal_CV.pdf',
+    download: 'Marwan_Elgammal_CV.pdf',
     external: false,
   },
-];
+]);
 
 onMounted(() => {
   updateClock();
-  clockTimer = setInterval(updateClock, 1000);
-  window.addEventListener("keydown", onKeyDown);
+  clockTimer = window.setInterval(updateClock, 30000);
+  window.addEventListener('keydown', onKeyDown);
 });
 
 onUnmounted(() => {
-  if (clockTimer) clearInterval(clockTimer);
-  window.removeEventListener("keydown", onKeyDown);
+  if (clockTimer) window.clearInterval(clockTimer);
+  window.removeEventListener('keydown', onKeyDown);
+  uiOverlayState.inputFocused = false;
 });
 </script>
 
 <template>
-  <main class="min-h-[calc(100vh-76px)] bg-paper font-sans text-ink" id="contact">
-    <div class="page-shell py-7 sm:py-12 md:py-16 space-y-10 sm:space-y-14">
-      <!-- Oversized Swiss Typographic Hero + 1-Click Email Bar -->
+  <main id="main-content" tabindex="-1" class="min-h-[calc(100vh-76px)] bg-paper font-sans text-ink">
+    <div id="contact" class="page-shell py-7 sm:py-12 md:py-16 space-y-10 sm:space-y-14">
       <section class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-8 items-end border-b border-line pb-8 sm:pb-10">
-        <div>
+        <div class="min-w-0">
           <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-accent m-0">
-            DIRECT CONTACT
+            {{ t('contact.kicker') }}
           </p>
-          <h1 class="mt-2.5 text-[clamp(38px,6vw,78px)] font-extrabold tracking-[-0.045em] leading-[0.98] text-ink m-0">
-            Start a sharp conversation.
+          <h1 class="mt-2.5 text-[clamp(34px,6vw,78px)] font-extrabold tracking-[-0.045em] leading-[1.04] text-ink m-0">
+            {{ t('contact.title') }}
           </h1>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-3 min-w-0">
           <p class="text-[15px] leading-relaxed text-muted m-0">
-            Pick a topic below to generate a ready-to-send brief, or copy my email directly.
+            {{ t('contact.intro') }}
           </p>
 
-          <!-- Interactive Email Copy Strip -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <button
-              type="button"
-              data-cursor="action"
-              @click="copyEmail"
-              class="group flex-1 min-w-[240px] min-h-[52px] px-4 py-3 rounded-xl border border-line bg-surface hover:border-ink transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.98]"
-              aria-label="Copy email address marwanelgammal0@gmail.com"
-            >
-              <span class="font-mono text-[13px] sm:text-[14px] font-bold text-ink truncate">
-                {{ EMAIL }}
-              </span>
-              <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider shrink-0" :class="copiedEmail ? 'text-accent' : 'text-muted group-hover:text-ink'">
-                <Check v-if="copiedEmail" class="w-3.5 h-3.5" :stroke-width="2.5" />
+          <div class="rounded-xl border border-line bg-surface p-3 space-y-2.5">
+            <div class="font-mono text-[13px] sm:text-[14px] font-bold text-ink break-all select-all">
+              <bdi dir="ltr">{{ EMAIL }}</bdi>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                :href="`mailto:${EMAIL}`"
+                data-cursor="action"
+                class="motion-press flex-1 min-w-[130px] min-h-[44px] px-3.5 py-2 rounded-lg bg-ink text-paper text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:opacity-90"
+              >
+                <Mail class="w-3.5 h-3.5 shrink-0" :stroke-width="2" />
+                <span>{{ t('contact.emailDirectly') }}</span>
+              </a>
+              <button
+                type="button"
+                data-cursor="action"
+                :aria-label="t('contact.copyEmailAria', { email: EMAIL })"
+                class="motion-press min-h-[44px] px-3.5 py-2 rounded-lg border border-line bg-surface-2 text-ink text-[13px] font-bold inline-flex items-center justify-center gap-1.5 hover:border-ink cursor-pointer"
+                @click="copyEmail"
+              >
+                <Check v-if="copiedEmail" class="w-3.5 h-3.5 text-accent" :stroke-width="2.5" />
                 <Copy v-else class="w-3.5 h-3.5" :stroke-width="2" />
-                <span>{{ copiedEmail ? "Copied" : "Copy" }}</span>
-                <kbd v-if="!copiedEmail" class="hidden lg:inline-block ml-1 px-1.5 py-0.5 text-[10px] rounded border border-line bg-surface-2 text-muted">C</kbd>
-              </span>
-            </button>
+                <span>{{ copiedEmail ? t('contact.copied') : t('contact.copy') }}</span>
+                <kbd v-if="!copiedEmail" class="hidden lg:inline-block ms-1 px-1.5 py-0.5 text-[10px] rounded border border-line bg-surface text-muted">C</kbd>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Interactive Quick-Brief Composer + Live Dispatch Preview -->
       <section class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-start">
-        <!-- Left: Interactive Controls -->
-        <div class="space-y-8">
-          <!-- Step 01: Intent Selector -->
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">01 / Select Topic</span>
+        <div class="space-y-8 min-w-0">
+          <fieldset class="border-0 p-0 m-0">
+            <legend class="w-full flex items-center justify-between mb-3 p-0">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">{{ t('contact.stepTopic') }}</span>
               <span class="font-mono text-[11px] text-accent font-semibold">{{ activeIntent.label }}</span>
-            </div>
+            </legend>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Inquiry topic">
-              <button
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" :aria-label="t('contact.topicGroupLabel')">
+              <label
                 v-for="item in intents"
                 :key="item.id"
-                type="button"
-                role="radio"
-                :aria-checked="selectedIntentId === item.id"
                 data-cursor="action"
                 :class="[
-                  'p-4 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.985] flex items-start gap-3.5',
-                  selectedIntentId === item.id
+                  'p-4 rounded-xl border text-start transition-all cursor-pointer active:scale-[0.985] flex items-start gap-3.5 focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2',
+                  contactDraftState.selectedIntentId === item.id
                     ? 'bg-ink text-paper border-ink shadow-sm'
                     : 'bg-surface text-ink border-line hover:border-line-strong hover:bg-surface-2/60'
                 ]"
-                @click="selectedIntentId = item.id"
               >
+                <input
+                  v-model="contactDraftState.selectedIntentId"
+                  type="radio"
+                  name="contact-topic"
+                  :value="item.id"
+                  class="sr-only"
+                />
                 <span
                   :class="[
                     'w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 border',
-                    selectedIntentId === item.id
+                    contactDraftState.selectedIntentId === item.id
                       ? 'bg-paper/10 border-paper/20 text-paper'
                       : 'bg-surface-2 border-line text-accent'
                   ]"
+                  aria-hidden="true"
                 >
                   <component :is="item.icon" class="w-4 h-4" :stroke-width="2" />
                 </span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
+                <span class="min-w-0 block">
+                  <span class="flex items-center gap-2">
                     <span class="font-mono text-[10px] opacity-60">{{ item.num }}</span>
                     <span class="text-[15px] font-bold leading-tight">{{ item.label }}</span>
-                  </div>
-                  <p :class="['text-[12px] mt-1 m-0 leading-snug', selectedIntentId === item.id ? 'text-paper/75' : 'text-muted']">
+                  </span>
+                  <span :class="['block text-[12px] mt-1 leading-snug', contactDraftState.selectedIntentId === item.id ? 'text-paper/75' : 'text-muted']">
                     {{ item.sub }}
-                  </p>
-                </div>
-              </button>
+                  </span>
+                </span>
+              </label>
             </div>
-          </div>
+          </fieldset>
 
-          <!-- Step 02: Timeline -->
           <div>
-            <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-muted mb-3">02 / Timeline</span>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="radiogroup" aria-label="Expected timeline">
+            <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-muted mb-3">{{ t('contact.stepTimeline') }}</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="group" :aria-label="t('contact.timelineGroupLabel')">
               <button
                 v-for="slot in timelines"
-                :key="slot"
+                :key="slot.id"
                 type="button"
-                role="radio"
-                :aria-checked="selectedTimeline === slot"
+                :aria-pressed="contactDraftState.selectedTimeline === slot.id"
                 data-cursor="action"
                 :class="[
-                  'min-h-[46px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-[13.5px] sm:text-[13px] font-semibold border transition-all cursor-pointer active:scale-[0.97]',
-                  selectedTimeline === slot
+                  'min-h-[46px] sm:min-h-[42px] px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-[13.5px] sm:text-[13px] font-semibold border transition-all cursor-pointer active:scale-[0.97]',
+                  contactDraftState.selectedTimeline === slot.id
                     ? 'bg-accent text-paper border-accent'
                     : 'bg-surface text-ink border-line hover:border-line-strong'
                 ]"
-                @click="selectedTimeline = slot"
+                @click="toggleTimeline(slot.id)"
               >
-                {{ slot }}
+                {{ slot.label }}
               </button>
             </div>
           </div>
 
-          <!-- Step 03: Optional Context Inputs -->
           <div class="space-y-4">
-            <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-muted">03 / Quick Context (Optional)</span>
+            <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-muted">{{ t('contact.stepContext') }}</span>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label class="block">
-                <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Your Name</span>
+                <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">{{ t('contact.yourName') }}</span>
                 <input
-                  v-model="senderName"
+                  v-model="contactDraftState.senderName"
                   type="text"
-                  placeholder="Alex Morgan"
+                  autocomplete="name"
+                  :placeholder="t('contact.namePlaceholder')"
                   class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
+                  @focus="onInputFocus"
+                  @blur="onInputBlur"
                 />
               </label>
 
               <label class="block">
-                <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Company / Team</span>
+                <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">{{ t('contact.companyTeam') }}</span>
                 <input
-                  v-model="senderOrg"
+                  v-model="contactDraftState.senderOrg"
                   type="text"
-                  placeholder="Acme Studio"
+                  autocomplete="organization"
+                  :placeholder="t('contact.companyPlaceholder')"
                   class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors"
+                  @focus="onInputFocus"
+                  @blur="onInputBlur"
                 />
               </label>
             </div>
 
             <label class="block">
-              <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">One-Line Note</span>
+              <span class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">{{ t('contact.oneLineNote') }}</span>
               <textarea
-                v-model="note"
+                v-model="contactDraftState.note"
                 rows="3"
                 :placeholder="activeIntent.placeholder"
                 class="w-full px-3.5 py-3 rounded-xl border border-line bg-surface text-[16px] md:text-[14px] font-medium text-ink placeholder:text-muted/60 focus:outline-none focus:border-ink transition-colors resize-none"
+                @focus="onInputFocus"
+                @blur="onInputBlur"
               />
             </label>
           </div>
         </div>
 
-        <!-- Right: Live Composed Dispatch Card -->
-        <aside class="rounded-2xl border border-ink bg-ink text-paper p-6 md:p-7 space-y-5 lg:sticky lg:top-24">
-          <div class="flex items-center justify-between border-b border-paper/15 pb-4">
-            <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-paper/70">
+        <aside class="min-w-0 rounded-2xl border border-ink bg-ink text-paper p-5 sm:p-6 md:p-7 space-y-5 lg:sticky lg:top-24">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-paper/15 pb-4">
+            <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-paper/75">
               <FileText class="w-3.5 h-3.5" :stroke-width="2" />
-              <span>Live Dispatch Preview</span>
+              <span>{{ t('contact.previewTitle') }}</span>
             </div>
-            <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded border border-paper/20 text-paper/85 tabular-nums">
-              {{ cairoTime ? `${cairoTime.slice(0, 5)} EET` : "EET" }} · &lt;24H
+            <span v-if="cairoTime" class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded border border-paper/20 text-paper/85 tabular-nums">
+              {{ t('contact.localTimePrefix') }} · <bdi dir="ltr">{{ cairoTime }}</bdi>
             </span>
           </div>
 
-          <div class="space-y-3 font-mono text-[12px]">
-            <div class="flex items-baseline gap-2">
-              <span class="text-paper/50 shrink-0">TO:</span>
-              <span class="text-paper font-semibold truncate">{{ EMAIL }}</span>
+          <div class="space-y-3 font-mono text-[12px] min-w-0">
+            <div class="flex items-baseline gap-2 min-w-0">
+              <span class="text-paper/50 shrink-0">{{ t('contact.toLabel') }}</span>
+              <span class="text-paper font-semibold preview-wrap"><bdi dir="ltr">{{ EMAIL }}</bdi></span>
             </div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-paper/50 shrink-0">SUBJ:</span>
-              <span class="text-paper font-semibold">{{ composedSubject }}</span>
+            <div class="flex items-baseline gap-2 min-w-0">
+              <span class="text-paper/50 shrink-0">{{ t('contact.subjLabel') }}</span>
+              <span class="text-paper font-semibold preview-wrap">{{ composedSubject }}</span>
             </div>
           </div>
 
-          <pre class="p-4 rounded-xl bg-paper/[0.06] border border-paper/10 font-mono text-[12px] leading-relaxed text-paper/90 whitespace-pre-wrap break-words m-0">{{ composedBody }}</pre>
+          <pre class="p-4 rounded-xl bg-paper/[0.06] border border-paper/10 font-mono text-[12px] leading-relaxed text-paper/90 whitespace-pre-wrap preview-wrap m-0">{{ composedBody }}</pre>
 
           <div class="flex flex-col sm:flex-row gap-3 pt-1">
             <a
               :href="mailtoHref"
               data-cursor="action"
+              data-primary-action="true"
               class="flex-1 min-h-[50px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-paper text-ink font-bold text-[15px] sm:text-[14px] hover:bg-paper/90 active:scale-[0.98] transition-all"
             >
-              <Send class="w-4 h-4" :stroke-width="2" />
-              <span>Open in Mail App</span>
+              <Send class="w-4 h-4 rtl-flip" :stroke-width="2" />
+              <span>{{ t('contact.openMailApp') }}</span>
             </a>
 
             <button
@@ -391,23 +429,22 @@ onUnmounted(() => {
             >
               <Check v-if="copiedBrief" class="w-4 h-4" :stroke-width="2.2" />
               <Copy v-else class="w-4 h-4" :stroke-width="2" />
-              <span>{{ copiedBrief ? "Brief Copied" : "Copy Brief" }}</span>
+              <span>{{ copiedBrief ? t('contact.briefCopied') : t('contact.copyBrief') }}</span>
             </button>
           </div>
         </aside>
       </section>
 
-      <!-- Oversized Swiss Direct Channels Index -->
       <section class="pt-4">
         <div class="flex items-center justify-between border-b border-line pb-3 mb-2">
-          <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">DIRECT CHANNELS</span>
-          <span class="font-mono text-[11px] text-muted">03 LINKS</span>
+          <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">{{ t('contact.directChannels') }}</span>
+          <span class="font-mono text-[11px] text-muted">{{ t('contact.linksCount') }}</span>
         </div>
 
         <div class="divide-y divide-line border-b border-line">
           <a
             v-for="channel in directChannels"
-            :key="channel.name"
+            :key="channel.num"
             :href="channel.href"
             :target="channel.external ? '_blank' : undefined"
             :rel="channel.external ? 'noopener noreferrer' : undefined"
@@ -418,21 +455,21 @@ onUnmounted(() => {
             <div class="flex items-start sm:items-baseline gap-3.5 md:gap-6 min-w-0">
               <span class="font-mono text-xs font-bold text-muted group-hover:text-accent transition-colors pt-1 sm:pt-0">{{ channel.num }}</span>
               <div class="min-w-0">
-                <span class="block text-[22px] sm:text-[clamp(22px,3vw,34px)] font-extrabold tracking-[-0.03em] text-ink group-hover:translate-x-1 transition-transform leading-tight">
+                <span class="block text-[20px] sm:text-[clamp(22px,3vw,34px)] font-extrabold tracking-[-0.03em] text-ink transition-transform leading-tight">
                   {{ channel.name }}
                 </span>
-                <span class="block sm:hidden font-mono text-[11px] text-muted mt-0.5 truncate">{{ channel.handle }}</span>
+                <span class="block sm:hidden font-mono text-[11px] text-muted mt-0.5 truncate"><bdi dir="ltr">{{ channel.handle }}</bdi></span>
               </div>
             </div>
 
-            <div class="flex items-center gap-4 md:gap-8 ml-auto shrink-0">
-              <div class="text-right hidden sm:block">
-                <span class="block font-mono text-xs font-bold text-ink">{{ channel.handle }}</span>
+            <div class="flex items-center gap-4 md:gap-8 ms-auto shrink-0">
+              <div class="text-end hidden sm:block">
+                <span class="block font-mono text-xs font-bold text-ink"><bdi dir="ltr">{{ channel.handle }}</bdi></span>
                 <span class="block text-xs text-muted">{{ channel.meta }}</span>
               </div>
               <span class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-line bg-surface group-hover:bg-ink group-hover:text-paper group-hover:border-ink inline-flex items-center justify-center transition-all">
                 <Download v-if="channel.download" class="w-4 h-4" :stroke-width="2" />
-                <ArrowUpRight v-else class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2" />
+                <ArrowUpRight v-else class="w-4 h-4 rtl-flip" :stroke-width="2" />
               </span>
             </div>
           </a>
@@ -440,11 +477,19 @@ onUnmounted(() => {
       </section>
     </div>
 
-    <p v-if="copiedEmail || copiedBrief" role="status" class="sr-only">
-      {{ copiedEmail ? "Email address copied." : "Formatted brief copied." }}
+    <p v-if="copiedEmail || copiedBrief" role="status" aria-live="polite" class="sr-only">
+      {{ copiedEmail ? t('contact.statusCopiedEmail') : t('contact.statusCopiedBrief') }}
     </p>
-    <p v-if="copyFailed" role="status" class="page-shell pb-6 m-0 text-sm text-accent">
-      Your browser couldn't access the clipboard. You can still use "Open in Mail App" or copy {{ EMAIL }} directly.
+    <p v-if="copyFailed" role="status" aria-live="polite" class="page-shell pb-6 m-0 text-sm text-accent">
+      {{ t('contact.copyFailedHint') }}
     </p>
   </main>
 </template>
+
+<style scoped>
+.preview-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+</style>

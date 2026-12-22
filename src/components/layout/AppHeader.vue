@@ -1,54 +1,79 @@
 <script setup>
 import { ref, computed } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { Download } from "lucide-vue-next";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import MobileMenu from "./MobileMenu.vue";
 import { useSlidingIndicator } from "@/composables/useMotionPrimitives.js";
+import {
+  useI18n,
+  localePath,
+  stripLocalePrefix,
+  saveStoredLocale,
+} from "@/i18n/index.js";
 
 const route = useRoute();
+const router = useRouter();
+const { locale, t, lPath } = useI18n();
+
 const menuOpen = ref(false);
 const navRef = ref(null);
 
 function toggleMenu() { menuOpen.value = !menuOpen.value; }
 function closeMenu() { menuOpen.value = false; }
 
-const isHomeActive = computed(() => route.path === "/");
-const isWorkActive = computed(() => route.path === "/projects" || route.path === "/work" || route.path.startsWith("/projects/") || route.path.startsWith("/archive/"));
-const isContactActive = computed(() => route.path === "/contact");
+const logicalPath = computed(() => stripLocalePrefix(route.path));
+const isHomeActive = computed(() => logicalPath.value === "/");
+const isWorkActive = computed(
+  () =>
+    logicalPath.value === "/projects" ||
+    logicalPath.value === "/work" ||
+    logicalPath.value.startsWith("/projects/") ||
+    logicalPath.value.startsWith("/archive/")
+);
+const isContactActive = computed(() => logicalPath.value === "/contact");
 
 const activeNavKey = computed(() => {
-  if (isHomeActive.value) return "home";
-  if (isWorkActive.value) return "projects";
-  if (isContactActive.value) return "contact";
-  return "";
+  const sec = isHomeActive.value ? "home" : isWorkActive.value ? "projects" : isContactActive.value ? "contact" : "";
+  return `${locale.value}:${sec}`;
 });
 
 const { indicatorStyle, measure } = useSlidingIndicator(navRef, () => activeNavKey.value);
+
+function switchLanguage() {
+  const nextLocale = locale.value === "ar" ? "en" : "ar";
+  saveStoredLocale(nextLocale);
+  const nextPath = localePath(route.path, nextLocale);
+  router.push({
+    path: nextPath,
+    query: route.query,
+    hash: route.hash,
+  });
+}
 </script>
 
 <template>
   <header class="site-header sticky top-0 z-40">
     <div class="reading-progress" aria-hidden="true"></div>
-    <div class="header-inner page-shell">
+    <div class="header-inner page-shell gap-2 sm:gap-4">
       <RouterLink
-        to="/"
-        class="brand-mark motion-press"
-        aria-label="Go to homepage"
+        :to="lPath('/')"
+        class="brand-mark motion-press min-w-0"
+        :aria-label="t('nav.goHome')"
         data-cursor="action"
         @click="closeMenu"
       >
         <span class="w-8 h-8 rounded-lg border border-line bg-surface inline-flex items-center justify-center overflow-hidden p-0.5 shrink-0">
           <img src="/assets/marwan-portrait-2026.webp" alt="" class="w-full h-full object-contain" width="32" height="32" />
         </span>
-        <span class="brand-name">Marwan Elgammal</span>
+        <span class="brand-name truncate">{{ t("brandName") }}</span>
       </RouterLink>
 
       <!-- 02 — Sliding Tab Indicator Navigation -->
       <nav
         ref="navRef"
         class="header-nav relative hidden md:flex items-center gap-8"
-        aria-label="Main Navigation"
+        :aria-label="t('nav.mainNavLabel')"
         @pointerleave="measure()"
       >
         <span
@@ -57,55 +82,72 @@ const { indicatorStyle, measure } = useSlidingIndicator(navRef, () => activeNavK
           aria-hidden="true"
         ></span>
         <RouterLink
-          to="/"
+          :to="lPath('/')"
           data-tab-item
           :class="['nav-link', isHomeActive && 'is-active']"
+          :aria-current="isHomeActive ? 'page' : undefined"
           data-cursor="action"
           @pointerenter="measure($event.currentTarget)"
         >
-          Home
+          {{ t("nav.home") }}
         </RouterLink>
         <RouterLink
-          to="/projects"
+          :to="lPath('/projects')"
           data-tab-item
           :class="['nav-link', isWorkActive && 'is-active']"
+          :aria-current="isWorkActive ? 'page' : undefined"
           data-cursor="action"
           @pointerenter="measure($event.currentTarget)"
         >
-          Projects
+          {{ t("nav.projects") }}
         </RouterLink>
         <RouterLink
-          to="/contact"
+          :to="lPath('/contact')"
           data-tab-item
           :class="['nav-link', isContactActive && 'is-active']"
+          :aria-current="isContactActive ? 'page' : undefined"
           data-cursor="action"
           @pointerenter="measure($event.currentTarget)"
         >
-          Contact
+          {{ t("nav.contact") }}
         </RouterLink>
       </nav>
 
       <MobileMenu :is-open="menuOpen" @close="closeMenu" />
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Compact Bilingual Language Switch (44x44 min hit target, no flags) -->
+        <button
+          type="button"
+          class="lang-switch motion-press min-w-[44px] min-h-[44px] md:min-h-[38px] px-2.5 sm:px-3 rounded-lg border border-line bg-surface hover:border-ink text-ink text-[13px] font-bold inline-flex items-center justify-center cursor-pointer shrink-0"
+          :lang="t('switchDestLang')"
+          :aria-label="t('switchAria')"
+          data-cursor="action"
+          @click="switchLanguage"
+        >
+          {{ t("switchLabel") }}
+        </button>
+
         <div class="hidden md:block">
           <BaseButton
             href="/Marwan_Elgammal_CV.pdf"
             download="Marwan_Elgammal_CV.pdf"
             variant="primary"
             size="sm"
+            :aria-label="t('nav.downloadResumeFull')"
           >
             <Download class="w-3.5 h-3.5" :stroke-width="2" />
-            <span>Resume / CV</span>
+            <span>{{ t("nav.resumeCv") }}</span>
           </BaseButton>
         </div>
 
-        <!-- 07 — Icon Morphing Hamburger ↔ X -->
+        <!-- 07 — Icon Morphing Hamburger ↔ X (44x44 touch target) -->
         <button
-          class="motion-press hidden max-md:inline-flex w-10 h-10 items-center justify-center rounded-lg border border-line bg-surface text-ink cursor-pointer"
+          type="button"
+          class="motion-press hidden max-md:inline-flex w-11 h-11 items-center justify-center rounded-lg border border-line bg-surface text-ink cursor-pointer shrink-0"
           :aria-expanded="menuOpen"
           aria-controls="mobile-navigation-menu"
-          :aria-label="menuOpen ? 'Close navigation menu' : 'Open navigation menu'"
+          :aria-label="menuOpen ? t('nav.closeMenu') : t('nav.openMenu')"
           @click="toggleMenu"
         >
           <span class="morph-burger" :class="{ 'is-open': menuOpen }" aria-hidden="true">
@@ -130,6 +172,10 @@ const { indicatorStyle, measure } = useSlidingIndicator(navRef, () => activeNavK
   height: 2px !important;
   border-radius: 999px;
   background: var(--ink, #111214);
+}
+
+.lang-switch {
+  line-height: 1;
 }
 
 .morph-burger {
@@ -165,5 +211,15 @@ const { indicatorStyle, measure } = useSlidingIndicator(navRef, () => activeNavK
 .morph-burger.is-open .morph-burger-line--bot {
   top: 5px;
   transform: rotate(-45deg);
+}
+
+@media (max-width: 360px) {
+  .brand-name {
+    font-size: 13.5px;
+  }
+  .lang-switch {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
 }
 </style>

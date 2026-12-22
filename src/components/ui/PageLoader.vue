@@ -1,7 +1,26 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
+import { stripLocalePrefix, useI18n } from '@/i18n/index.js';
 
-const visible = ref(true);
+const { t } = useI18n();
+const SESSION_KEY = 'marwan_portfolio_loader_seen_v1';
+
+function shouldRunSignatureLoader() {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  const logical = stripLocalePrefix(window.location.pathname);
+  // Skip artificial waits on direct project/archive/contact links or hash jumps
+  if (logical !== '/' || window.location.hash) return false;
+  try {
+    if (window.sessionStorage.getItem(SESSION_KEY) === '1') return false;
+  } catch {
+    // Storage blocked — allow first load cleanly
+  }
+  return true;
+}
+
+const runLoader = shouldRunSignatureLoader();
+const visible = ref(runLoader);
 const morphing = ref(false);
 const progress = ref(0);
 
@@ -13,25 +32,28 @@ const ringRef = ref(null);
 const discRef = ref(null);
 const metaRef = ref(null);
 
-// Ring lives in a 200x200 viewBox (~1:1 with the rendered 172-216px SVG) and sits ~12px outside the paper disc
 const RING_RADIUS = 96;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
 
 let rafId = 0;
 let timers = [];
-let finished = false;
-
-if (typeof document !== 'undefined') {
-  // is-loader-morphing: hides the hero portrait until the loader portrait lands in its spot
-  // is-loader-intro: holds hero copy below its resting position until the curtain lifts
-  document.documentElement.classList.add('is-loader-morphing', 'is-loader-intro');
-  document.body.style.overflow = 'hidden';
-}
+let finished = !runLoader;
 
 function removeBootLoader() {
   if (typeof document === 'undefined') return;
   document.getElementById('boot-loader')?.remove();
+}
+
+if (typeof document !== 'undefined') {
+  if (runLoader) {
+    document.documentElement.classList.add('is-loader-morphing', 'is-loader-intro');
+    document.body.style.overflow = 'hidden';
+  } else {
+    removeBootLoader();
+    document.documentElement.classList.remove('is-loader-morphing', 'is-loader-intro');
+    document.body.style.overflow = '';
+  }
 }
 
 function schedule(fn, ms) {
@@ -44,6 +66,14 @@ function releaseHero() {
   document.documentElement.classList.remove('is-loader-intro');
 }
 
+function markSeen() {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, '1');
+  } catch {
+    // noop
+  }
+}
+
 function cleanup() {
   if (finished) return;
   finished = true;
@@ -51,6 +81,7 @@ function cleanup() {
   timers.forEach((id) => window.clearTimeout(id));
   timers = [];
   removeBootLoader();
+  markSeen();
   if (typeof document !== 'undefined') {
     document.documentElement.classList.remove('is-loader-morphing', 'is-loader-intro');
     document.body.style.overflow = '';
@@ -67,40 +98,26 @@ function safeAnimate(el, keyframes, options) {
   }
 }
 
-// Reloads of the homepage (no hash) must start at the top so the portrait lands in PORTF[O]LIO
 function forceHomeTop() {
   if (typeof window === 'undefined') return;
-  if (window.location.pathname !== '/' || window.location.hash) return;
+  if (stripLocalePrefix(window.location.pathname) !== '/' || window.location.hash) return;
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
   if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0) {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }
 }
 
-function beginMorph(reducedMotion) {
+function beginMorph() {
   if (finished) return;
   morphing.value = true;
   document.body.style.overflow = '';
   forceHomeTop();
 
-  if (reducedMotion) {
-    document.documentElement.classList.remove('is-loader-morphing');
-    releaseHero();
-    const fadeAnim = safeAnimate(rootRef.value, [{ opacity: 1 }, { opacity: 0 }], {
-      duration: 400,
-      easing: 'ease-out',
-    });
-    if (fadeAnim) fadeAnim.onfinish = cleanup;
-    else schedule(cleanup, 420);
-    return;
-  }
-
   const mover = portraitWrapRef.value;
   const img = portraitImgRef.value;
   const target = document.querySelector('[data-hero-portrait]');
-  const morphDuration = 900;
+  const morphDuration = 820;
 
-  // Measure BEFORE anything moves so the FLIP landing is pixel-exact
   const imgRect = img?.getBoundingClientRect();
   const tRect = target?.getBoundingClientRect();
   const canLand =
@@ -112,14 +129,13 @@ function beginMorph(reducedMotion) {
     tRect.top < window.innerHeight &&
     tRect.bottom > 0;
 
-  // 1. Ring, disc and caption dissolve
   safeAnimate(
     ringRef.value,
     [
       { opacity: 1, transform: 'scale(1) rotate(0deg)' },
       { opacity: 0, transform: 'scale(1.18) rotate(40deg)' },
     ],
-    { duration: 360, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+    { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
   );
   safeAnimate(
     discRef.value,
@@ -127,7 +143,7 @@ function beginMorph(reducedMotion) {
       { opacity: 1, transform: 'scale(1)' },
       { opacity: 0, transform: 'scale(0.6)' },
     ],
-    { duration: 420, delay: 60, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+    { duration: 380, delay: 50, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
   );
   safeAnimate(
     metaRef.value,
@@ -135,21 +151,19 @@ function beginMorph(reducedMotion) {
       { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       { opacity: 0, transform: 'translate3d(0, 14px, 0)' },
     ],
-    { duration: 260, easing: 'ease-in' }
+    { duration: 240, easing: 'ease-in' }
   );
 
-  // 2. Curtain lifts with a soft curved trailing edge (::after), fully clearing the viewport
   safeAnimate(
     curtainRef.value,
     [
       { transform: 'translate3d(0, 0, 0)' },
       { transform: 'translate3d(0, -120%, 0)' },
     ],
-    { duration: morphDuration + 100, delay: 80, easing: EASE }
+    { duration: morphDuration + 90, delay: 70, easing: EASE }
   );
 
-  // 3. Hero copy rises in while the curtain clears
-  schedule(releaseHero, 220);
+  schedule(releaseHero, 200);
 
   if (canLand) {
     const dx = tRect.left + tRect.width / 2 - (imgRect.left + imgRect.width / 2);
@@ -162,24 +176,22 @@ function beginMorph(reducedMotion) {
         { transform: 'translate3d(0, 0, 0) scale(1)' },
         { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` },
       ],
-      { duration: morphDuration, delay: 60, easing: EASE }
+      { duration: morphDuration, delay: 50, easing: EASE }
     );
 
     const finishLanding = () => {
-      // Hand off to the real hero portrait, then fade the clone away
       document.documentElement.classList.remove('is-loader-morphing');
       const settleAnim = safeAnimate(mover, [{ opacity: 1 }, { opacity: 0 }], {
-        duration: 160,
+        duration: 150,
         easing: 'ease-out',
       });
       if (settleAnim) settleAnim.onfinish = cleanup;
-      else schedule(cleanup, 180);
+      else schedule(cleanup, 160);
     };
 
     if (morphAnim) morphAnim.onfinish = finishLanding;
-    else schedule(finishLanding, morphDuration + 60);
+    else schedule(finishLanding, morphDuration + 50);
   } else {
-    // No visible hero target (other routes / anchors): portrait drifts up and fades out
     document.documentElement.classList.remove('is-loader-morphing');
     safeAnimate(
       mover,
@@ -187,36 +199,36 @@ function beginMorph(reducedMotion) {
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
         { opacity: 0, transform: 'translate3d(0, -48px, 0) scale(0.8)' },
       ],
-      { duration: 560, easing: EASE }
+      { duration: 480, easing: EASE }
     );
-    // Wait for the curtain to fully clear before unmounting
-    schedule(cleanup, morphDuration + 220);
+    schedule(cleanup, morphDuration + 180);
   }
 }
 
 onMounted(() => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !runLoader) {
+    removeBootLoader();
+    return;
+  }
   forceHomeTop();
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion ? 900 : 1300;
+  const duration = 900;
   let start = null;
 
-  // Failsafe so a backgrounded tab can never stay locked behind the loader
-  schedule(cleanup, 4500);
+  // Hard failsafe so failed assets or background tabs never stay locked
+  schedule(cleanup, 3600);
 
   function step(now) {
     if (finished) return;
     if (start === null) {
       start = now;
-      // Swap the static #boot-loader for this component only once it has painted
       removeBootLoader();
     }
-    const t = Math.min(1, Math.max(0, (now - start) / duration));
-    const eased = 1 - Math.pow(1 - t, 3);
+    const tNorm = Math.min(1, Math.max(0, (now - start) / duration));
+    const eased = 1 - Math.pow(1 - tNorm, 3);
     progress.value = Math.round(eased * 100);
-    if (t < 1) rafId = requestAnimationFrame(step);
-    else schedule(() => beginMorph(reducedMotion), 220);
+    if (tNorm < 1) rafId = requestAnimationFrame(step);
+    else schedule(beginMorph, 140);
   }
 
   rafId = requestAnimationFrame(step);
@@ -272,13 +284,14 @@ onUnmounted(cleanup);
             height="160"
             fetchpriority="high"
             decoding="sync"
+            @error="cleanup"
           />
         </div>
 
         <div ref="metaRef" class="portrait-loader-meta">
-          <span class="portrait-loader-name">Marwan Elgammal</span>
-          <span class="portrait-loader-pct font-mono">
-            <span class="portrait-loader-role">Portfolio · 2026</span>
+          <span class="portrait-loader-name">{{ t('brandName') }}</span>
+          <span class="portrait-loader-pct font-mono" dir="ltr">
+            <span class="portrait-loader-role">{{ t('loader.subtitle') }}</span>
             <span class="portrait-loader-dot"></span>
             <span>{{ String(progress).padStart(3, '0') }}%</span>
           </span>
@@ -289,7 +302,6 @@ onUnmounted(cleanup);
 </template>
 
 <style>
-/* Unscoped on purpose: the loader is teleported to <body> and styles must win before app CSS loads */
 .portrait-loader {
   position: fixed;
   inset: 0;
@@ -310,7 +322,6 @@ onUnmounted(cleanup);
   will-change: transform;
 }
 
-/* Soft curved trailing edge while the curtain lifts */
 .portrait-loader-curtain::after {
   content: '';
   position: absolute;
@@ -322,7 +333,6 @@ onUnmounted(cleanup);
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
 
-/* Same graph-paper grid as the hero, inverted, so the hand-off feels continuous */
 .portrait-loader-grid {
   position: absolute;
   inset: 0;
@@ -393,7 +403,6 @@ onUnmounted(cleanup);
 }
 
 .portrait-loader-name {
-  font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -407,10 +416,15 @@ onUnmounted(cleanup);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(246, 246, 244, 0.6);
+  color: rgba(246, 246, 244, 0.65);
   font-variant-numeric: tabular-nums;
+}
+
+html[dir="rtl"] .portrait-loader-pct {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .portrait-loader-dot {

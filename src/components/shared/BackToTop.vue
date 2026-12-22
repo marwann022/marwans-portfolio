@@ -1,29 +1,67 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { ArrowUp } from "lucide-vue-next";
 import { useMagnetic } from "@/composables/useMotionPrimitives.js";
+import { uiOverlayState } from "@/composables/useViewState.js";
+import { useI18n } from "@/i18n/index.js";
 
-const isVisible = ref(false);
+const { t } = useI18n();
+const scrolledEnough = ref(false);
+const collidesWithAction = ref(false);
 const btnRef = ref(null);
 const { onPointerMove, onPointerLeave } = useMagnetic(btnRef, { strength: 0.3, maxOffset: 9 });
 
-function checkScroll() {
-  isVisible.value = window.scrollY > 400;
+const isVisible = computed(
+  () =>
+    scrolledEnough.value &&
+    !uiOverlayState.inputFocused &&
+    !uiOverlayState.modalOpen &&
+    !collidesWithAction.value
+);
+
+function checkOverlap() {
+  if (typeof window === "undefined") return;
+  scrolledEnough.value = window.scrollY > 420;
+  if (!scrolledEnough.value) {
+    collidesWithAction.value = false;
+    return;
+  }
+  // On mobile viewports, hide BackToTop if a primary action sits in its corner zone
+  if (window.innerWidth < 768) {
+    const zoneTop = window.innerHeight - 150;
+    const zoneBottom = window.innerHeight - 64;
+    const actions = document.querySelectorAll('[data-primary-action="true"]');
+    let hit = false;
+    for (const el of actions) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > zoneTop && r.top < zoneBottom) {
+        hit = true;
+        break;
+      }
+    }
+    collidesWithAction.value = hit;
+  } else {
+    collidesWithAction.value = false;
+  }
 }
 
 function scrollToTop() {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({
     top: 0,
-    behavior: "smooth",
+    behavior: reduced ? "auto" : "smooth",
   });
 }
 
 onMounted(() => {
-  window.addEventListener("scroll", checkScroll, { passive: true });
+  window.addEventListener("scroll", checkOverlap, { passive: true });
+  window.addEventListener("resize", checkOverlap, { passive: true });
+  checkOverlap();
 });
 
 onUnmounted(() => {
-  window.removeEventListener("scroll", checkScroll);
+  window.removeEventListener("scroll", checkOverlap);
+  window.removeEventListener("resize", checkOverlap);
 });
 </script>
 
@@ -44,13 +82,27 @@ onUnmounted(() => {
       @pointerleave="onPointerLeave"
       type="button"
       data-cursor="action"
-      aria-label="Back to top of page"
-      class="expand-btn motion-press fixed bottom-[82px] right-4 md:bottom-6 md:right-6 z-40 h-11 min-w-[44px] px-3.5 inline-flex items-center justify-center bg-ink text-paper rounded-full shadow-lg border border-ink hover:bg-accent hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent cursor-pointer group"
+      :aria-label="t('backToTop.aria')"
+      class="back-to-top-btn expand-btn motion-press fixed z-40 h-11 min-w-[44px] px-3.5 inline-flex items-center justify-center bg-ink text-paper rounded-full shadow-lg border border-ink hover:bg-accent hover:border-accent cursor-pointer group"
     >
       <ArrowUp class="w-4 h-4 shrink-0 group-hover:-translate-y-0.5 transition-transform" :stroke-width="2.2" />
       <span class="expand-btn-label text-[12px] font-bold tracking-wide">
-        <span>Top</span>
+        <span>{{ t("backToTop.label") }}</span>
       </span>
     </button>
   </Transition>
 </template>
+
+<style scoped>
+.back-to-top-btn {
+  inset-inline-end: 16px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .back-to-top-btn {
+    inset-inline-end: 24px;
+    bottom: 24px;
+  }
+}
+</style>

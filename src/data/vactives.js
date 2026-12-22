@@ -3,6 +3,7 @@ export const vactivesProject = {
   id: 'vactives',
   num: '01',
   name: 'VActives Agency',
+  sortDate: { year: 2026, month: 10 },
   kind: 'Recruitment agency website & hiring enquiries',
   accent: 'green',
   image: '/vactives/home-desktop.jpg',

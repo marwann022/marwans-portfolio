@@ -2,97 +2,142 @@ import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
 import { nextTick } from "vue";
 import { applyPageMetadata, defaultSiteUrl } from "@/lib/pageMetadata.js";
+import {
+  applyDocumentLocale,
+  getLocaleFromPath,
+  readStoredLocale,
+  stripLocalePrefix,
+} from "@/i18n/index.js";
+import { projectsViewState } from "@/composables/useViewState.js";
+
+const ProjectsView = () => import("@/views/ProjectsView.vue");
+const ContactView = () => import("@/views/ContactView.vue");
+const CaseStudyView = () => import("@/views/CaseStudyView.vue");
+const VisualArchiveDetailView = () => import("@/views/VisualArchiveDetailView.vue");
+const NotFoundView = () => import("@/views/NotFoundView.vue");
 
 const routes = [
-  {
-    path: "/",
-    name: "home",
-    component: HomeView,
-    meta: {
-      title: "Marwan Ashraf Elgammal — Product Designer & UI Developer",
-      description: "Portfolio of Marwan Ashraf Elgammal — Product Designer & UI Developer specializing in UI/UX design, SaaS design systems, and frontend development."
-    }
-  },
-  {
-    path: "/projects",
-    name: "projects",
-    component: () => import("@/views/ProjectsView.vue"),
-    meta: {
-      title: "Selected Product Work & Case Studies — Marwan Ashraf Elgammal",
-      description: "Explore flagship product design systems including SmartMeet AI workspace, WeCare Healthcare booking, and GolderaPharm enterprise CRM."
-    }
-  },
-  {
-    path: "/work",
-    redirect: "/projects"
-  },
-  {
-    path: "/about",
-    redirect: "/#about"
-  },
-  {
-    path: "/contact",
-    name: "contact",
-    component: () => import("@/views/ContactView.vue"),
-    meta: {
-      title: "Contact & Primary Inbox — Marwan Ashraf Elgammal",
-      description: "Get in touch with Marwan Ashraf Elgammal for product design, design system architecture, or frontend UI development opportunities."
-    }
-  },
-  {
-    path: "/projects/:slug",
-    name: "case-study",
-    component: () => import("@/views/CaseStudyView.vue"),
-    props: true
-  },
-  {
-    path: "/archive/:slug",
-    name: "archive-detail",
-    component: () => import("@/views/VisualArchiveDetailView.vue"),
-    props: true
-  },
-  {
-    path: "/:pathMatch(.*)*",
-    name: "not-found",
-    component: () => import("@/views/NotFoundView.vue"),
-    meta: {
-      title: "404 Page Not Found — Marwan Ashraf Elgammal"
-    }
-  }
+  // English routes (original URLs preserved)
+  { path: "/", name: "home", component: HomeView, meta: { section: "home", locale: "en" } },
+  { path: "/projects", name: "projects", component: ProjectsView, meta: { section: "projects", locale: "en" } },
+  { path: "/work", redirect: "/projects" },
+  { path: "/about", redirect: "/#about" },
+  { path: "/contact", name: "contact", component: ContactView, meta: { section: "contact", locale: "en" } },
+  { path: "/projects/:slug", name: "case-study", component: CaseStudyView, props: true, meta: { section: "projects", locale: "en" } },
+  { path: "/archive/:slug", name: "archive-detail", component: VisualArchiveDetailView, props: true, meta: { section: "projects", locale: "en" } },
+
+  // Arabic routes (/ar prefix with localized aliases)
+  { path: "/ar", name: "ar-home", component: HomeView, meta: { section: "home", locale: "ar" } },
+  { path: "/ar/projects", name: "ar-projects", component: ProjectsView, meta: { section: "projects", locale: "ar" } },
+  { path: "/ar/work", redirect: "/ar/projects" },
+  { path: "/ar/about", redirect: "/ar#about" },
+  { path: "/ar/contact", name: "ar-contact", component: ContactView, meta: { section: "contact", locale: "ar" } },
+  { path: "/ar/projects/:slug", name: "ar-case-study", component: CaseStudyView, props: true, meta: { section: "projects", locale: "ar" } },
+  { path: "/ar/archive/:slug", name: "ar-archive-detail", component: VisualArchiveDetailView, props: true, meta: { section: "projects", locale: "ar" } },
+
+  // Localized and default 404 fallback
+  { path: "/ar/:pathMatch(.*)*", name: "ar-not-found", component: NotFoundView, meta: { section: "not-found", locale: "ar" } },
+  { path: "/:pathMatch(.*)*", name: "not-found", component: NotFoundView, meta: { section: "not-found", locale: "en" } },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
   async scrollBehavior(to, from, savedPosition) {
-    // On initial load/reload of the homepage without an anchor hash, start at the top
-    // instead of restoring history.state.scroll so the PageLoader portrait morph lands on the hero.
-    if (!from.matched.length && to.path === "/" && !to.hash) {
+    const toLogical = stripLocalePrefix(to.path);
+    const fromLogical = stripLocalePrefix(from.path);
+
+    // Switching language on the same logical page: preserve exact scroll position!
+    if (from.matched.length && toLogical === fromLogical && to.hash === from.hash) {
+      return false;
+    }
+
+    // Returning to /projects when ProjectsView is about to restore originating card anchor
+    if (toLogical === "/projects" && projectsViewState.pendingRestore && !to.hash) {
+      return false;
+    }
+
+    // Initial load of Home without hash starts at top so the hero portrait lands cleanly
+    if (!from.matched.length && toLogical === "/" && !to.hash) {
       return { top: 0, left: 0, behavior: "instant" };
     }
-    // A plain page change needs no measurement, so it must not wait on the out-in transition.
+
     if (!savedPosition && !to.hash) return { top: 0 };
     if (!savedPosition && to.path === from.path && to.hash === from.hash) return false;
+
     await nextTick();
-    // The out-in page transition must finish before measuring anchors or restoring scroll.
-    if (from.matched.length && to.path !== from.path && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      await new Promise(resolve => setTimeout(resolve, 400));
-    }
     if (savedPosition) return savedPosition;
-    if (to.path === from.path && to.hash === from.hash) return false;
+
     if (to.hash) {
-      // URL fragments are untrusted; getElementById avoids invalid CSS selectors.
       let id;
-      try { id = decodeURIComponent(to.hash.slice(1)); } catch { return { top: 0 }; }
+      try {
+        id = decodeURIComponent(to.hash.slice(1));
+      } catch {
+        return { top: 0 };
+      }
+      // Support legacy #creative-archive alias
+      if (id === "creative-archive") id = "brand-visual";
       const element = document.getElementById(id);
-      if (element) return { el: element, top: 90 };
+      if (element) {
+        const header = document.querySelector(".site-header");
+        const offset = (header ? header.getBoundingClientRect().height : 72) + 16;
+        return { el: element, top: offset, behavior: "auto" };
+      }
     }
     return { top: 0 };
+  },
+});
+
+let handledInitialRootPreference = false;
+
+router.beforeEach((to) => {
+  const targetLocale = getLocaleFromPath(to.path);
+
+  // Remember intentional Arabic choice ONLY when arriving fresh at bare root "/" (no explicit locale link)
+  if (!handledInitialRootPreference) {
+    handledInitialRootPreference = true;
+    if (to.path === "/" && !to.hash && !Object.keys(to.query || {}).length) {
+      const saved = readStoredLocale();
+      if (saved === "ar") {
+        applyDocumentLocale("ar");
+        return { path: "/ar", replace: true };
+      }
+    }
   }
+
+  applyDocumentLocale(targetLocale);
+  return true;
 });
 
 router.afterEach((to, from, failure) => {
-  if (!failure) applyPageMetadata(to.path, import.meta.env.VITE_SITE_URL || defaultSiteUrl);
+  if (failure) return;
+  const targetLocale = getLocaleFromPath(to.path);
+  applyDocumentLocale(targetLocale);
+  applyPageMetadata(to.path, import.meta.env.VITE_SITE_URL || defaultSiteUrl);
+
+  // Move keyboard focus meaningfully on real page changes (never hijack focus on locale toggle)
+  const toLogical = stripLocalePrefix(to.path);
+  const fromLogical = stripLocalePrefix(from.path);
+  if (from.matched.length && toLogical !== fromLogical) {
+    nextTick(() => {
+      if (to.hash) {
+        let id = "";
+        try { id = decodeURIComponent(to.hash.slice(1)); } catch { /* noop */ }
+        if (id === "creative-archive") id = "brand-visual";
+        const targetEl = id ? document.getElementById(id) : null;
+        if (targetEl) {
+          if (!targetEl.hasAttribute("tabindex")) targetEl.setAttribute("tabindex", "-1");
+          targetEl.focus({ preventScroll: true });
+          return;
+        }
+      }
+      const mainEl = document.getElementById("main-content");
+      if (mainEl) {
+        if (!mainEl.hasAttribute("tabindex")) mainEl.setAttribute("tabindex", "-1");
+        mainEl.focus({ preventScroll: true });
+      }
+    });
+  }
 });
 
 export default router;

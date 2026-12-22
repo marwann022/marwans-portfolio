@@ -1,17 +1,53 @@
 <script setup>
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from '@/i18n/index.js';
 
-const identities = [
-  { name: 'VActives Agency', image: '/brands/vactives.png', to: '/projects/vactives', kind: 'Live Website' },
-  { name: 'GolderaPharm', image: '/brands/goldera.webp', to: '/projects/goldera', kind: 'Enterprise CRM' },
-  { name: 'IEEE SCU', image: '/brands/ieee.png', to: '/archive/ieee', kind: 'Media Direction' },
-  { name: '212°F Franchise', image: '/brands/franchise212.png', to: '/projects/franchise212', kind: 'Franchise Website' },
-];
+const { locale, lPath } = useI18n();
+
+const kicker = computed(() =>
+  locale.value === 'ar'
+    ? 'مؤسسات وعلامات تجارية عملت معها'
+    : 'ORGANIZATIONS & BRANDS WORKED WITH'
+);
+
+const sectionAria = computed(() =>
+  locale.value === 'ar'
+    ? 'مؤسسات وعلامات تجارية مختارة'
+    : 'Selected organizations and brands'
+);
+
+const identities = computed(() => [
+  {
+    name: 'VActives Agency',
+    image: '/brands/vactives.png',
+    to: lPath('/projects/vactives'),
+    kind: locale.value === 'ar' ? 'موقع إلكتروني منشور' : 'Live Website',
+  },
+  {
+    name: 'GolderaPharm',
+    image: '/brands/goldera.webp',
+    to: lPath('/projects/goldera'),
+    kind: locale.value === 'ar' ? 'نظام CRM مؤسسي' : 'Enterprise CRM',
+  },
+  {
+    name: 'IEEE SCU',
+    image: '/brands/ieee.png',
+    to: lPath('/archive/ieee'),
+    kind: locale.value === 'ar' ? 'إدارة إعلامية' : 'Media Direction',
+  },
+  {
+    name: '212°F Franchise',
+    image: '/brands/franchise212.png',
+    to: lPath('/projects/franchise212'),
+    kind: locale.value === 'ar' ? 'موقع امتياز تجاري' : 'Franchise Website',
+  },
+]);
 </script>
 
 <template>
-  <section class="identity-section page-shell" aria-label="Selected organizations and brands" data-reveal>
-    <p class="section-kicker font-mono text-center">ORGANIZATIONS &amp; BRANDS WORKED WITH</p>
+  <section class="identity-section page-shell" :aria-label="sectionAria" data-reveal>
+    <p class="section-kicker font-mono text-center">{{ kicker }}</p>
     <div class="identity-row">
       <RouterLink
         v-for="identity in identities"

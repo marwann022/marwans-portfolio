@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowLeft, ArrowRight, Plus, ZoomIn } from 'lucide-vue-next';
 import { archiveProjects, archiveKeys } from '@/data/gallery.js';
@@ -9,38 +9,94 @@ import ImageLightboxModal from '@/components/shared/ImageLightboxModal.vue';
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
 import { useSlidingIndicator } from '@/composables/useMotionPrimitives.js';
+import { archiveViewState } from '@/composables/useViewState.js';
+import { useI18n, getLocalizedArchiveContent } from '@/i18n/index.js';
 
 const props = defineProps({ slug: { type: String, required: true } });
+const { t, locale, lPath } = useI18n();
+
 const project = computed(() =>
   Object.hasOwn(archiveProjects, props.slug) ? archiveProjects[props.slug] : null
 );
-const meta = computed(() => (project.value ? archivePresentation[project.value.id] : null));
+const baseMeta = computed(() => (project.value ? archivePresentation[project.value.id] : null));
+const localized = computed(() =>
+  project.value && baseMeta.value
+    ? getLocalizedArchiveContent(project.value, baseMeta.value, locale.value)
+    : null
+);
+
+const meta = computed(() => {
+  if (!baseMeta.value) return null;
+  return {
+    ...baseMeta.value,
+    type: localized.value?.type || baseMeta.value.type,
+  };
+});
+
 const hasStudioMockups = computed(() => Boolean(project.value?.studioMockups?.length));
 
-const expanded = ref(false);
-const activeGroup = ref('all');
+const shortEnglishGroupTitles = {
+  branding: 'Brand Identity',
+  social: 'Social Media',
+  print: 'Print & Merch',
+  event: 'Events',
+  campaigns: 'Campaigns',
+};
+
+const expanded = computed({
+  get: () => Boolean(archiveViewState.expandedBySlug[props.slug]),
+  set: (v) => {
+    archiveViewState.expandedBySlug[props.slug] = v;
+  },
+});
+
+const activeGroup = computed({
+  get: () => {
+    const saved = archiveViewState.groupBySlug[props.slug];
+    if (saved) return saved;
+    return hasStudioMockups.value ? 'mockups' : 'all';
+  },
+  set: (v) => {
+    archiveViewState.groupBySlug[props.slug] = v;
+  },
+});
+
+const selectedIndex = computed({
+  get: () => archiveViewState.selectedIndexBySlug[props.slug] ?? 0,
+  set: (v) => {
+    archiveViewState.selectedIndexBySlug[props.slug] = v;
+  },
+});
+
 const slideDirection = ref('slide-next');
 const filterNavRef = ref(null);
+const liveAnnouncement = ref('');
 
 watch(
   () => props.slug,
-  () => {
-    expanded.value = false;
-    activeGroup.value = hasStudioMockups.value ? 'mockups' : 'all';
+  (slug) => {
+    if (!archiveViewState.groupBySlug[slug]) {
+      archiveViewState.groupBySlug[slug] = hasStudioMockups.value ? 'mockups' : 'all';
+    }
   },
   { immediate: true }
 );
 
 const groups = computed(() => {
   if (!project.value) return [];
+  const locGroupTitles = localized.value?.groupTitles || {};
   const baseGroups = (project.value.groups || [project.value]).map((group, index) => {
     const unique = new Map();
     [group.hero, ...(group.rows || []).flatMap((row) => row.items)]
       .filter(Boolean)
       .forEach((item) => unique.set(item.image, item));
+    const id = group.id || 'collection';
+    const rawTitle = group.title?.replace(/^\d+\s*\/\s*/, '') || t('archive.artworksLabel');
+    const displayTitle = locGroupTitles[id] || shortEnglishGroupTitles[id] || rawTitle;
     return {
-      id: group.id || 'collection',
-      title: group.title?.replace(/^\d+\s*\/\s*/, '') || 'Original Labels & Identity',
+      id,
+      title: displayTitle,
+      fullTitle: locGroupTitles[id] || rawTitle,
       items: [...unique.values()],
       index,
     };
@@ -50,7 +106,8 @@ const groups = computed(() => {
     return [
       {
         id: 'mockups',
-        title: 'Product Mockups',
+        title: t('archive.mockupsLabel'),
+        fullTitle: t('archive.mockupsLabel'),
         items: project.value.studioMockups,
         isMockupGrid: true,
         index: -1,
@@ -66,11 +123,14 @@ const tabOrder = computed(() => {
   return hasStudioMockups.value ? ids : ['all', ...ids];
 });
 
-const { indicatorStyle } = useSlidingIndicator(filterNavRef, () => `${props.slug}:${activeGroup.value}`);
+const { indicatorStyle } = useSlidingIndicator(
+  filterNavRef,
+  () => `${locale.value}:${props.slug}:${activeGroup.value}`
+);
 
 const allImages = computed(() => groups.value.flatMap((group) => group.items));
-const activeGroupObj = computed(() =>
-  groups.value.find((group) => group.id === activeGroup.value) || null
+const activeGroupObj = computed(
+  () => groups.value.find((group) => group.id === activeGroup.value) || null
 );
 const filteredImages = computed(() =>
   activeGroup.value === 'all' ? allImages.value : activeGroupObj.value?.items || []
@@ -80,13 +140,19 @@ const visibleImages = computed(() =>
   expanded.value ? filteredImages.value : filteredImages.value.slice(0, 9)
 );
 
-const selectedIndex = ref(0);
 const lightboxOpen = ref(false);
 const selectedImage = computed(() => filteredImages.value[selectedIndex.value]);
 
 function showImage(index) {
   selectedIndex.value = index;
   lightboxOpen.value = true;
+}
+
+async function closeLightbox() {
+  lightboxOpen.value = false;
+  await nextTick();
+  const btn = document.querySelector(`[data-archive-item-index="${selectedIndex.value}"]`);
+  if (btn) btn.focus({ preventScroll: true });
 }
 
 function filterGroup(id) {
@@ -96,36 +162,55 @@ function filterGroup(id) {
   slideDirection.value = newIdx >= oldIdx ? 'slide-next' : 'slide-prev';
   activeGroup.value = id;
   expanded.value = false;
+  selectedIndex.value = 0;
+
+  const groupLabel =
+    id === 'all'
+      ? t('archive.allArtworkTab')
+      : groups.value.find((g) => g.id === id)?.title || id;
+
+  nextTick(() => {
+    liveAnnouncement.value = t('archive.announcedArtworks', {
+      visible: visibleImages.value.length,
+      total: filteredImages.value.length,
+      group: groupLabel,
+    });
+  });
 }
 
 const nextProject = computed(
   () => archiveProjects[archiveKeys[(archiveKeys.indexOf(props.slug) + 1) % archiveKeys.length]]
 );
+
+const summaryText = computed(() => localized.value?.summary || project.value?.summary || '');
+const roleText = computed(() => localized.value?.role || project.value?.role || '');
+const designDirectionText = computed(() => localized.value?.designDirection || project.value?.designDirection || '');
+const responsibilitiesText = computed(() => localized.value?.responsibilities || project.value?.responsibilities || '');
+const scopeText = computed(() => localized.value?.scope || project.value?.scope || '');
 </script>
 
 <template>
-  <main v-if="project && meta" class="archive-page page-shell" :style="{ '--project-color': meta.color }">
+  <main v-if="project && meta" id="main-content" tabindex="-1" class="archive-page page-shell" :style="{ '--project-color': meta.color }">
     <div class="case-breadcrumb">
-      <RouterLink to="/projects#brand-visual" class="inline-flex items-center gap-2 motion-press">
-        <ArrowLeft class="w-4 h-4" :stroke-width="2" />
-        <span>Brand &amp; Visual Design</span>
+      <RouterLink :to="lPath('/projects#brand-visual')" class="inline-flex items-center gap-2 min-h-[44px] motion-press">
+        <ArrowLeft class="w-4 h-4 rtl-flip" :stroke-width="2" />
+        <span>{{ t('archive.backToBrand') }}</span>
       </RouterLink>
       <span class="font-mono">{{ project.year }}</span>
     </div>
 
     <header class="archive-heading">
       <p class="section-eyebrow font-mono">{{ meta.type }}</p>
-      <h1>{{ project.name }}</h1>
-      <p>{{ project.role }} <span aria-hidden="true">·</span> {{ project.tools.join(' / ') }}</p>
+      <h1>{{ localized?.name || project.name }}</h1>
+      <p>{{ roleText }} <span aria-hidden="true">·</span> <bdi dir="ltr">{{ project.tools.join(' / ') }}</bdi></p>
     </header>
 
-    <!-- Studio Mockup Showcase Hero -->
-    <section class="mb-8 sm:mb-10" aria-label="Studio showcase">
+    <section class="mb-8 sm:mb-10" :aria-label="localized?.name || project.name">
       <div class="rounded-2xl overflow-hidden border border-line bg-surface shadow-sm">
         <div class="aspect-[16/9] sm:aspect-[21/10] w-full overflow-hidden bg-surface-2">
           <img
             :src="meta.cover"
-            :alt="`${project.name} studio mockup presentation`"
+            :alt="`${localized?.name || project.name} — ${meta.type}`"
             class="w-full h-full object-cover"
             loading="eager"
             decoding="async"
@@ -133,21 +218,22 @@ const nextProject = computed(
         </div>
         <div class="px-5 py-4 sm:px-6 sm:py-5 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p class="text-[14px] sm:text-[15px] text-ink font-medium m-0 max-w-[680px]">
-            {{ project.summary }}
+            {{ summaryText }}
           </p>
           <span class="font-mono text-[11px] uppercase tracking-wider text-muted shrink-0">
-            <AnimatedNumber :value="filteredImages.length" /> {{ isMockupView ? 'Product Mockups' : 'Artworks' }}
+            <AnimatedNumber :value="filteredImages.length" /> {{ isMockupView ? t('archive.mockupsLabel') : t('archive.artworksLabel') }}
           </span>
         </div>
       </div>
     </section>
 
-    <!-- 02 — Sliding Tab Indicator Filter Bar -->
+    <p class="sr-only" role="status" aria-live="polite">{{ liveAnnouncement }}</p>
+
     <nav
       v-if="groups.length > 1"
       ref="filterNavRef"
       class="archive-tabs-bar relative inline-flex flex-wrap items-center gap-1 p-1 mb-7 rounded-xl border border-line bg-surface"
-      aria-label="Filter visual collection"
+      :aria-label="t('archive.filterNavLabel')"
     >
       <span
         class="sliding-indicator archive-tab-pill"
@@ -162,7 +248,7 @@ const nextProject = computed(
         :aria-pressed="activeGroup === 'all'"
         @click="filterGroup('all')"
       >
-        All artwork
+        {{ t('archive.allArtworkTab') }}
       </button>
       <button
         v-for="group in groups"
@@ -171,19 +257,19 @@ const nextProject = computed(
         data-tab-item
         class="archive-tab-btn motion-press"
         :aria-pressed="activeGroup === group.id"
+        :aria-label="group.fullTitle"
         @click="filterGroup(group.id)"
       >
         {{ group.title }}
       </button>
     </nav>
 
-    <!-- 09 — Direction-Aware Tab Content Slide -->
     <Transition :name="slideDirection" mode="out-in">
       <section
         v-if="isMockupView"
         :key="`mockups-${activeGroup}`"
         class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
-        aria-label="Product mockup showcase"
+        :aria-label="t('archive.mockupsLabel')"
       >
         <figure
           v-for="(item, index) in visibleImages"
@@ -192,7 +278,8 @@ const nextProject = computed(
         >
           <button
             type="button"
-            :aria-label="`Open image: ${item.title}`"
+            :data-archive-item-index="index"
+            :aria-label="t('archive.openImageAria', { title: item.title })"
             aria-haspopup="dialog"
             class="motion-press relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border border-line bg-surface cursor-zoom-in p-0"
             @click="showImage(index)"
@@ -218,12 +305,13 @@ const nextProject = computed(
         v-else
         :key="`art-${activeGroup}`"
         class="archive-art-grid"
-        aria-label="Visual artwork collection"
+        :aria-label="t('archive.artworksLabel')"
       >
         <figure v-for="(item, index) in visibleImages" :key="item.image">
           <button
             type="button"
-            :aria-label="`Open image: ${item.title}`"
+            :data-archive-item-index="index"
+            :aria-label="t('archive.openImageAria', { title: item.title })"
             aria-haspopup="dialog"
             class="group motion-press"
             @click="showImage(index)"
@@ -246,47 +334,50 @@ const nextProject = computed(
     <button
       v-if="filteredImages.length > 9"
       type="button"
-      class="archive-show-more pill-link motion-press"
+      class="archive-show-more pill-link motion-press min-h-[44px]"
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
       <Plus v-if="!expanded" class="w-4 h-4" :stroke-width="2.2" />
-      <span>{{ expanded ? 'Show fewer artworks' : `Load all ${filteredImages.length} artworks` }}</span>
+      <span>
+        {{ expanded ? t('archive.showFewer') : t('archive.loadAll', { count: filteredImages.length }) }}
+      </span>
     </button>
 
     <details class="archive-context process-details">
-      <summary>
-        <span>The brief &amp; my role</span>
+      <summary class="min-h-[44px]">
+        <span>{{ t('archive.briefTitle') }}</span>
         <Plus class="w-4 h-4" :stroke-width="2" />
       </summary>
       <div>
-        <p>{{ project.designDirection }}</p>
-        <p><strong>Responsibilities:</strong> {{ project.responsibilities }}</p>
-        <p v-if="project.scope"><strong>Scope:</strong> {{ project.scope }}</p>
+        <p>{{ designDirectionText }}</p>
+        <p><strong>{{ t('archive.responsibilities') }}</strong> {{ responsibilitiesText }}</p>
+        <p v-if="scopeText"><strong>{{ t('archive.scope') }}</strong> {{ scopeText }}</p>
       </div>
     </details>
 
     <div class="archive-next">
-      <RouterLink to="/projects#brand-visual" class="text-link">
-        <ArrowLeft class="w-4 h-4" :stroke-width="2" />
-        <span>All brand &amp; visual work</span>
+      <RouterLink :to="lPath('/projects#brand-visual')" class="text-link min-h-[44px]">
+        <ArrowLeft class="w-4 h-4 rtl-flip" :stroke-width="2" />
+        <span>{{ t('archive.allBrandWork') }}</span>
       </RouterLink>
-      <RouterLink :to="`/archive/${nextProject.id}`" class="text-link">
-        <span>Next: {{ nextProject.name }}</span>
-        <ArrowRight class="w-4 h-4" :stroke-width="2" />
+      <RouterLink :to="lPath(`/archive/${nextProject.id}`)" class="text-link min-h-[44px]" data-primary-action="true">
+        <span>{{ t('archive.nextPrefix') }} {{ nextProject.name }}</span>
+        <ArrowRight class="w-4 h-4 rtl-flip" :stroke-width="2" />
       </RouterLink>
     </div>
 
     <ImageLightboxModal
       :is-open="lightboxOpen"
       :src="selectedImage?.image || ''"
+      :alt="selectedImage?.title || project.name"
       :caption="selectedImage?.title || ''"
       :counter-text="`${selectedIndex + 1} / ${filteredImages.length}`"
       :has-prev="selectedIndex > 0"
       :has-next="selectedIndex < filteredImages.length - 1"
       @prev="selectedIndex--"
       @next="selectedIndex++"
-      @close="lightboxOpen = false"
+      @close="closeLightbox"
     />
   </main>
   <NotFoundView v-else />
@@ -302,7 +393,8 @@ const nextProject = computed(
 .archive-tab-btn {
   position: relative;
   z-index: 1;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 9px;
   border: 0;
   background: transparent;

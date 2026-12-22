@@ -3,25 +3,26 @@ import { computed, ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { Home, FolderKanban, Send, FileDown } from "lucide-vue-next";
 import { useSlidingIndicator } from "@/composables/useMotionPrimitives.js";
+import { stripLocalePrefix, useI18n } from "@/i18n/index.js";
 
 const route = useRoute();
+const { locale, t, lPath } = useI18n();
 const tabsRef = ref(null);
 
-const isHome = computed(() => route.path === "/");
+const logicalPath = computed(() => stripLocalePrefix(route.path));
+const isHome = computed(() => logicalPath.value === "/");
 const isProjects = computed(
   () =>
-    route.path === "/projects" ||
-    route.path === "/work" ||
-    route.path.startsWith("/projects/") ||
-    route.path.startsWith("/archive/")
+    logicalPath.value === "/projects" ||
+    logicalPath.value === "/work" ||
+    logicalPath.value.startsWith("/projects/") ||
+    logicalPath.value.startsWith("/archive/")
 );
-const isContact = computed(() => route.path === "/contact");
+const isContact = computed(() => logicalPath.value === "/contact");
 
 const activeKey = computed(() => {
-  if (isHome.value) return "home";
-  if (isProjects.value) return "projects";
-  if (isContact.value) return "contact";
-  return "";
+  const sec = isHome.value ? "home" : isProjects.value ? "projects" : isContact.value ? "contact" : "";
+  return `${locale.value}:${sec}`;
 });
 
 const { indicatorStyle } = useSlidingIndicator(tabsRef, () => activeKey.value);
@@ -30,7 +31,7 @@ const { indicatorStyle } = useSlidingIndicator(tabsRef, () => activeKey.value);
 <template>
   <nav
     class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur-md border-t border-line"
-    aria-label="Mobile quick navigation"
+    :aria-label="t('nav.mobileNavLabel')"
   >
     <div ref="tabsRef" class="relative grid grid-cols-4 items-stretch px-2 pt-1.5">
       <span
@@ -40,43 +41,43 @@ const { indicatorStyle } = useSlidingIndicator(tabsRef, () => activeKey.value);
       ></span>
 
       <RouterLink
-        to="/"
+        :to="lPath('/')"
         data-tab-item
         :class="['mobile-tab', isHome && 'is-active']"
         :aria-current="isHome ? 'page' : undefined"
       >
         <Home class="w-5 h-5" :stroke-width="isHome ? 2.3 : 1.8" />
-        <span>Home</span>
+        <span>{{ t("nav.home") }}</span>
       </RouterLink>
 
       <RouterLink
-        to="/projects"
+        :to="lPath('/projects')"
         data-tab-item
         :class="['mobile-tab', isProjects && 'is-active']"
         :aria-current="isProjects ? 'page' : undefined"
       >
         <FolderKanban class="w-5 h-5" :stroke-width="isProjects ? 2.3 : 1.8" />
-        <span>Projects</span>
+        <span>{{ t("nav.projects") }}</span>
       </RouterLink>
 
       <RouterLink
-        to="/contact"
+        :to="lPath('/contact')"
         data-tab-item
         :class="['mobile-tab', isContact && 'is-active']"
         :aria-current="isContact ? 'page' : undefined"
       >
         <Send class="w-5 h-5" :stroke-width="isContact ? 2.3 : 1.8" />
-        <span>Contact</span>
+        <span>{{ t("nav.contact") }}</span>
       </RouterLink>
 
       <a
         href="/Marwan_Elgammal_CV.pdf"
         download="Marwan_Elgammal_CV.pdf"
         class="mobile-tab"
-        aria-label="Download Resume PDF"
+        :aria-label="t('nav.downloadResumeFull')"
       >
         <FileDown class="w-5 h-5" :stroke-width="1.8" />
-        <span>Resume</span>
+        <span>{{ t("nav.resume") }}</span>
       </a>
     </div>
   </nav>

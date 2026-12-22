@@ -140,7 +140,7 @@ export function useSpotlight(elRef) {
 }
 
 /**
- * 02 — Sliding tab indicator that smoothly glides between active items.
+ * 02 — Sliding tab indicator that smoothly glides between active items in both LTR and RTL.
  */
 export function useSlidingIndicator(containerRef, activeKeyGetter, selector = '[data-tab-item]') {
   const style = ref({
@@ -157,7 +157,8 @@ export function useSlidingIndicator(containerRef, activeKeyGetter, selector = '[
       overrideEl ||
       container.querySelector(`${selector}.is-active`) ||
       container.querySelector(`${selector}[aria-pressed="true"]`) ||
-      container.querySelector(`${selector}[aria-current="page"]`);
+      container.querySelector(`${selector}[aria-current="page"]`) ||
+      container.querySelector(`${selector}[aria-current="location"]`);
 
     if (!activeEl) {
       style.value = { ...style.value, opacity: 0 };
@@ -166,8 +167,9 @@ export function useSlidingIndicator(containerRef, activeKeyGetter, selector = '[
 
     const cRect = container.getBoundingClientRect();
     const aRect = activeEl.getBoundingClientRect();
-    const left = aRect.left - cRect.left + container.scrollLeft;
-    const top = aRect.top - cRect.top + container.scrollTop;
+    // Physical viewport delta works identically under dir="ltr" and dir="rtl"
+    const left = aRect.left - cRect.left;
+    const top = aRect.top - cRect.top;
 
     style.value = {
       transform: `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0px)`,
@@ -177,13 +179,16 @@ export function useSlidingIndicator(containerRef, activeKeyGetter, selector = '[
     };
   }
 
-  const update = () => nextTick(() => measure());
+  const update = () => nextTick(() => requestAnimationFrame(() => measure()));
 
   watch(activeKeyGetter, update, { immediate: true });
 
   onMounted(() => {
     update();
     window.addEventListener('resize', update, { passive: true });
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(update).catch(() => {});
+    }
   });
 
   onUnmounted(() => {

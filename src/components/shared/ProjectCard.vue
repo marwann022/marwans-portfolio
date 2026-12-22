@@ -5,13 +5,34 @@ import { ArrowUpRight } from 'lucide-vue-next';
 import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
 import { getStudioCover } from '@/data/studioCovers.js';
 import { useScrollFocus } from '@/composables/useScrollFocus.js';
+import { useI18n, getLocalizedProjectContent, getLocalizedArchiveContent } from '@/i18n/index.js';
 
 const props = defineProps({ project: { type: Object, required: true }, archive: Boolean, eager: Boolean });
-const look = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
-const coverSrc = computed(() => {
-  if (props.archive) return look.value?.cover;
-  return getStudioCover(props.project.id) || look.value?.screens?.[0]?.image;
+const emit = defineEmits(['open']);
+
+const { t, locale, lPath } = useI18n();
+
+const baseLook = computed(() => props.archive ? archivePresentation[props.project.id] : getPresentation(props.project.id));
+const look = computed(() => {
+  const base = baseLook.value || {};
+  const localized = props.archive
+    ? getLocalizedArchiveContent(props.project, base, locale.value)
+    : getLocalizedProjectContent(props.project, base, locale.value);
+  return {
+    ...base,
+    ...(localized || {}),
+  };
 });
+
+const coverSrc = computed(() => {
+  if (props.archive) return baseLook.value?.cover;
+  return getStudioCover(props.project.id) || baseLook.value?.screens?.[0]?.image;
+});
+
+const cardTo = computed(() => lPath(`${props.archive ? '/archive' : '/projects'}/${props.project.id}`));
+const cardAria = computed(() =>
+  t(props.archive ? 'projects.viewArchiveAria' : 'projects.viewProjectAria', { name: look.value.name || props.project.name })
+);
 
 const cardRef = ref(null);
 useScrollFocus(() => [cardRef.value]);
@@ -50,16 +71,18 @@ function handleLeave() {
       @pointerleave="handleLeave"
     >
       <RouterLink
-        :to="`${archive ? '/archive' : '/projects'}/${project.id}`"
-        :aria-label="`View ${project.name} ${archive ? 'visual work' : 'case study'}`"
+        :to="cardTo"
+        :data-project-card-id="project.id"
+        :aria-label="cardAria"
         class="work-card-link"
         data-cursor="view"
-        :data-cursor-label="archive ? 'OPEN' : 'CASE'"
+        :data-cursor-label="archive ? t('deck.openCursor') : t('deck.caseCursor')"
+        @click="emit('open', project.id)"
       >
         <div class="studio-cover-frame">
           <img
             :src="coverSrc"
-            :alt="`${project.name} studio showcase`"
+            :alt="`${look.name || project.name} — ${look.type}`"
             :loading="eager ? 'eager' : 'lazy'"
             decoding="async"
           />
@@ -70,13 +93,13 @@ function handleLeave() {
           <div class="work-card-copy">
             <div class="work-card-title-row">
               <span v-if="project.num && !archive" class="work-card-num font-mono" aria-hidden="true">{{ project.num }}</span>
-              <h3>{{ project.name }}</h3>
+              <h3>{{ look.name || project.name }}</h3>
             </div>
             <p class="work-card-meta"><strong>{{ look.role }}</strong> <span aria-hidden="true">·</span> {{ look.stage }}</p>
             <p v-if="look.cardHook" class="work-card-hook">{{ look.cardHook }}</p>
           </div>
           <span class="card-arrow" aria-hidden="true">
-            <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
+            <ArrowUpRight class="w-4 h-4 rtl-flip" :stroke-width="2" />
           </span>
         </div>
       </RouterLink>

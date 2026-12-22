@@ -1,39 +1,48 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowDown, ArrowUpRight } from 'lucide-vue-next';
+import { projects, projectKeys } from '@/data/projects.js';
+import { gallery } from '@/data/gallery.js';
+import { getPresentation } from '@/data/projectPresentation.js';
+import { getLocalizedProjectContent, useI18n } from '@/i18n/index.js';
 
+const { locale, t, lPath, formatNumber } = useI18n();
 const stageRef = ref(null);
 const scrollP = ref(0);
 const tiltX = ref(0);
 const tiltY = ref(0);
 let rafId = 0;
 
-const reelItems = [
-  {
-    id: 'vactives',
-    title: 'VActives Agency',
-    tag: 'Live B2B Website',
-    cover: '/covers/vactives.jpg',
-  },
-  {
-    id: 'goldera',
-    title: 'GolderaPharm CRM',
-    tag: '50+ Enterprise Screens',
-    cover: '/covers/goldera.jpg',
-  },
-  {
-    id: 'smartmeet',
-    title: 'SmartMeet AI',
-    tag: 'Product & UI Build',
-    cover: '/covers/smartmeet.jpg',
-  },
-];
+const totalProjectsCount = computed(() => projectKeys.length + gallery.length);
+
+const reelIds = ['vactives', 'goldera', 'smartmeet'];
+const reelCovers = {
+  vactives: '/covers/vactives.jpg',
+  goldera: '/covers/goldera.jpg',
+  smartmeet: '/covers/smartmeet.jpg',
+};
+
+const reelItems = computed(() =>
+  reelIds.map((id) => {
+    const p = projects[id];
+    const look = getPresentation(id);
+    const localized = getLocalizedProjectContent(p, look, locale.value);
+    return {
+      id,
+      title: localized.name,
+      stage: localized.stage,
+      cover: reelCovers[id] || p.image,
+    };
+  })
+);
+
+const reelHidden = computed(() => scrollP.value < 0.2);
 
 function updateScroll() {
   rafId = 0;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scrollP.value = 0;
+    scrollP.value = 1;
     return;
   }
   if (
@@ -93,25 +102,26 @@ onUnmounted(() => {
     ref="stageRef"
     class="hero-scroll-stage relative border-b border-line bg-paper"
     :style="{ '--p': scrollP }"
-    aria-label="Introduction"
+    :aria-label="t('hero.sectionLabel')"
   >
     <div class="hero-sticky-frame">
       <!-- Subtle Architectural Graph-Paper Grid -->
       <div class="poster-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-      <!-- LAYER 1: Monumental PORTF[face]LIO Cover (Recedes smoothly into depth on scroll) -->
+      <!-- LAYER 1: Monumental PORTF[face]LIO Cover (Always LTR composition) -->
       <div class="hero-cover-layer">
         <div class="hero-cover-inner">
           <div data-hero-intro style="--intro-delay: 0ms" class="flex items-center justify-between gap-3 pb-3 font-mono text-[10px] sm:text-[12px] font-bold uppercase tracking-[0.14em] text-ink/75">
-            <span>Product Designer · UI Developer</span>
-            <span class="text-accent">2026</span>
+            <span>{{ t('hero.kicker') }}</span>
+            <bdi dir="ltr" class="text-accent">2026</bdi>
           </div>
 
           <h1
+            dir="ltr"
             class="poster-wordmark m-0 flex items-center justify-center select-none font-sans font-black uppercase text-ink leading-[0.86] tracking-[-0.045em]"
-            aria-label="Marwan Elgammal — Product Designer and UI Developer Portfolio"
+            :aria-label="t('hero.wordmarkAria')"
           >
-            <span data-hero-intro style="--intro-delay: 60ms">PORTF</span>
+            <span data-hero-intro style="--intro-delay: 60ms" aria-hidden="true">PORTF</span>
             <span
               class="poster-o-portrait relative inline-flex items-center justify-center mx-[0.015em] -my-[0.1em] shrink-0"
               @pointermove="onPortraitMove"
@@ -120,7 +130,7 @@ onUnmounted(() => {
             >
               <img
                 src="/assets/marwan-portrait-2026.webp"
-                alt="Marwan Elgammal illustrated portrait"
+                :alt="t('hero.portraitAlt')"
                 data-hero-portrait
                 class="hero-portrait-img w-full h-full object-contain transition-transform duration-300 ease-out"
                 :style="{ transform: `perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)` }"
@@ -129,86 +139,89 @@ onUnmounted(() => {
                 fetchpriority="high"
               />
             </span>
-            <span data-hero-intro style="--intro-delay: 120ms">LIO</span>
+            <span data-hero-intro style="--intro-delay: 120ms" aria-hidden="true">LIO</span>
           </h1>
 
           <div data-hero-intro style="--intro-delay: 200ms" class="mt-7 sm:mt-10 pt-6 sm:pt-7 border-t border-line flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
               <p class="text-[20px] sm:text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.025em] leading-[1.3] text-ink max-w-[540px] m-0">
-                Designing SaaS &amp; enterprise products — <span class="text-accent">from Figma to shipped UI.</span>
+                {{ t('hero.headline') }}
               </p>
-              <p class="mt-2 text-[14px] sm:text-[15px] text-muted leading-[1.55] max-w-[480px] m-0">
-                Product &amp; UI/UX design paired with clean frontend development for CRMs, healthcare, and web apps.
+              <p class="mt-2 text-[14px] sm:text-[15px] text-muted leading-[1.55] max-w-[500px] m-0">
+                {{ t('hero.subline') }}
               </p>
             </div>
 
-            <div class="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
+            <div class="grid grid-cols-2 sm:flex items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
               <a
                 href="#projects"
                 data-cursor="action"
-                class="inline-flex items-center justify-center gap-2 min-h-[50px] sm:min-h-[46px] px-4 sm:px-6 py-3 rounded-xl bg-accent text-paper font-semibold text-[14px] hover:bg-ink active:scale-[0.97] transition-all"
+                class="motion-press inline-flex items-center justify-center gap-2 min-h-[48px] px-3.5 sm:px-6 py-2.5 rounded-xl bg-accent text-paper font-semibold text-[14px] text-center hover:bg-ink transition-all"
               >
-                <span>Selected Work</span>
+                <span>{{ t('hero.ctaWork') }}</span>
                 <ArrowDown class="w-4 h-4 shrink-0" :stroke-width="2" />
               </a>
 
               <a
                 href="/Marwan_Elgammal_CV.pdf"
                 download="Marwan_Elgammal_CV.pdf"
+                :aria-label="t('nav.downloadResumeFull')"
                 data-cursor="action"
-                class="group inline-flex items-center justify-center gap-1.5 min-h-[50px] sm:min-h-[46px] px-4 py-3 rounded-xl border border-line bg-surface font-mono text-[12px] font-bold uppercase tracking-[0.08em] text-ink hover:border-ink transition-all active:scale-[0.97]"
+                class="motion-press group inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 sm:px-5 py-2.5 rounded-xl border border-line bg-surface font-mono text-[12px] sm:text-[13px] font-bold text-ink text-center hover:border-ink transition-all"
               >
-                <span>Resume PDF</span>
-                <ArrowUpRight class="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
+                <span>{{ t('hero.ctaCv') }}</span>
+                <ArrowUpRight class="w-3.5 h-3.5 shrink-0 rtl-flip transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" :stroke-width="2.2" />
               </a>
             </div>
           </div>
 
           <div data-hero-intro style="--intro-delay: 300ms">
             <div class="hero-scroll-hint mt-9 sm:mt-11 flex items-center justify-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted" aria-hidden="true">
-              <span>Scroll to reveal work</span>
+              <span>{{ t('hero.scrollHint') }}</span>
               <ArrowDown class="w-3.5 h-3.5 text-accent animate-bounce" :stroke-width="2.2" />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- LAYER 2: Rising Dark Showcase Reel Curtain (Scrubbed directly by scroll!) -->
-      <div class="hero-reel-layer">
+      <!-- LAYER 2: Rising Dark Showcase Reel Curtain (guarded from keyboard focus while hidden) -->
+      <div class="hero-reel-layer" :aria-hidden="reelHidden || undefined">
         <div class="hero-reel-card">
           <div class="flex items-center justify-between gap-3 pb-4 border-b border-paper/15">
             <div>
               <p class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-paper/60 m-0">
-                SHIPPED WORK SNAPSHOT
+                {{ t('hero.reelKicker') }}
               </p>
               <h2 class="mt-1 text-[20px] sm:text-[26px] font-extrabold tracking-[-0.03em] text-paper m-0">
-                Real products, Figma to production
+                {{ t('hero.reelTitle') }}
               </h2>
             </div>
             <RouterLink
-              to="/projects"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-paper text-ink font-mono text-[11px] font-bold uppercase tracking-wider active:scale-95 transition-transform"
+              :to="lPath('/projects')"
+              :tabindex="reelHidden ? -1 : 0"
+              class="motion-press shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-paper text-ink font-mono text-[12px] font-bold tracking-wider"
               data-cursor="action"
             >
-              <span>All 10</span>
-              <ArrowUpRight class="w-3.5 h-3.5" :stroke-width="2.2" />
+              <span>{{ t('hero.reelAllPrefix') }} {{ formatNumber(totalProjectsCount) }}</span>
+              <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" :stroke-width="2.2" />
             </RouterLink>
           </div>
 
-          <!-- Horizontal Snap Reel on Mobile / 3-Col Showcase on Desktop -->
           <div class="hero-reel-grid mt-4 sm:mt-5">
             <RouterLink
               v-for="item in reelItems"
               :key="item.id"
-              :to="`/projects/${item.id}`"
+              :to="lPath(`/projects/${item.id}`)"
+              :tabindex="reelHidden ? -1 : 0"
               class="hero-reel-tile group"
               data-cursor="view"
-              data-cursor-label="CASE"
+              :data-cursor-label="t('deck.caseCursor')"
             >
               <div class="aspect-[16/10] rounded-xl overflow-hidden bg-paper/10 border border-paper/10">
                 <img
                   :src="item.cover"
-                  :alt="item.title"
+                  alt=""
+                  aria-hidden="true"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="eager"
                   decoding="async"
@@ -217,10 +230,10 @@ onUnmounted(() => {
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-[14px] sm:text-[15px] font-bold text-paper m-0 truncate">{{ item.title }}</p>
-                  <p class="font-mono text-[10px] sm:text-[11px] text-paper/60 m-0">{{ item.tag }}</p>
+                  <p class="font-mono text-[10px] sm:text-[11px] text-paper/65 m-0">{{ item.stage }}</p>
                 </div>
-                <span class="w-8 h-8 rounded-lg border border-paper/20 text-paper inline-flex items-center justify-center shrink-0">
-                  <ArrowUpRight class="w-3.5 h-3.5" :stroke-width="2" />
+                <span class="w-8 h-8 rounded-lg border border-paper/20 text-paper inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" :stroke-width="2" />
                 </span>
               </div>
             </RouterLink>
@@ -255,7 +268,6 @@ onUnmounted(() => {
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 55%, transparent 100%);
 }
 
-/* Layer 1 recedes cleanly into Z-depth as scroll progress --p goes 0 -> 1 */
 .hero-cover-layer {
   position: relative;
   z-index: 2;
@@ -276,7 +288,9 @@ onUnmounted(() => {
 }
 
 .poster-wordmark {
+  font-family: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   font-size: clamp(42px, 13.8vw, 176px);
+  letter-spacing: -0.045em !important;
 }
 
 .poster-o-portrait {
@@ -289,7 +303,6 @@ onUnmounted(() => {
   opacity: calc(1 - var(--p, 0) * 4.5);
 }
 
-/* Layer 2: Rising Dark Showcase Reel scrubbed from bottom edge into full focus */
 .hero-reel-layer {
   position: absolute;
   inset: 0;
@@ -337,17 +350,10 @@ onUnmounted(() => {
   display: block;
 }
 
-/* Hide hero portrait while the loader is FLIP-morphing into its exact spot.
-   The whole selector must live inside :global() — Vue drops anything after
-   a :global(...) prefix, which previously compiled to `html.is-loader-morphing
-   { opacity: 0 }` and hid the entire page (and the loader) during loading. */
 :global(html.is-loader-morphing .hero-portrait-img) {
   opacity: 0 !important;
 }
 
-/* Intro reveal: hero copy waits just below its resting spot while the loader is up,
-   then rises in (staggered via --intro-delay) as the curtain lifts. The portrait span
-   is deliberately excluded so the loader's FLIP target never moves. */
 [data-hero-intro] {
   transition:
     opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--intro-delay, 0ms),
@@ -367,9 +373,7 @@ onUnmounted(() => {
     top: 72px;
     height: calc(100vh - 72px);
   }
-  .hero-cover-layer {
-    padding: 0 48px;
-  }
+  .hero-cover-layer,
   .hero-reel-layer {
     padding: 0 48px;
   }

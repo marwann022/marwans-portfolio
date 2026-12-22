@@ -1,66 +1,39 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { ArrowRight, Briefcase, Building2, GraduationCap, Code2, Plus } from 'lucide-vue-next';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue';
+import { useI18n } from '@/i18n/index.js';
+import { aboutAccordionState } from '@/composables/useViewState.js';
+
+const { t, lPath } = useI18n();
 
 const sectionRef = ref(null);
-const expandedId = ref(null);
 const inView = ref(false);
 
-const rows = [
-  {
-    id: 'vactives',
-    icon: Briefcase,
-    period: '2026',
-    org: 'VActives Agency',
-    detail: 'Product UI/UX Design & Frontend Development — Live B2B recruitment site shipped end-to-end.',
-    highlights: [
-      'Owned complete Figma visual system, responsive layouts, and interactive conversion flows.',
-      'Engineered production frontend with clean component architecture and mobile-first polish.'
-    ],
-    tags: ['Figma', 'UI/UX', 'Frontend', 'Shipped Live']
-  },
-  {
-    id: 'goldera',
-    icon: Building2,
-    period: 'JAN–MAY 2026',
-    org: 'GolderaPharm',
-    detail: 'Product UI/UX Designer — ~50 enterprise CRM screens across Manager, Supervisor, and Medical Rep roles.',
-    highlights: [
-      'Mapped multi-role field sales workflows, call reporting, and KPI dashboards from scratch.',
-      'Built reusable Figma tokens and data-dense table states ready for engineering handoff.'
-    ],
-    tags: ['Enterprise SaaS', '50+ Screens', 'Design System', 'Role-Based UX']
-  },
-  {
-    id: 'iti',
-    icon: Code2,
-    period: '2026',
-    org: 'Information Technology Institute (ITI)',
-    detail: 'UI/UX Development Track — Capstone SmartMeet AI workspace designed in Figma and built into production UI.',
-    highlights: [
-      'Designed end-to-end AI meeting assistant covering transcription, action items, and calendar sync.',
-      'Implemented interactive frontend prototypes with real-time state feedback and clean accessibility.'
-    ],
-    tags: ['Product Design', 'AI Workspace', 'Frontend UI', 'Capstone']
-  },
-  {
-    id: 'degree',
-    icon: GraduationCap,
-    period: 'DEGREE',
-    org: 'Computer & Control Engineering',
-    detail: 'Systems-oriented engineering background supporting structured IA, state modeling, and clean developer handoff.',
-    highlights: [
-      'Bridges visual craft with engineering constraints across React, Vue, and TailwindCSS.',
-      'Thinks in edge states, data models, and maintainable UI primitives rather than static mockups.'
-    ],
-    tags: ['Systems Thinking', 'React & Vue', 'Clean Handoff']
-  }
+const rowMeta = [
+  { id: 'vactives', icon: Briefcase },
+  { id: 'goldera', icon: Building2 },
+  { id: 'iti', icon: Code2 },
+  { id: 'degree', icon: GraduationCap }
 ];
 
+const rows = computed(() =>
+  rowMeta.map((item) => {
+    const m = t(`about.milestones.${item.id}`) || {};
+    return {
+      ...item,
+      period: m.period || '',
+      org: m.org || '',
+      detail: m.detail || '',
+      highlights: Array.isArray(m.highlights) ? m.highlights : [],
+      tags: Array.isArray(m.tags) ? m.tags : [],
+    };
+  })
+);
+
 function toggleRow(id) {
-  expandedId.value = expandedId.value === id ? null : id;
+  aboutAccordionState.expandedId = aboutAccordionState.expandedId === id ? null : id;
 }
 
 let observer = null;
@@ -85,29 +58,30 @@ onUnmounted(() => observer?.disconnect());
 </script>
 
 <template>
-  <section id="about" ref="sectionRef" class="about-section page-shell">
+  <section id="about" ref="sectionRef" tabindex="-1" class="about-section page-shell">
     <header class="section-head" data-reveal>
       <div>
-        <p class="section-kicker font-mono">03 — EXPERIENCE &amp; BACKGROUND</p>
-        <h2 class="section-title">Engineering foundation, product design focus</h2>
-        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[12px] text-muted">
-          <span>
-            <strong class="text-ink"><AnimatedNumber :value="inView ? 50 : 0" suffix="+" /></strong> Enterprise Screens
+        <p class="section-kicker font-mono">{{ t('about.kicker') }}</p>
+        <h2 class="section-title">{{ t('about.title') }}</h2>
+        <div class="mt-3 flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-surface">
+            <strong class="text-ink"><AnimatedNumber :value="inView ? 50 : 0" suffix="+" /></strong>
+            <span>{{ t('about.metricScreens') }}</span>
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <strong class="text-ink"><AnimatedNumber :value="inView ? 10 : 0" /></strong> Portfolio Projects
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-surface">
+            <strong class="text-ink"><AnimatedNumber :value="inView ? 10 : 0" /></strong>
+            <span>{{ t('about.metricProjects') }}</span>
           </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <strong class="text-ink"><AnimatedNumber :value="inView ? 4 : 0" /></strong> Core Milestones
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-surface">
+            <strong class="text-ink"><AnimatedNumber :value="inView ? 4 : 0" /></strong>
+            <span>{{ t('about.metricMilestones') }}</span>
           </span>
         </div>
       </div>
       <div class="w-full sm:w-auto">
-        <BaseButton to="/contact" variant="primary" size="md" class="w-full sm:w-auto min-h-[48px] sm:min-h-0">
-          <span>Start a conversation</span>
-          <ArrowRight class="w-4 h-4 shrink-0" :stroke-width="2" />
+        <BaseButton :to="lPath('/contact')" variant="primary" size="md" class="w-full sm:w-auto min-h-[48px] sm:min-h-[44px]">
+          <span>{{ t('about.cta') }}</span>
+          <ArrowRight class="w-4 h-4 shrink-0 rtl-flip" :stroke-width="2" />
         </BaseButton>
       </div>
     </header>
@@ -118,12 +92,15 @@ onUnmounted(() => observer?.disconnect());
         v-for="row in rows"
         :key="row.id"
         class="ledger-expand-item"
-        :class="{ 'is-expanded': expandedId === row.id }"
+        :class="{ 'is-expanded': aboutAccordionState.expandedId === row.id }"
       >
         <button
+          :id="`about-trigger-${row.id}`"
           type="button"
-          class="ledger-row ledger-row-trigger w-full text-left cursor-pointer"
-          :aria-expanded="expandedId === row.id"
+          class="ledger-row ledger-row-trigger w-full text-start cursor-pointer min-h-[48px]"
+          :aria-expanded="aboutAccordionState.expandedId === row.id"
+          :aria-controls="`about-panel-${row.id}`"
+          :aria-label="t(aboutAccordionState.expandedId === row.id ? 'about.collapseMilestone' : 'about.expandMilestone', { org: row.org })"
           data-cursor="action"
           @click="toggleRow(row.id)"
         >
@@ -134,7 +111,7 @@ onUnmounted(() => observer?.disconnect());
             <span>{{ row.detail }}</span>
             <span
               class="ledger-plus shrink-0 w-7 h-7 rounded-full border border-line bg-surface inline-flex items-center justify-center text-ink"
-              :class="{ 'is-open': expandedId === row.id }"
+              :class="{ 'is-open': aboutAccordionState.expandedId === row.id }"
               aria-hidden="true"
             >
               <Plus class="w-3.5 h-3.5" :stroke-width="2.2" />
@@ -142,10 +119,16 @@ onUnmounted(() => observer?.disconnect());
           </div>
         </button>
 
-        <div class="expand-panel" :class="{ 'is-open': expandedId === row.id }">
+        <div
+          :id="`about-panel-${row.id}`"
+          role="region"
+          :aria-labelledby="`about-trigger-${row.id}`"
+          class="expand-panel"
+          :class="{ 'is-open': aboutAccordionState.expandedId === row.id }"
+        >
           <div class="expand-panel-inner">
             <div class="ledger-expanded-body">
-              <ul class="m-0 pl-4 space-y-1.5 text-[13.5px] leading-relaxed text-muted">
+              <ul class="m-0 ps-4 space-y-1.5 text-[13.5px] leading-relaxed text-muted">
                 <li v-for="(item, idx) in row.highlights" :key="idx">{{ item }}</li>
               </ul>
               <div class="mt-3 flex flex-wrap gap-1.5">
@@ -202,12 +185,15 @@ onUnmounted(() => observer?.disconnect());
 }
 
 .ledger-expanded-body {
-  padding: 0 20px 18px 20px;
+  padding-inline: 20px;
+  padding-block: 0 18px;
 }
 
 @media (min-width: 768px) {
   .ledger-expanded-body {
-    padding: 0 24px 20px 68px;
+    padding-inline-start: 68px;
+    padding-inline-end: 24px;
+    padding-bottom: 20px;
   }
 }
 </style>

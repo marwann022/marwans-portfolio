@@ -1,45 +1,101 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ArrowUpRight, ArrowRight } from 'lucide-vue-next';
-import { flagshipProjects } from '@/data/projects.js';
+import { flagshipProjects, projectKeys } from '@/data/projects.js';
+import { gallery } from '@/data/gallery.js';
 import { getPresentation } from '@/data/projectPresentation.js';
 import { useScrollFocus } from '@/composables/useScrollFocus.js';
+import { getLocalizedProjectContent, useI18n } from '@/i18n/index.js';
+
+const { locale, t, lPath, formatNumber } = useI18n();
 
 const studioCovers = {
   vactives: '/covers/vactives.jpg',
   goldera: '/covers/goldera.jpg',
   smartmeet: '/covers/smartmeet.jpg',
-  wecare: '/covers/wecare.jpg'
+  wecare: '/covers/wecare.jpg',
 };
 
-const items = flagshipProjects.map((project, index) => ({
-  project,
-  look: getPresentation(project.id),
-  cover: studioCovers[project.id] || project.image,
-  index
-}));
+const totalProjectsCount = computed(() => projectKeys.length + gallery.length);
 
+const items = computed(() =>
+  flagshipProjects.map((project, index) => {
+    const look = getPresentation(project.id);
+    const localized = getLocalizedProjectContent(project, look, locale.value);
+    return {
+      project,
+      look,
+      localized,
+      cover: studioCovers[project.id] || project.image,
+      index,
+    };
+  })
+);
+
+const deckRef = ref(null);
 const cardRefs = ref([]);
+const stackDisabled = ref(false);
 let rafId = 0;
+let resizeObserver = null;
 
 useScrollFocus(() => cardRefs.value);
 
+function resetStackStyles() {
+  cardRefs.value.forEach((el) => {
+    if (el) {
+      el.style.setProperty('--stack-scale', '1');
+      el.style.setProperty('--stack-dim', '0');
+    }
+  });
+}
+
+function evaluateStackFit() {
+  if (typeof window === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stackDisabled.value = true;
+    resetStackStyles();
+    return;
+  }
+
+  const header = document.querySelector('.site-header');
+  const bottomNav = document.querySelector('.mobile-bottom-nav');
+  const headerH = header ? header.getBoundingClientRect().height : 64;
+  const bottomH =
+    bottomNav && window.getComputedStyle(bottomNav).display !== 'none'
+      ? bottomNav.getBoundingClientRect().height
+      : 0;
+  const stickyGap = window.innerWidth < 768 ? 16 : 36;
+  const usableHeight = window.innerHeight - headerH - bottomH - stickyGap;
+
+  // Measure untransformed card heights so sticky stacking never covers a card's details/CTA
+  let maxCardHeight = 0;
+  for (const el of cardRefs.value) {
+    if (el && el.offsetHeight > maxCardHeight) {
+      maxCardHeight = el.offsetHeight;
+    }
+  }
+
+  const fits = maxCardHeight > 0 && maxCardHeight <= usableHeight;
+  stackDisabled.value = !fits;
+  if (!fits) {
+    resetStackStyles();
+  } else {
+    updateStackDepth();
+  }
+}
+
 function updateStackDepth() {
   rafId = 0;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    cardRefs.value.forEach((el) => {
-      if (el) {
-        el.style.setProperty('--stack-scale', '1');
-        el.style.setProperty('--stack-dim', '0');
-      }
-    });
+  if (stackDisabled.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    resetStackStyles();
     return;
   }
   const vh = window.innerHeight;
   const stickyZone = window.innerWidth < 768 ? 84 : 120;
+  const count = items.value.length;
   cardRefs.value.forEach((el, i) => {
-    if (!el || i === items.length - 1) return;
+    if (!el || i === count - 1) return;
     const nextEl = cardRefs.value[i + 1];
     if (!nextEl) return;
     const nextTop = nextEl.getBoundingClientRect().top;
@@ -52,6 +108,7 @@ function updateStackDepth() {
 }
 
 function onScroll() {
+  if (stackDisabled.value) return;
   if (!rafId) rafId = requestAnimationFrame(updateStackDepth);
 }
 
@@ -81,13 +138,25 @@ function resetTilt(idx) {
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  updateStackDepth();
+  window.addEventListener('resize', evaluateStackFit, { passive: true });
+  window.addEventListener('orientationchange', evaluateStackFit, { passive: true });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => evaluateStackFit());
+    if (deckRef.value) resizeObserver.observe(deckRef.value);
+    cardRefs.value.forEach((el) => { if (el) resizeObserver.observe(el); });
+  }
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(evaluateStackFit).catch(() => {});
+  }
+  evaluateStackFit();
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll);
-  window.removeEventListener('resize', onScroll);
+  window.removeEventListener('resize', evaluateStackFit);
+  window.removeEventListener('orientationchange', evaluateStackFit);
+  resizeObserver?.disconnect();
   cancelAnimationFrame(rafId);
 });
 </script>
@@ -96,16 +165,20 @@ onUnmounted(() => {
   <section id="projects" class="deck-section page-shell">
     <header class="section-head" data-reveal>
       <div>
-        <p class="section-kicker font-mono">02 — SELECTED WORK</p>
-        <h2 class="section-title">Featured Case Studies</h2>
+        <p class="section-kicker font-mono">{{ t('deck.kicker') }}</p>
+        <h2 class="section-title">{{ t('deck.title') }}</h2>
       </div>
-      <RouterLink to="/projects" class="inline-link motion-press" data-cursor="action">
-        <span>View all 10 projects</span>
-        <ArrowRight class="w-4 h-4" :stroke-width="2" />
+      <RouterLink
+        :to="lPath('/projects')"
+        class="inline-link motion-press min-h-[44px] inline-flex items-center"
+        data-cursor="action"
+      >
+        <span>{{ t('deck.viewAll', { count: formatNumber(totalProjectsCount) }) }}</span>
+        <ArrowRight class="w-4 h-4 rtl-flip" :stroke-width="2" />
       </RouterLink>
     </header>
 
-    <div class="scroll-deck">
+    <div ref="deckRef" class="scroll-deck" :class="{ 'is-unstacked': stackDisabled }">
       <article
         v-for="(item, idx) in items"
         :key="item.project.id"
@@ -116,17 +189,18 @@ onUnmounted(() => {
         @pointerleave="() => resetTilt(idx)"
       >
         <RouterLink
-          :to="`/projects/${item.project.id}`"
+          :to="lPath(`/projects/${item.project.id}`)"
           class="deck-card-inner"
-          :aria-label="`Open ${item.project.name} case study`"
+          :aria-label="t('deck.openCaseAria', { name: item.localized.name })"
           data-cursor="view"
-          data-cursor-label="CASE"
+          :data-cursor-label="t('deck.caseCursor')"
         >
           <span class="deck-spotlight" aria-hidden="true"></span>
           <div class="deck-media">
             <img
               :src="item.cover"
-              :alt="`${item.project.name} studio showcase`"
+              alt=""
+              aria-hidden="true"
               :loading="idx === 0 ? 'eager' : 'lazy'"
               decoding="async"
             />
@@ -134,35 +208,35 @@ onUnmounted(() => {
 
           <div class="deck-info">
             <div class="deck-top-row font-mono">
-              <span>{{ item.project.num }} / 04</span>
-              <span>{{ item.look.type }}</span>
+              <bdi dir="ltr">{{ item.project.num }} / 0{{ items.length }}</bdi>
+              <span>{{ item.localized.type }}</span>
             </div>
 
             <div class="deck-body">
-              <h3>{{ item.project.name }}</h3>
-              <p class="deck-tagline">{{ item.look.tagline }}</p>
-              <p class="deck-summary">{{ item.look.cardHook }}</p>
+              <h3>{{ item.localized.name }}</h3>
+              <p class="deck-tagline">{{ item.localized.tagline }}</p>
+              <p class="deck-summary">{{ item.localized.cardHook }}</p>
             </div>
 
             <dl class="deck-specs">
               <div>
-                <dt class="font-mono">ROLE</dt>
-                <dd>{{ item.look.role }}</dd>
+                <dt class="font-mono">{{ t('deck.roleLabel') }}</dt>
+                <dd>{{ item.localized.role }}</dd>
               </div>
               <div>
-                <dt class="font-mono">STAGE</dt>
-                <dd>{{ item.look.stage }}</dd>
+                <dt class="font-mono">{{ t('deck.stageLabel') }}</dt>
+                <dd>{{ item.localized.stage }}</dd>
               </div>
               <div>
-                <dt class="font-mono">STACK</dt>
-                <dd>{{ item.project.meta.techStack }}</dd>
+                <dt class="font-mono">{{ t('deck.stackLabel') }}</dt>
+                <dd><bdi dir="ltr">{{ item.localized.techStack }}</bdi></dd>
               </div>
             </dl>
 
             <div class="deck-cta">
-              <span>Read case study</span>
+              <span>{{ t('deck.readCaseStudy') }}</span>
               <span class="deck-cta-icon">
-                <ArrowUpRight class="w-4 h-4" :stroke-width="2" />
+                <ArrowUpRight class="w-4 h-4 rtl-flip" :stroke-width="2" />
               </span>
             </div>
           </div>
@@ -171,20 +245,33 @@ onUnmounted(() => {
     </div>
 
     <div class="deck-footer" data-reveal>
-      <RouterLink to="/projects" class="archive-banner motion-press" data-cursor="action">
+      <RouterLink :to="lPath('/projects')" class="archive-banner motion-press" data-cursor="action">
         <div>
-          <span class="font-mono archive-banner-kicker">FULL INDEX</span>
-          <strong>Explore all 10 projects — Products, Websites &amp; Brand Systems</strong>
+          <span class="font-mono archive-banner-kicker">{{ t('deck.fullIndexKicker') }}</span>
+          <strong>{{ t('deck.fullIndexTitle', { count: formatNumber(totalProjectsCount) }) }}</strong>
         </div>
-        <ArrowRight class="w-5 h-5 shrink-0" :stroke-width="2" />
+        <ArrowRight class="w-5 h-5 shrink-0 rtl-flip" :stroke-width="2" />
       </RouterLink>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* Keep spotlight in its own layer so .deck-card stays position: sticky
-   and .deck-card-inner::after keeps handling the stack-dimming overlay. */
+/* Normal vertical flow fallback whenever a card exceeds the usable viewport height */
+.scroll-deck.is-unstacked .deck-card {
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+}
+
+.scroll-deck.is-unstacked .deck-card-inner {
+  transform: none !important;
+}
+
+.scroll-deck.is-unstacked .deck-card-inner::after {
+  opacity: 0 !important;
+}
+
 .deck-spotlight {
   position: absolute;
   inset: 0;
