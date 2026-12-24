@@ -53,7 +53,7 @@ test('the superseded October CV is no longer linked from the interface', async (
   for (const source of sources) assert.ok(!source.includes('Marwan-Ashraf-uiux'), 'old CV link still referenced');
 });
 
-test('the latest live project has distinct, locally served screen assets', async () => {
+test('the featured recruitment project has distinct, locally served screen assets', async () => {
   const latest = flagshipProjects[0];
   assert.equal(latest.id, 'vactives');
   assert.equal(latest.liveUrl, 'https://www.vactives.com/');

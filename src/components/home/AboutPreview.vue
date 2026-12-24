@@ -1,6 +1,9 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { ArrowRight, Briefcase, Building2, GraduationCap, Code2, Plus } from 'lucide-vue-next';
+import { RouterLink } from 'vue-router';
+import { projectKeys } from '@/data/projects.js';
+import { gallery } from '@/data/gallery.js';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue';
 import { useI18n } from '@/i18n/index.js';
@@ -12,6 +15,7 @@ const sectionRef = ref(null);
 const inView = ref(false);
 
 const rowMeta = [
+  { id: 'franchise212', icon: Building2 },
   { id: 'vactives', icon: Briefcase },
   { id: 'goldera', icon: Building2 },
   { id: 'iti', icon: Code2 },
@@ -69,11 +73,11 @@ onUnmounted(() => observer?.disconnect());
             <span>{{ t('about.metricScreens') }}</span>
           </span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-surface">
-            <strong class="text-ink"><AnimatedNumber :value="inView ? 10 : 0" /></strong>
+            <strong class="text-ink"><AnimatedNumber :value="inView ? projectKeys.length + gallery.length : 0" /></strong>
             <span>{{ t('about.metricProjects') }}</span>
           </span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-surface">
-            <strong class="text-ink"><AnimatedNumber :value="inView ? 4 : 0" /></strong>
+            <strong class="text-ink"><AnimatedNumber :value="inView ? rows.length : 0" /></strong>
             <span>{{ t('about.metricMilestones') }}</span>
           </span>
         </div>
@@ -121,6 +125,7 @@ onUnmounted(() => observer?.disconnect());
 
         <div
           :id="`about-panel-${row.id}`"
+          :inert="aboutAccordionState.expandedId !== row.id"
           role="region"
           :aria-labelledby="`about-trigger-${row.id}`"
           class="expand-panel"
@@ -131,6 +136,10 @@ onUnmounted(() => observer?.disconnect());
               <ul class="m-0 ps-4 space-y-1.5 text-[13.5px] leading-relaxed text-muted">
                 <li v-for="(item, idx) in row.highlights" :key="idx">{{ item }}</li>
               </ul>
+              <div v-if="row.id === 'franchise212'" class="flex flex-wrap gap-x-6 mt-2">
+                <RouterLink class="text-link min-h-[44px]" :to="lPath('/projects/franchise212')">{{ t('relatedWork.website') }}</RouterLink>
+                <RouterLink class="text-link min-h-[44px]" :to="lPath('/archive/marketing212')">{{ t('relatedWork.marketing') }}</RouterLink>
+              </div>
               <div class="mt-3 flex flex-wrap gap-1.5">
                 <span
                   v-for="tag in row.tags"

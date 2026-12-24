@@ -190,6 +190,14 @@ const directChannels = computed(() => [
   },
   {
     num: '02',
+    name: t('contact.channels.behance.name'),
+    handle: '/marwanelgammal0',
+    meta: t('contact.channels.behance.meta'),
+    href: 'https://www.behance.net/marwanelgammal0',
+    external: true,
+  },
+  {
+    num: '03',
     name: t('contact.channels.github.name'),
     handle: '@marwann022',
     meta: t('contact.channels.github.meta'),
@@ -197,7 +205,7 @@ const directChannels = computed(() => [
     external: true,
   },
   {
-    num: '03',
+    num: '04',
     name: t('contact.channels.resume.name'),
     handle: t('contact.channels.resume.handle'),
     meta: t('contact.channels.resume.meta'),

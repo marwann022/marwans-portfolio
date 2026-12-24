@@ -4,7 +4,7 @@ export const studioCovers = {
   smartmeet: '/covers/smartmeet.jpg',
   wecare: '/covers/wecare.jpg',
   hmz: '/covers/hmz.jpg',
-  franchise212: '/covers/franchise212.jpg',
+  franchise212: '/covers/franchise212-studio.jpg',
   imdb: '/covers/imdb.jpg',
 };
 

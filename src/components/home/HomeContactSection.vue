@@ -118,6 +118,15 @@ async function copyEmail() {
                 <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" />
               </a>
               <a
+                href="https://www.behance.net/marwanelgammal0"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 min-h-[44px] px-2 text-paper hover:underline"
+              >
+                <span>Behance</span>
+                <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" />
+              </a>
+              <a
                 href="https://github.com/marwann022"
                 target="_blank"
                 rel="noopener noreferrer"

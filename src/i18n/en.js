@@ -35,8 +35,8 @@ export const en = {
     kicker: 'Product Designer · UI Developer',
     wordmarkAria: 'Marwan Elgammal — Product Designer and UI Developer Portfolio',
     portraitAlt: 'Marwan Elgammal illustrated portrait',
-    headline: 'I design SaaS dashboards and web apps.',
-    subline: 'My work spans CRM workflows, healthcare booking, and Vue interfaces.',
+    headline: 'Product designer with a frontend engineering background.',
+    subline: 'I design digital products, SaaS platforms, and complex workflows — and bring them to life in code.',
     ctaWork: 'View work',
     ctaCv: 'CV (PDF)',
     scrollHint: 'Scroll to reveal work',
@@ -60,13 +60,13 @@ export const en = {
   deck: {
     kicker: '02 — SELECTED WORK',
     title: 'Featured Case Studies',
-    viewAll: 'View all {count} projects',
+    viewAll: 'View all work ({count})',
     roleLabel: 'ROLE',
     stageLabel: 'STAGE',
     stackLabel: 'STACK',
     readCaseStudy: 'Read case study',
     fullIndexKicker: 'FULL INDEX',
-    fullIndexTitle: 'Explore all {count} projects — Products, Websites & Brand Systems',
+    fullIndexTitle: 'Explore all work ({count}) — Products, websites, branding & campaigns',
     openCaseAria: 'Open {name} case study',
     caseCursor: 'CASE',
     openCursor: 'OPEN',
@@ -76,11 +76,21 @@ export const en = {
     title: 'Engineering foundation, product design focus',
     cta: 'Start a conversation',
     metricScreens: 'Enterprise CRM Screens',
-    metricProjects: 'Portfolio Projects',
+    metricProjects: 'Portfolio Entries',
     metricMilestones: 'Core Milestones',
     expandMilestone: 'Expand details for {org}',
     collapseMilestone: 'Collapse details for {org}',
     milestones: {
+      franchise212: {
+        period: '2026',
+        org: '212°F Franchise Egypt',
+        detail: 'UI/UX design & frontend development for the website, plus social media marketing.',
+        highlights: [
+          'Designed and built the catalogue and product enquiry flow with Next.js.',
+          'Planned Arabic and English launch content for Instagram, Facebook and LinkedIn.'
+        ],
+        tags: ['UI/UX', 'Next.js', 'Marketing']
+      },
       vactives: {
         period: 'AUG–OCT 2026',
         org: 'VActives Agency',
@@ -94,12 +104,12 @@ export const en = {
       goldera: {
         period: 'JAN–MAY 2026',
         org: 'GolderaPharm',
-        detail: 'Product UI/UX Designer — Approximately 50 enterprise CRM screens across Manager, Supervisor, and Medical Rep roles.',
+        detail: 'Product UI/UX Designer — 43+ redesigned enterprise CRM screens connecting Manager and Medical Rep workflows.',
         highlights: [
-          'Mapped multi-role field sales workflows, call reporting, and KPI dashboards from scratch.',
-          'Built reusable Figma tokens and data-dense table states ready for engineering handoff.'
+          'Redesigned Manager oversight and Medical Rep field execution flows from forecasting to visit reporting.',
+          'Built reusable Figma tokens and collaborated with Ebrahim Emad on production handoff.'
         ],
-        tags: ['Enterprise SaaS', '~50 Screens', 'Design System', 'Role-Based UX']
+        tags: ['Enterprise SaaS', '43+ Screens', 'Design System', '2 Roles']
       },
       iti: {
         period: '2026',
@@ -136,16 +146,16 @@ export const en = {
   projects: {
     eyebrow: 'PROJECTS',
     title: 'Selected Work',
-    summary: '{products} product & web case studies · {brands} brand & graphic systems',
+    summary: '{products} product & web case studies · {brands} brand & marketing collections',
     jumpNavLabel: 'Jump to project category',
     jumpProductShort: 'Product & Web',
     jumpProductFull: 'Jump to Product Design & UI/UX ({count} projects)',
-    jumpBrandShort: 'Brand & Graphic',
-    jumpBrandFull: 'Jump to Brand Identity & Graphic Design ({count} collections)',
+    jumpBrandShort: 'Brand & Social',
+    jumpBrandFull: 'Jump to Brand Identity & Marketing ({count} collections)',
     productKicker: '01 — PRODUCT DESIGN & UI/UX',
     productTitle: 'Websites, SaaS & Figma Systems',
-    brandKicker: '02 — BRAND IDENTITY & GRAPHIC DESIGN',
-    brandTitle: 'Logos, Packaging & Visual Campaigns',
+    brandKicker: '02 — BRAND IDENTITY & MARKETING',
+    brandTitle: 'Marketing Campaigns, Logos & Packaging',
     sortGroupLabel: 'Sort product projects',
     sortFeatured: 'Featured',
     sortNewest: 'Newest',
@@ -212,9 +222,25 @@ export const en = {
     tradeoffLabel: 'Tradeoff:',
     nextCaseStudy: 'Next Case Study',
     nextCaseAria: 'Next case study: {name}',
+    desktopView: 'Desktop',
+    mobileView: 'Mobile',
+  },
+  relatedWork: {
+    website: 'Website design & development',
+    marketing: 'Marketing campaigns',
+    reelKicker: 'MOTION · 9:16 PUBLISHED REEL',
+    reel: 'One Coast · Official Campaign Reel',
+    reelDescription: 'Opens with an immediate visual hook (“A giant metal flower on empty sand?”) before revealing 212°F solar, floating marine, and turnkey coastal architecture.',
+    launchKicker: 'FLAGSHIP POSTERS · BRAND CAMPAIGN',
+    teaserKicker: '5 SECTORS · 7-SLIDE CAROUSEL',
+    teaserHint: 'Step through all five industrial and architectural sectors from slide 01 to 07.',
+    storiesKicker: '9:16 VERTICAL · INSTAGRAM STORIES',
+    prevSlide: 'Previous slide',
+    nextSlide: 'Next slide',
+    openSlide: 'Inspect slide',
   },
   archive: {
-    backToBrand: 'Brand & Graphic',
+    backToBrand: 'Brand & Marketing',
     allBrandWork: 'Back to all projects',
     nextPrefix: 'Next:',
     mockupsLabel: 'Product Mockups',
@@ -272,7 +298,7 @@ export const en = {
     copyBrief: 'Copy Brief',
     briefCopied: 'Brief Copied',
     directChannels: 'DIRECT CHANNELS',
-    linksCount: '03 LINKS',
+    linksCount: '04 LINKS',
     statusCopiedEmail: 'Email address copied to clipboard.',
     statusCopiedBrief: 'Formatted message copied to clipboard.',
     localTimePrefix: 'Cairo',
@@ -318,6 +344,7 @@ export const en = {
     emailSenderLine: '— From:',
     channels: {
       linkedin: { name: 'LinkedIn', meta: 'Professional profile & messages' },
+      behance: { name: 'Behance', meta: 'Case studies & visual showcase' },
       github: { name: 'GitHub', meta: 'Frontend UI, React & Vue code' },
       resume: { name: 'Download résumé (English PDF)', handle: 'English PDF · Updated 2026', meta: 'Direct download for hiring teams' },
     }

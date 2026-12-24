@@ -11,7 +11,7 @@ export const vactivesProject = {
   headline: 'From a recruitment agency’s first impression to a clear, working hiring enquiry.',
   blurb: 'A live recruitment website that helps businesses explore remote roles, compare support options, and send a focused hiring brief.',
   meta: {
-    context: 'Client website · Latest project',
+    context: 'Client website',
     roleTitle: 'UI/UX Design & Web Development',
     statusShort: 'Live website',
     techStack: 'Vue 3 · GSAP · Vercel · Resend',

@@ -23,6 +23,10 @@ const { t } = useI18n();
             <span>LinkedIn</span>
             <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" :stroke-width="1.8" />
           </a>
+          <a href="https://www.behance.net/marwanelgammal0" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center" data-cursor="action">
+            <span>Behance</span>
+            <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" :stroke-width="1.8" />
+          </a>
           <a href="https://github.com/marwann022" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center" data-cursor="action">
             <span>GitHub</span>
             <ArrowUpRight class="w-3.5 h-3.5 rtl-flip" :stroke-width="1.8" />

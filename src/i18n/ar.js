@@ -35,8 +35,8 @@ export const ar = {
     kicker: 'مصمم منتجات رقمية · مطوّر واجهات',
     wordmarkAria: 'معرض أعمال مروان الجمال — مصمم منتجات رقمية ومطوّر واجهات',
     portraitAlt: 'رسم شخصي لمروان الجمال',
-    headline: 'أصمّم لوحات تحكم SaaS وتطبيقات الويب.',
-    subline: 'تشمل أعمالي أنظمة CRM، وحجوزات الرعاية الصحية، وواجهات Vue الإنتاجية.',
+    headline: 'مصمم منتجات رقمية بخلفية في هندسة الواجهات.',
+    subline: 'أصمّم المنتجات الرقمية ومنصات SaaS وتدفقات العمل المعقدة — وأحوّلها إلى واجهات حيّة بالكود.',
     ctaWork: 'عرض الأعمال',
     ctaCv: 'السيرة (PDF)',
     scrollHint: 'مرّر لاستعراض الأعمال',
@@ -60,13 +60,13 @@ export const ar = {
   deck: {
     kicker: '02 — أعمال مختارة',
     title: 'دراسات حالة بارزة',
-    viewAll: 'عرض جميع المشاريع ({count})',
+    viewAll: 'عرض جميع الأعمال ({count})',
     roleLabel: 'الدور',
     stageLabel: 'المرحلة',
     stackLabel: 'التقنيات',
     readCaseStudy: 'عرض دراسة الحالة',
     fullIndexKicker: 'الفهرس الكامل',
-    fullIndexTitle: 'استكشف جميع المشاريع ({count}) — منتجات ومواقع وهويات بصرية',
+    fullIndexTitle: 'استكشف جميع الأعمال ({count}) — منتجات ومواقع وهويات وحملات',
     openCaseAria: 'فتح دراسة حالة {name}',
     caseCursor: 'دراسة',
     openCursor: 'عرض',
@@ -76,11 +76,21 @@ export const ar = {
     title: 'أساس هندسي، وتركيز على تصميم المنتجات',
     cta: 'ابدأ محادثة',
     metricScreens: 'شاشة نظام CRM للمؤسسات',
-    metricProjects: 'مشاريع في المعرض',
+    metricProjects: 'أعمال في المعرض',
     metricMilestones: 'محطات أساسية',
     expandMilestone: 'عرض تفاصيل {org}',
     collapseMilestone: 'إخفاء تفاصيل {org}',
     milestones: {
+      franchise212: {
+        period: '2026',
+        org: '212°F Franchise Egypt',
+        detail: 'تصميم الموقع وتطوير واجهاته، والتسويق عبر منصات التواصل الاجتماعي.',
+        highlights: [
+          'صمّمت وطوّرت الكتالوج ومسار الاستفسار عن المنتجات باستخدام Next.js.',
+          'خطّطت لمحتوى الإطلاق بالعربية والإنجليزية على إنستغرام وفيسبوك ولينكدإن.'
+        ],
+        tags: ['تصميم الواجهات', 'Next.js', 'التسويق']
+      },
       vactives: {
         period: 'أغسطس–أكتوبر 2026',
         org: 'VActives Agency',
@@ -94,12 +104,12 @@ export const ar = {
       goldera: {
         period: 'يناير–مايو 2026',
         org: 'GolderaPharm',
-        detail: 'مصمم منتجات وواجهات — نحو 50 شاشة لنظام CRM عبر أدوار المدير والمشرف والمندوب الطبي.',
+        detail: 'مصمم منتجات وواجهات — إعادة تصميم +43 شاشة لنظام CRM يربط بين دوري المدير والمندوب الطبي.',
         highlights: [
-          'تنظيم مسارات المبيعات الميدانية وتقارير الزيارات ولوحات مؤشرات الأداء من الصفر.',
-          'بناء مكتبة مكوّنات ورموز تصميم في Figma جاهزة للتسليم لفريق التطوير.'
+          'إعادة تصميم مسارات متابعة المدير وتنفيذ المندوب الطبي من التوقعات الشهرية حتى تقارير الزيارات.',
+          'بناء مكتبة مكوّنات ورموز تصميم في Figma والتعاون مع إبراهيم عماد في التسليم البرمجي.'
         ],
-        tags: ['SaaS للمؤسسات', 'نحو 50 شاشة', 'نظام تصميم', 'تعدد الأدوار']
+        tags: ['SaaS للمؤسسات', '+43 شاشة', 'نظام تصميم', 'دوران مترابطان']
       },
       iti: {
         period: '2026',
@@ -136,16 +146,16 @@ export const ar = {
   projects: {
     eyebrow: 'المشاريع',
     title: 'أعمال مختارة',
-    summary: '{products} دراسات حالة لمنتجات ومواقع · {brands} مشاريع هويات وتصاميم',
+    summary: '{products} دراسات حالة لمنتجات ومواقع · {brands} مجموعات هوية وتسويق',
     jumpNavLabel: 'الانتقال إلى فئة المشاريع',
     jumpProductShort: 'منتجات ومواقع',
     jumpProductFull: 'الانتقال إلى قسم تصميم المنتجات والواجهات ({count})',
-    jumpBrandShort: 'هويات وتصاميم',
-    jumpBrandFull: 'الانتقال إلى قسم الهويات البصرية والتصميم الجرافيكي ({count})',
+    jumpBrandShort: 'هويات وتسويق',
+    jumpBrandFull: 'الانتقال إلى قسم الهويات البصرية والتسويق ({count})',
     productKicker: '01 — تصميم المنتجات والواجهات',
     productTitle: 'مواقع ومنتجات SaaS وأنظمة Figma',
-    brandKicker: '02 — الهويات البصرية والتصميم الجرافيكي',
-    brandTitle: 'شعارات وتغليف وحملات بصرية',
+    brandKicker: '02 — الهويات البصرية والتسويق',
+    brandTitle: 'حملات تسويقية وشعارات وتغليف',
     sortGroupLabel: 'ترتيب مشاريع المنتجات',
     sortFeatured: 'مختارة',
     sortNewest: 'الأحدث',
@@ -212,9 +222,25 @@ export const ar = {
     tradeoffLabel: 'المفاضلة:',
     nextCaseStudy: 'دراسة الحالة التالية',
     nextCaseAria: 'دراسة الحالة التالية: {name}',
+    desktopView: 'سطح المكتب',
+    mobileView: 'الجوال',
+  },
+  relatedWork: {
+    website: 'تصميم الموقع وتطويره',
+    marketing: 'الحملات التسويقية',
+    reelKicker: 'فيديو · ريلز منشور 9:16',
+    reel: 'ساحل واحد · ريلز الحملة الرسمي',
+    reelDescription: 'يبدأ بهوك بصري مباشر يجذب الانتباه خلال أول ثانية، ثم يكشف عن حلول الطاقة الشمسية والعمارة البحرية العائمة والمشاريع المتكاملة لـ 212°F.',
+    launchKicker: 'الحملات الرئيسية · بوسترات العلامة',
+    teaserKicker: '5 قطاعات · كاروسيل من 7 شرائح',
+    teaserHint: 'تصفّح القطاعات الخمسة لـ 212°F من الشريحة 01 حتى 07.',
+    storiesKicker: 'عرض عمودي 9:16 · ستوريز إنستغرام',
+    prevSlide: 'الشريحة السابقة',
+    nextSlide: 'الشريحة التالية',
+    openSlide: 'معاينة الشريحة',
   },
   archive: {
-    backToBrand: 'هويات وتصاميم',
+    backToBrand: 'هويات وتسويق',
     allBrandWork: 'كل المشاريع',
     nextPrefix: 'التالي:',
     mockupsLabel: 'نماذج المنتجات',
@@ -272,7 +298,7 @@ export const ar = {
     copyBrief: 'نسخ الرسالة',
     briefCopied: 'تم نسخ الرسالة',
     directChannels: 'قنوات التواصل المباشرة',
-    linksCount: '03 روابط',
+    linksCount: '04 روابط',
     statusCopiedEmail: 'تم نسخ البريد الإلكتروني إلى الحافظة.',
     statusCopiedBrief: 'تم نسخ نص الرسالة إلى الحافظة.',
     localTimePrefix: 'القاهرة',
@@ -318,6 +344,7 @@ export const ar = {
     emailSenderLine: '— المرسل:',
     channels: {
       linkedin: { name: 'LinkedIn', meta: 'الملف المهني والرسائل' },
+      behance: { name: 'Behance', meta: 'دراسات الحالة ومعرض الأعمال البصرية' },
       github: { name: 'GitHub', meta: 'مشاريع React وVue والواجهات' },
       resume: { name: 'تحميل السيرة الذاتية بالإنجليزية (PDF)', handle: 'ملف PDF بالإنجليزية · محدّث 2026', meta: 'تحميل مباشر لفرق التوظيف' },
     }

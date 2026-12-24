@@ -719,8 +719,14 @@ onUnmounted(() => {
 
 @media (min-width: 768px) {
   .brand-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
+  }
+}
+
+@media (min-width: 1150px) {
+  .brand-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

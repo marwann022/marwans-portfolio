@@ -4,18 +4,12 @@ import { RouterLink } from 'vue-router';
 import { ArrowUpRight, ArrowRight } from 'lucide-vue-next';
 import { flagshipProjects, projectKeys } from '@/data/projects.js';
 import { gallery } from '@/data/gallery.js';
+import { studioCovers } from '@/data/studioCovers.js';
 import { getPresentation } from '@/data/projectPresentation.js';
 import { useScrollFocus } from '@/composables/useScrollFocus.js';
 import { getLocalizedProjectContent, useI18n } from '@/i18n/index.js';
 
 const { locale, t, lPath, formatNumber } = useI18n();
-
-const studioCovers = {
-  vactives: '/covers/vactives.jpg',
-  goldera: '/covers/goldera.jpg',
-  smartmeet: '/covers/smartmeet.jpg',
-  wecare: '/covers/wecare.jpg',
-};
 
 const totalProjectsCount = computed(() => projectKeys.length + gallery.length);
 

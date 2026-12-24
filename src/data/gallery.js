@@ -1,4 +1,7 @@
+import { franchiseMarketing } from './franchise212.js';
+
 export const gallery = [
+  franchiseMarketing,
   {
     id: "ieee",
     num: "01",

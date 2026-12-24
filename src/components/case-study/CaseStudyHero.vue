@@ -51,6 +51,10 @@ const studioCover = computed(() => getStudioCover(props.project.id) || baseLook.
         <p class="mt-3 text-[17px] md:text-[20px] leading-[1.55] text-muted font-medium max-w-[660px] m-0">
           {{ look.tagline }}
         </p>
+        <RouterLink v-if="project.id === 'franchise212'" class="text-link min-h-[44px] mt-2" :to="lPath('/archive/marketing212')">
+          {{ t('relatedWork.marketing') }}
+          <ArrowUpRight class="w-4 h-4 rtl-flip" aria-hidden="true" />
+        </RouterLink>
       </div>
 
       <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">

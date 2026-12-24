@@ -38,9 +38,9 @@ const identities = computed(() => [
   },
   {
     name: '212°F Franchise',
-    image: '/brands/franchise212.png',
+    image: '/brands/212-egypt.png',
     to: lPath('/projects/franchise212'),
-    kind: locale.value === 'ar' ? 'موقع امتياز تجاري' : 'Franchise Website',
+    kind: locale.value === 'ar' ? 'الموقع والتسويق' : 'Website & Marketing',
   },
 ]);
 </script>

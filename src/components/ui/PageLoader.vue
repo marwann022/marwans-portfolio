@@ -116,7 +116,7 @@ function beginMorph() {
   const mover = portraitWrapRef.value;
   const img = portraitImgRef.value;
   const target = document.querySelector('[data-hero-portrait]');
-  const morphDuration = 820;
+  const morphDuration = 560;
 
   const imgRect = img?.getBoundingClientRect();
   const tRect = target?.getBoundingClientRect();
@@ -212,11 +212,11 @@ onMounted(() => {
   }
   forceHomeTop();
 
-  const duration = 900;
+  const duration = 520;
   let start = null;
 
   // Hard failsafe so failed assets or background tabs never stay locked
-  schedule(cleanup, 3600);
+  schedule(cleanup, 2600);
 
   function step(now) {
     if (finished) return;
@@ -228,7 +228,7 @@ onMounted(() => {
     const eased = 1 - Math.pow(1 - tNorm, 3);
     progress.value = Math.round(eased * 100);
     if (tNorm < 1) rafId = requestAnimationFrame(step);
-    else schedule(beginMorph, 140);
+    else schedule(beginMorph, 60);
   }
 
   rafId = requestAnimationFrame(step);

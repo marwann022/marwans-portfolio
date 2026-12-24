@@ -96,6 +96,9 @@ export function getPageMetadata(path, siteUrl = defaultSiteUrl) {
       title = `${project.name} — Case Study | Marwan Ashraf Elgammal`;
       description = project.blurb;
     }
+  } else if (known && archive?.id === 'marketing212') {
+    title = isAr ? 'حملات 212°F التسويقية | مروان أشرف الجمال' : '212°F Franchise Egypt — Marketing Campaigns | Marwan Ashraf Elgammal';
+    description = isAr ? archivesAr[archive.id].summary : archive.summary;
   } else if (known && archive) {
     if (isAr && Object.hasOwn(archivesAr, archive.id)) {
       title = `${archivesAr[archive.id].name} — هوية بصرية وتصميم | مروان أشرف الجمال`;

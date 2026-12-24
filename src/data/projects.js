@@ -1,3 +1,4 @@
+import { franchiseWebsite } from './franchise212.js';
 import { vactivesProject } from './vactives.js';
 
 // Project scope and design goals; quantitative impact is only published with documented evidence.
@@ -347,28 +348,28 @@ export const projects = {
     "sortDate": { "year": 2026, "month": 5 },
     "kind": "Role-based pharmaceutical CRM",
     "accent": "lime",
-    "image": "/assets/golderapharm-cover.png",
-    "headline": "Designing one enterprise CRM that adapts to three operational field roles.",
-    "blurb": "Enterprise CRM for pharmaceutical field teams managing doctors, visits, planning, performance, and reporting across three operational roles.",
+    "image": "/covers/goldera.jpg",
+    "headline": "Connecting Manager oversight and Medical Rep field execution in one pharmaceutical CRM.",
+    "blurb": "Enterprise CRM redesigned across 43+ screens for pharmaceutical sales managers and medical representatives managing territories, forecasts, visits, and performance.",
     "meta": {
-      "context": "GolderaPharm · Client CRM project",
+      "context": "GolderaPharm · Client CRM redesign",
       "roleTitle": "UI/UX Designer",
-      "statusShort": "UI design & developer handoff",
+      "statusShort": "2026 Redesign & developer handoff",
       "techStack": "Figma · Token Architecture",
       "product": "Enterprise Pharmaceutical Sales & Field Management CRM",
-      "users": "Sales Managers, Field Supervisors & Medical Representatives",
+      "users": "Sales Managers & Medical Representatives",
       "period": "Jan–May 2026",
-      "deliverables": "Approximately 50 screens, role-based workflows, reusable components, and developer handoff."
+      "deliverables": "43+ redesigned screens, Manager & Medical Rep workflows, reusable components, and developer handoff."
     },
-    "thesis": "A shared component system can support different workflows for managers, supervisors, and medical representatives.",
+    "thesis": "One tokenized component system connects real-time territory oversight for managers with fast daily execution for medical representatives.",
     "facts": [
       [
-        "3 Roles",
-        "Manager, Supervisor, Medical Rep"
+        "2 Roles",
+        "Manager & Medical Rep"
       ],
       [
-        "~50",
-        "High-fidelity CRM UI screens"
+        "43+",
+        "Redesigned CRM UI screens"
       ],
       [
         "1 System",
@@ -378,129 +379,116 @@ export const projects = {
     "overview": {
       "client": "GolderaPharm Enterprise System",
       "timeframe": "Jan–May 2026",
-      "team": "UI/UX design in collaboration with the engineering team",
+      "team": "Marwan Ashraf (UI/UX Design) & Ebrahim Emad (Engineering)",
       "role": "UI/UX Designer",
-      "platforms": "Web Desktop Dashboard & Mobile/Tablet Field Web App",
+      "platforms": "Web Desktop Dashboard & Tablet Field Web App",
       "tools": "Figma, User Flow Mapping, Design Tokens"
     },
     "constraints": [
-      "Compliance Audit Trails: Immutable logging required for sample distribution and doctor visit confirmations.",
-      "Lean Engineering Token System: Development team needed maximum component reuse across all 3 role dashboards without building custom charts for each view.",
-      "Mobile Connectivity in Clinics: Medical Representatives needed visit logging to function in low-connectivity hospital basements."
+      "Compliance Audit Trails: Structured visit reporting required clear verification of doctor calls, product samples, and territory updates.",
+      "Lean Engineering Token System: Built in close collaboration with Ebrahim Emad so Manager and Medical Rep workspaces share one reusable component foundation.",
+      "Field-Ready Speed: Medical Representatives needed quick visit logging and monthly forecast allocation without wading through management-only analytics."
     ],
     "roleArchitecture": {
-      "title": "One Operating System, Three Persona Architectures",
+      "title": "One Operating System, Two Connected Workspaces",
       "roles": [
         {
           "name": "Sales Manager",
-          "focus": "Macro Visibility & Strategic Performance",
+          "focus": "Macro Visibility, Forecasts & Team Oversight",
           "color": "#0d244a",
-          "screen": "/Golderapharm/Manager Dashboard.png",
-          "duties": "Sales target tracking, regional territory performance, approval queues, analytical reporting."
-        },
-        {
-          "name": "Field Supervisor",
-          "focus": "Team Execution & Coaching Oversight",
-          "color": "#1e3a8a",
-          "screen": "/Golderapharm/Supervisor Dashboard.png",
-          "duties": "Real-time rep location tracking, joint visit scheduling, rep coaching, visit approvals."
+          "screen": "/Golderapharm/redesign/manager-performance.jpg",
+          "duties": "Sales revenue tracking, territory filtering, forecast approvals, team management, coaching, and appraisals."
         },
         {
           "name": "Medical Representative",
-          "focus": "Mobile Daily Execution & Doctor Visits",
+          "focus": "Daily Field Execution, Visits & Allocations",
           "color": "#be9e1c",
-          "screen": "/Golderapharm/Medical Rep Dashboard.png",
-          "duties": "Field visit logging, sample requests, route planning, and doctor profile management."
+          "screen": "/Golderapharm/redesign/rep-overview.jpg",
+          "duties": "Daily visit agenda, doctor call reporting, monthly product forecast allocation, and target achievement tracking."
         }
       ]
     },
     "edgeStates": [
       {
-        "title": "Offline Storage Queue State",
-        "description": "When network drops inside hospital basements, Rep visit notes queue locally and auto-sync when connection restores.",
-        "screen": "/Golderapharm/Add new visit-1.png"
+        "title": "Structured Field Visit Reporting",
+        "description": "Guided visit report form captures doctor feedback, samples, and next actions cleanly without breaking daily schedule flow.",
+        "screen": "/Golderapharm/redesign/rep-visit-report.jpg"
       },
       {
-        "title": "Empty Analytics & Sparse Data Fallback",
-        "description": "New territories without historical visit data render actionable onboarding prompts instead of blank charts.",
-        "screen": "/Golderapharm/Loading.png"
-      },
-      {
-        "title": "Permission-Restricted Access Gate",
-        "description": "Clear permission boundary callouts when Reps attempt to view Manager-level financial targets.",
-        "screen": "/Golderapharm/Error404.png"
+        "title": "Forecast Approval & Allocation Loop",
+        "description": "Rep-level monthly product allocations roll directly into Manager territory forecast review tables.",
+        "screen": "/Golderapharm/redesign/manager-forecast.jpg"
       }
     ],
     "systemGallery": [
       {
-        "title": "Target & Quota Allocation",
-        "screen": "/Golderapharm/Target.png"
+        "title": "Manager Performance Dashboard",
+        "screen": "/Golderapharm/redesign/manager-performance.jpg"
       },
       {
-        "title": "Territory Sales Map",
-        "screen": "/Golderapharm/Territory Map.png"
+        "title": "Medical Rep Daily Overview",
+        "screen": "/Golderapharm/redesign/rep-overview.jpg"
       },
       {
-        "title": "Rep Field Coaching Audit",
-        "screen": "/Golderapharm/Coaching.png"
+        "title": "Manager Forecast Review",
+        "screen": "/Golderapharm/redesign/manager-forecast.jpg"
       },
       {
-        "title": "Plan & Schedule Management",
-        "screen": "/Golderapharm/Plan Managment.png"
+        "title": "Rep Forecast Allocation",
+        "screen": "/Golderapharm/redesign/rep-forecast-allocation.jpg"
       },
       {
-        "title": "Doctor Visit Records",
-        "screen": "/Golderapharm/Visits.png"
+        "title": "Medical Rep Visit Report",
+        "screen": "/Golderapharm/redesign/rep-visit-report.jpg"
       },
       {
-        "title": "Forecast & Revenue Planning",
-        "screen": "/Golderapharm/Forecast.png"
+        "title": "Manager Team Management",
+        "screen": "/Golderapharm/redesign/manager-team.jpg"
       }
     ],
     "decisions": [
       {
-        "title": "Role-Scoped Dashboard Templates over Toggleable Widgets",
-        "problem": "Field representatives need visit-entry actions without unrelated management analytics.",
-        "options": "Customizable widget dashboard vs. dedicated role-scoped view templates.",
-        "decision": "Built 3 dedicated role-scoped view templates sharing the same design token foundation.",
-        "why": "Medical Reps need speed; Managers need macro aggregation.",
-        "tradeoff": "Requires maintaining 3 distinct layout templates.",
-        "result": "Three role-specific layouts share reusable components and a common design foundation."
+        "title": "Two Role-Scoped Workspaces over One Cluttered Dashboard",
+        "problem": "Medical Representatives need fast daily visit and allocation actions without unrelated management analytics.",
+        "options": "Single configurable dashboard vs. two dedicated role-scoped workspaces sharing one component foundation.",
+        "decision": "Built two focused workspaces (21 Manager screens and 22 Medical Rep screens) powered by shared design tokens.",
+        "why": "Medical Reps prioritize execution speed; Managers prioritize territory visibility and forecast approvals.",
+        "tradeoff": "Requires maintaining two distinct navigation shells.",
+        "result": "Both roles get focused daily workflows while engineering reuses one unified UI component library."
       },
       {
-        "title": "Auto-Saving Slide-Over Drawer for Field Visits",
-        "problem": "A separate visit form can interrupt the context of the doctor list.",
-        "options": "Full-page form navigation vs. persistent slide-over drawer with local auto-save.",
-        "decision": "Designed an auto-saving slide-over drawer for mobile/tablet visit logging.",
-        "why": "Keeps doctor list context visible behind the active logging drawer.",
-        "tradeoff": "Reduces usable width for detailed notes on mobile.",
-        "result": "The proposed visit drawer keeps the doctor list in context while entering visit details."
+        "title": "Closed-Loop Field Reporting to Manager Forecasts",
+        "problem": "Disconnected visit logs and monthly forecasts forced managers to reconcile spreadsheets manually.",
+        "options": "Separate reporting modules vs. connected allocation and visit flows feeding directly into manager dashboards.",
+        "decision": "Unified rep forecast allocation and visit reports with manager approval tables using consistent data cards.",
+        "why": "Every completed doctor visit and allocation updates territory performance in real time.",
+        "tradeoff": "Required tighter upfront data-model alignment with engineering.",
+        "result": "Manager dashboards reflect live field execution without duplicate manual reporting."
       }
     ],
     "outcomes": {
-      "delivered": "Approximately 50 screens, role-based workflows, reusable components, and developer handoff.",
-      "hypothesized": "Give each role the information and actions it needs, while keeping visit entry focused.",
-      "validationPlan": "Compare visit-entry completion time, errors, and recovery across representative field tasks."
+      "delivered": "43+ redesigned screens across Manager (21) and Medical Rep (22) workspaces, reusable Figma tokens, and developer handoff.",
+      "hypothesized": "Give Managers clear territory oversight while keeping Medical Rep daily visit and forecast tasks fast.",
+      "validationPlan": "Compare visit-entry completion time, forecast approval speed, and error recovery across representative field tasks."
     },
     "ownershipBreakdown": {
       "iOwned": [
-        "Enterprise UI/UX design across approximately 50 desktop and tablet screens",
-        "Multi-role information architecture & permission-scoped view templates",
-        "Tokenized Figma component library matching backend data schemas",
-        "Developer handoff documentation and edge-case state specs"
+        "Complete 2026 UI/UX redesign across 43+ Manager and Medical Rep screens",
+        "Dual-role information architecture & permission-scoped navigation",
+        "Tokenized Figma component library aligned with backend data schemas",
+        "Developer handoff specs and interactive state documentation"
       ],
-      "collaboratedOn": "Backend API data mapping and entity relationship definitions with 2 enterprise software engineers.",
+      "collaboratedOn": "Data model alignment, frontend architecture, and engineering handoff with Ebrahim Emad.",
       "outOfScope": "Database infrastructure and legacy ERP software integration."
     },
     "reflections": [
-      "Enterprise SaaS complexity is mastered through disciplined component reuse and strict token architecture, not through adding more toggles.",
-      "If iterating further, I would conduct early outdoor usability audits on tablet screens to test readability and touch accuracy under direct sunlight for field reps."
+      "Enterprise SaaS clarity comes from disciplined component reuse and clear role boundaries rather than packing every metric onto one screen.",
+      "Close collaboration with Ebrahim Emad during the redesign ensured every data table, filter bar, and forecast state mapped cleanly to production code."
     ],
     "roleMap": [
-      "Manager: Strategic sales visibility & territory target tracking",
-      "Supervisor: Team activity tracking & joint visit coaching",
-      "Medical Rep: Field visit and sample logging",
-      "Unified: Shared tokenized Figma component design system"
+      "Manager: Territory sales visibility, forecast approvals & team appraisals",
+      "Medical Rep: Daily visit agenda, call reporting & product allocation",
+      "Unified: Shared tokenized Figma component system across 43+ screens"
     ]
   },
   "hmz": {
@@ -594,108 +582,7 @@ export const projects = {
       "Engage with gamified achievement rewards"
     ]
   },
-  "franchise212": {
-    "id": "franchise212",
-    "num": "05",
-    "name": "212°F Franchise",
-    "sortDate": { "year": 2024, "month": null },
-    "kind": "Franchise discovery platform",
-    "accent": "sand",
-    "image": "/212/Home.jpg",
-    "headline": "Clear 4-destination commercial franchise exploration.",
-    "blurb": "A responsive 2024 client franchise discovery platform helping prospective partners explore concepts, product categories, and initiate contact.",
-    "meta": {
-      "context": "212°F Franchise · 2024 Client design project",
-      "roleTitle": "UI/UX Designer",
-      "statusShort": "Responsive design & handoff",
-      "techStack": "Figma · Responsive Layouts",
-      "product": "Commercial Franchise Discovery Platform",
-      "users": "Prospective franchisees & business investors",
-      "period": "2024 · Client design project",
-      "deliverables": "Responsive designs for Home, About, Products, and Contact."
-    },
-    "thesis": "Build investor trust through transparent visual storytelling before asking for an inquiry submission.",
-    "facts": [
-      [
-        "Web + Mobile",
-        "Responsive design"
-      ],
-      [
-        "4 Pages",
-        "Home, About, Products, Contact"
-      ],
-      [
-        "UI/UX",
-        "Product design & web branding"
-      ]
-    ],
-    "overview": {
-      "client": "212° Franchise",
-      "timeframe": "1.5 Months (2024)",
-      "team": "UI/UX Designer collaborating with Brand Lead",
-      "role": "UI/UX Designer",
-      "platforms": "Responsive Desktop & Mobile Web",
-      "tools": "Figma, Brand Strategy, Layout Grid"
-    },
-    "constraints": [
-      "Must adhere strictly to established 212° brand guidelines while elevating digital typography."
-    ],
-    "decisions": [
-      {
-        "title": "Direct 4-Destination Navigation Hierarchy",
-        "problem": "Information was previously buried in complex multi-level menus.",
-        "options": "Multi-level dropdown vs. simple 4-destination structure (Home, About, Products, Contact).",
-        "decision": "Structured site into 4 primary destinations with persistent inquiry action buttons.",
-        "why": "Enables partners to inspect product categories and financial details within 1 click.",
-        "tradeoff": "Eliminates deep sub-pages.",
-        "result": "Four primary destinations make the product and inquiry routes explicit."
-      }
-    ],
-    "outcomes": {
-      "delivered": "Responsive designs for Home, About, Products, and Contact.",
-      "hypothesized": "Help prospective partners explore the offer and find a clear inquiry path.",
-      "validationPlan": "Evaluate discovery of product information and the inquiry path on desktop and mobile."
-    },
-    "ownershipBreakdown": {
-      "iOwned": [
-        "4-destination information architecture & responsive navigation system",
-        "Desktop and mobile web UI layouts across all core destinations",
-        "Commercial concept showcase templates (Clean Energy, Robotics, Marine)",
-        "Investor qualification inquiry form design"
-      ],
-      "collaboratedOn": "Brand strategy alignment and typography guidelines with 212° Brand Lead.",
-      "outOfScope": "Full-stack backend engineering and franchise CRM database integration."
-    },
-    "reflections": [
-      "If I revisited this project, I would run rapid usability tests on the 4-destination navigation with real prospective franchise partners before finalizing the information architecture.",
-      "Commercial credibility is established through restrained layout and typography; avoiding decorative clutter keeps the focus on business metrics."
-    ],
-    "roleMap": [
-      "Discover 212° franchise concepts",
-      "Explore product categories & financial requirements",
-      "Initiate direct investor inquiries"
-    ],
-    "screens": {
-      "home": "/212/Home.jpg",
-      "about": "/212/About us.jpg",
-      "products": "/212/Products.jpg",
-      "contact": "/212/Contact us.jpg",
-      "mobHome": "/212/mob home.jpg",
-      "mobAbout": "/212/mob about.jpg",
-      "mobProducts": "/212/mob prod.jpg",
-      "mobContact": "/212/mob contact.jpg",
-      "burgerMenu": "/212/Burger menu.jpg",
-      "solar": "/212/solar.jpg",
-      "solarMob": "/212/Solar mob prod.jpg",
-      "robo": "/212/Robo.jpg",
-      "roboMob": "/212/robomob prod.jpg",
-      "wooden": "/212/wooden.jpg",
-      "woodenMob": "/212/wooden mob prod.jpg",
-      "yacht": "/212/Yacht.jpg",
-      "yachtMob": "/212/Yacht mob.jpg",
-      "villa": "/212/villa.jpg"
-    }
-  },
+  franchise212: franchiseWebsite,
   "imdb": {
     "id": "imdb",
     "num": "06",
@@ -790,16 +677,15 @@ export const projects = {
   }
 };
 
-export const projectKeys = ["vactives", "goldera", "smartmeet", "wecare", "hmz", "franchise212", "imdb"];
+export const projectKeys = ["vactives", "franchise212", "goldera", "smartmeet", "wecare", "hmz", "imdb"];
 
 projectKeys.forEach((id, index) => { projects[id].num = String(index + 1).padStart(2, '0'); });
 
 // Latest shipped client work leads the selected projects.
-export const flagshipProjects = [projects.vactives, projects.goldera, projects.smartmeet, projects.wecare];
+export const flagshipProjects = projectKeys.slice(0, 5).map(id => projects[id]);
 
 // Secondary Extended Work
 export const secondaryProjects = [
   projects.hmz,
-  projects.franchise212,
   projects.imdb
 ];

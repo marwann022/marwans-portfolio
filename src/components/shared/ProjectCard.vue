@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import CampaignCover from '@/components/shared/CampaignCover.vue';
 import { RouterLink } from 'vue-router';
 import { ArrowUpRight } from 'lucide-vue-next';
 import { getPresentation, archivePresentation } from '@/data/projectPresentation.js';
@@ -80,7 +81,9 @@ function handleLeave() {
         @click="emit('open', project.id)"
       >
         <div class="studio-cover-frame">
+          <CampaignCover v-if="baseLook.panels" :panels="baseLook.panels" :label="look.type" :eager="eager" />
           <img
+            v-else
             :src="coverSrc"
             :alt="`${look.name || project.name} — ${look.type}`"
             :loading="eager ? 'eager' : 'lazy'"
